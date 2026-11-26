@@ -1,0 +1,186 @@
+{
+  "meta": {
+    "schema": 1,
+    "model": "fresh Gaussian linear regression; diagonal covariance; clean labels",
+    "width": 524288,
+    "steps": 20000,
+    "eta": 0.05,
+    "batchSize": 16,
+    "labelNoiseVariance": 0,
+    "eigenvalues": "lambda_j = j^(-0.8)",
+    "target": "theta_j^2 proportional to exp(-j), normalized so R_0 = 1",
+    "riskDefinition": "E[(x^T(w-w*))^2]; no factor of 1/2",
+    "forcingDefinition": "F_t = sum_j lambda_j theta_j^2 a_j^t",
+    "propagator": "a_j = 1 - 2 eta lambda_j + eta^2 (1+1/B) lambda_j^2",
+    "kernelDefinition": "h_l = (eta^2/B) sum_j lambda_j^2 a_j^l",
+    "recurrence": "R_t = F_t + sum_{s=0}^{t-1} h_(t-1-s) R_s",
+    "historyDefinition": "A term injected by update s appears at (s+1)*eta. Its propagation lag is (t-1-s)*eta.",
+    "historyBinning": "up to 16 source-time bins, uniform in log(1+s); values are bin masses, not densities",
+    "curveScope": "expected R, F, M evaluated from the exact finite-step recurrence; observational SGD curves are distinct",
+    "kernelNormalization": "kernel.response = h_l/h_0; cannot be added to F",
+    "kernelInitialAmplitude": 0.00035705451865363294,
+    "initialRisk": 1.0000000000000002,
+    "spectralCutoff": "sum_{lambda_j <= 1/T} of the normalized spectral weights; optional asymptotic comparison, not identity",
+    "observations": {
+      "runs": 20,
+      "defaultStatistic": "arithmetic mean",
+      "originalPngStatistic": "median",
+      "seeds": [
+        31501,
+        31502,
+        31503,
+        31504,
+        31505,
+        31506,
+        31507,
+        31508,
+        31509,
+        31510,
+        31511,
+        31512,
+        31513,
+        31514,
+        31515,
+        31516,
+        31517,
+        31518,
+        31519,
+        31520
+      ]
+    },
+    "numerics": {
+      "retainedFastModes": 256,
+      "tailBins": 3072,
+      "compressedAtoms": 6026,
+      "method": "weighted log(a) mean and variance, represented by two equal-mass atoms per tail bin",
+      "verifiedKernelRelativeError": 1.5054624213917123e-13,
+      "doubledResolutionRiskRelativeError": 1.4788170688007085e-13,
+      "fullModalRecurrenceStepsVerified": 400,
+      "fullModalRecurrenceRelativeError": 3.3306690738754696e-15,
+      "historySumRelativeError": 5.1749785985353763e-14,
+      "kernelProbeCount": 131,
+      "checks": "full-spectrum kernel at reported lag count; doubled tail resolution; independent full-width modal recurrence; positive F,M,R; additive history"
+    },
+    "diagnostics": {
+      "crossoverTime": 7.0,
+      "tailFitWindow": [
+        100,
+        800
+      ],
+      "expectedTailExponent": 0.7683540934027552,
+      "meanSgdTailExponent": 0.7686583364342865,
+      "finalExpectedRisk": 9.837451638961297e-06,
+      "finalMeanSgdRisk": 9.830719133418846e-06,
+      "finalMedianSgdRisk": 9.83962668000292e-06
+    },
+    "sources": [
+      {
+        "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31501_v001/curves.csv",
+        "sha256": "2805b5559f9a7dceff568ffb2b0f4b7981384fcd3f7a8ecdef2ecfaceb04b238",
+        "seed": 31501
+      },
+      {
+        "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31502_v001/curves.csv",
+        "sha256": "0238d3ee2b23800ac0cf31c3d701320b47d9f5209c6f327f5f1ca2f3acf6a6db",
+        "seed": 31502
+      },
+      {
+        "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31503_v001/curves.csv",
+        "sha256": "a9ba065cc4931827abe0b6bb2080fad5bae8b577c83abf8aa676c5c5900aa3e5",
+        "seed": 31503
+      },
+      {
+        "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31504_v001/curves.csv",
+        "sha256": "3030813f56260447fdb1538735368b2197d96bad194a4d737621e24da42fd35b",
+        "seed": 31504
+      },
+      {
+        "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31505_v001/curves.csv",
+        "sha256": "f5a9005d3f94e813d621c20abba03986aa443e39df91a3ee827a5ad89c9efe90",
+        "seed": 31505
+      },
+      {
+        "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31506_v001/curves.csv",
+        "sha256": "664aa6cfc60f971684181c051dc5dde150d0de4d458fd8822ccb283ae1faf132",
+        "seed": 31506
+      },
+      {
+        "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31507_v001/curves.csv",
+        "sha256": "e825fa3a4b81ba917394a71a0edfda4c6073919ac48c34a4c65793e4c4397a9e",
+        "seed": 31507
+      },
+      {
+        "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31508_v001/curves.csv",
+        "sha256": "1fb80e3786a5a85394caa6c0e2dcbef9e522fb1f7d1f6af9d11bc5ace2ae78fb",
+        "seed": 31508
+      },
+      {
+        "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31509_v001/curves.csv",
+        "sha256": "0e39aa4860e2b82a09eab938b56e6734dd1eb0280d5a58cc2089c39366c77503",
+        "seed": 31509
+      },
+      {
+        "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31510_v001/curves.csv",
+        "sha256": "68fc1a7054a47284f083678ffafa27eff55b22068b721739702fbf92846065e5",
+        "seed": 31510
+      },
+      {
+        "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31511_v001/curves.csv",
+        "sha256": "025d6e81505e17f8314132df82246d389f3820514186ff5c256e75d360f0f58a",
+        "seed": 31511
+      },
+      {
+        "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31512_v001/curves.csv",
+        "sha256": "79b618bdae9a933ea4ffebfc2c9cb07b5f0f48b981134d8c17456ce29537b40d",
+        "seed": 31512
+      },
+      {
+        "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31513_v001/curves.csv",
+        "sha256": "17014c3df0577bf0fbe48ab659b41b72ac2d2d3b8d63191d2401ee3d4d7312f2",
+        "seed": 31513
+      },
+      {
+        "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31514_v001/curves.csv",
+        "sha256": "b8713fb77b674f8c007c8a66f7b803b441e84a58caa8649e350e7c7aa35fa995",
+        "seed": 31514
+      },
+      {
+        "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31515_v001/curves.csv",
+        "sha256": "5bca339146c4afa9bbb41568f719d355cbdae27864128ed907a6125552422805",
+        "seed": 31515
+      },
+      {
+        "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31516_v001/curves.csv",
+        "sha256": "f361f6e2b972354f766b4ea20c95d4071e571bff09524bc4cbe54edadc80f05d",
+        "seed": 31516
+      },
+      {
+        "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31517_v001/curves.csv",
+        "sha256": "922d1156567b884c5754afee3cf01f70b2a176db207f5400bc5f425d399dba6b",
+        "seed": 31517
+      },
+      {
+        "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31518_v001/curves.csv",
+        "sha256": "ae8cad665b905ce5fb906414068c1f87099f918094a64a15d3304a2714f46860",
+        "seed": 31518
+      },
+      {
+        "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31519_v001/curves.csv",
+        "sha256": "0864ea4a337b283166d4e441e9981e01a864c2261026a43d90b1d316b778a621",
+        "seed": 31519
+      },
+      {
+        "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31520_v001/curves.csv",
+        "sha256": "c1f662786603c53b6acbe4fa340ae664b470619fe43a9b7a0774b069886bf693",
+        "seed": 31520
+      }
+    ],
+    "config": {
+      "path": "iclr2027/experiments/theorem_validation/spectral_rapid_target_t1e3_w524288_seed31501_v001.json",
+      "sha256": "816851d3299d96a6ceb5b852d6351f45e0335bef98e884d8ac13fb165f59a851"
+    }
+  },
+  "outputSha256": "fcd9305bf8d65769f73f85145d2e910a10f689f1e7ce4d0cd1bccdce140ef1d9",
+  "displaySamples": 462,
+  "kernelProbeCount": 131
+}

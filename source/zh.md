@@ -21,8 +21,8 @@ read_time: true
 reading_guide:
   # Approximate prose-reading time: 300 Chinese characters/minute plus
   # 160 non-Chinese words/minute, excluding math; optional details counted separately.
-  main_minutes: 26
-  optional_minutes: 7
+  main_minutes: 25
+  optional_minutes: 9
   navigation_label: 文章导航
   sections_label: 文章章节
   title: 本文目录
@@ -68,15 +68,24 @@ header:
 我们（部分地）给出了幂律 scaling law 成立的充要条件，指出 intrinsic time 以及 batch size 与 learning rate 的比值可以调控这些规律，并在 300M nano-GPT 的训练中成功预测了 loss 曲线。这也展示了一个简单模型如何为 LLM 预训练提供思路。
 {: .research-lead}
 
-<figure id="training-clock-animation" style="display:block;">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/images/main-fig1-clock-animation-still.png">
-    <img src="./assets/images/main-fig1-clock-animation.gif" alt="匹配的 learning rate 与 batch size schedule 的 validation loss 轨迹从按 optimizer step 展示切换为按 intrinsic time 展示，随后呈现 8-1-1 拟合、固定所有参数后的 WSD 预测，以及展开为三层的视图。" width="1100" height="740" loading="eager" fetchpriority="high" decoding="async" style="display:block;width:100%;height:auto;margin:0;">
-  </picture>
-  <figcaption><strong>不同的训练实现，同一条 intrinsic-time 曲线。</strong> 图中是我们在 300M nanoGPT 实验中得到的 validation loss。同一种 schedule 通过调整 learning rate 或 batch size 实现时，曲线在 optimizer step 下相互分离，换成 intrinsic time \(T=\sum_t\eta_t\) 后近乎重合，其中 \(\eta_t\) 是 learning rate。动画随后画出 8-1-1 拟合与固定所有参数后的 WSD 预测，再将 surrogate、learning-rate schedule 和 batch-size schedule 展开为三层。我们使用本文的 joint-schedule surrogate，并沿用 <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a> 先拟合、再跨 schedule 预测的检验流程。</figcaption>
+<figure id="training-clock-animation" class="research-interactive-figure">
+  <div data-training-clock data-clock-src="./assets/data/training-clock.json" data-lang="zh">
+    <img class="training-clock__fallback" src="./assets/images/training-clock-static.svg" alt="Intrinsic time 下的 WSD 与 8-1-1 配对曲线；选择阶段可以对比时钟、拟合和冻结参数后的预测。" width="800" height="460" loading="eager" fetchpriority="high" decoding="async">
+  </div>
+  <figcaption>图中是我们在 300M nanoGPT 实验中得到的 validation loss。Intrinsic time 为 \(T=\sum_t\eta_t\)，其中 \(\eta_t\) 是 learning rate。我们使用本文的 joint-schedule surrogate，并沿用 <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a> 先拟合、再跨 schedule 预测的检验流程。</figcaption>
 </figure>
 
+- **同一 schedule 的 LR/batch 两种实现，在 intrinsic time 下接近重合。** 两条蓝色 WSD 曲线在 optimizer step 下相互分离，换成 intrinsic time 后接近重合；两条橙色 8-1-1 曲线也呈现同样的变化。
+- **拟合 8-1-1 后，冻结所有参数，仍能预测 WSD。** 只改变输入 surrogate 的 schedule，得到的预测就能跟随实测 WSD 曲线。
+
 Scaling law 描述了语言模型的 loss 如何随模型规模、训练数据量和计算量变化。在许多实验中，这些关系可以用幂律近似描述。借助这些规律，我们可以估计扩大训练规模能带来多少收益，并在有限的计算预算下决定模型该做多大、该训练多少 token。
+
+在每个计算预算下，对不同规模模型的训练所能达到的 loss 取最小值，就得到 compute-optimal frontier。要理解它何时遵循幂律、何时不遵循，需要先研究构成它的单模型训练曲线：模型和数据固定后，loss 在什么条件下呈幂律下降，训练 schedule 又怎样改变这一规律。
+
+<details id="scaling-law-background" markdown="1">
+<summary><strong>背景：跨模型、数据与训练方案的 scaling law</strong></summary>
+
+[Kaplan et al. (2020)](https://arxiv.org/html/2001.08361v1#S1.F1) 的实验展示了计算量、数据量与模型规模上的幂律关系：
 
 <figure id="scaling-law-overview" style="display:block;max-width:680px;margin:1.4em auto;">
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;background:#fff;padding:6px;border-radius:4px;">
@@ -133,9 +142,9 @@ $$
   <figcaption><strong>不同任务与训练方案下的幂律拟合。</strong>(a) 合成 MLP 回归；虚线为最佳幂律拟合。裁剪自 <a href="https://www.opt-ml.org/papers/2024/paper78.pdf#page=6">Qiu et al. (2024), Figure 3(c)</a>。(b–c) 语言模型的估计最优 loss 与计算量的关系；空心标记为最优 loss 估计，虚线为外推结果。裁剪自 <a href="https://arxiv.org/pdf/2406.19146v4#page=28">Porian et al. (2024), Figure 19</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）。</figcaption>
 </figure>
 
-要理解这些 frontier 何时遵循幂律、何时不遵循，需要先看构成它们的单模型训练曲线：模型和数据固定后，loss 在什么条件下呈幂律下降，训练方式又怎样改变这一规律。
+</details>
 
-在某个训练阶段，loss 可以拟合为
+对于单个模型，在某个训练阶段，loss 可以拟合为
 
 $$
 L(t)\approx a\,t^{-p},
@@ -426,13 +435,15 @@ $$
 
 这种速度差异可以从 loss landscape 的形状看出来：沿 Hessian 的不同特征向量方向看，loss 可以有不同的曲率。下图左侧展示了一个二次 loss 的示意：蓝色方向较陡，橙色方向较平缓。
 
-<figure id="fast-slow-landscape">
-  <a href="./assets/images/fast-slow-landscape.png" aria-label="放大快方向与慢方向的 landscape 示意图">
+<figure id="fast-slow-landscape" class="research-interactive-figure curvature-landscape" data-curvature-landscape data-lang="zh">
+  <a class="curvature-landscape__fallback" href="./assets/images/fast-slow-landscape.png" aria-label="放大快方向与慢方向的 landscape 示意图">
     <img src="./assets/images/fast-slow-landscape.png" alt="左图为同一二次 loss landscape 的蓝色陡截面与橙色平缓截面；右图在相同坐标尺度下比较两个方向，从相同参数偏差出发、以相同 learning rate 进行四次全梯度更新。蓝色方向的误差缩小较多，橙色方向缩小较少。" width="2271" height="1091" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;">
   </a>
+  <div class="curvature-landscape__interactive" hidden></div>
+  <figcaption><strong>相同步长下，较陡的方向每次消除更大比例的误差。</strong><span class="curvature-landscape__interactive-note">粗彩线表示已走过的轨迹，空心圆表示起点。</span></figcaption>
 </figure>
 
-右图将这两个方向的截面放在同一坐标系中，横轴表示参数偏差，纵轴表示该方向的 loss 贡献。两个空心圆对应相同大小的初始参数偏差。使用相同的 learning rate，经过四次全梯度更新后，蓝色方向上的误差已经大幅缩小，橙色方向上的误差却只减少了一小部分。
+右图将这两个方向的截面放在同一坐标系中，横轴表示参数偏差，纵轴表示该方向的 loss 贡献。两者从相同大小的参数偏差出发，使用相同的 learning rate。推进更新步数，就能看到蓝色方向比橙色方向更快接近最低点。
 
 为什么会有这样的差别？记第 \\(j\\) 个方向上的参数误差为 \\(\rho_j\\)，对应的 Hessian 特征值为 \\(\lambda_j\\)。这一方向的 loss 贡献为 \\(\frac12\lambda_j\rho_j^2\\)，梯度分量则为 \\(\lambda_j\rho_j\\)。因此，对于同样的参数偏差，正特征值越大，landscape 越陡，产生的梯度也越大。在相同且足够小的 learning rate 下，每次更新便能消除更大比例的误差。因此，我们将误差消退较快的方向简称为“快方向”，消退较慢的方向简称为“慢方向”。
 
@@ -567,24 +578,33 @@ $$
 
 直观上，累计权重随阈值按某个幂次变化，而训练将这个阈值降到约 \\(1/T\\)，于是同一个指数出现在时间上的衰减规律中。对有限模型，这种幂律可以出现在一个很长的中间时间区间，而不是无限持续。
 
-下面的三联图采用谱构造
+下图先将各方向的贡献相加，再固定特征值、改变权重，对比 forcing 与单次 memory response 的下降规律。
+
+<figure id="spectral-response-explorer" class="spectral-response research-interactive-figure" data-spectral-response data-src="./assets/data/spectral-response.json?v=20261125-blue-slate" data-lang="zh">
+  <img class="spectral-response__fallback" src="./assets/images/spectral-response-static.svg?v=20261125-blue-slate" alt="32 组谱贡献按特征值大小着色，相加得到单次 memory response，并展示 T = 10 时各组的剩余权重。" loading="lazy" decoding="async">
+  <div class="spectral-response__interactive" hidden></div>
+  <figcaption class="spectral-response__fallback-note">小步长极限下的对角模型示例：\(W=I\)，\(\lambda_j=j^{-0.8}\)，\(\theta_j^\star=j^{-0.7}\)，共 262,144 个方向。两种响应均归一化为从 1 开始；memory 指单次注入的响应。</figcaption>
+</figure>
+
+下面的实验采用相同的谱衰减，
 
 $$
 \lambda_j=j^{-0.8}.
 $$
 
-图中同时选取了快速衰减的目标系数 \\(\lvert\theta_j^\star\rvert^2=e^{-j}\\)。因此，特征值越小的方向，目标在其中的分量也越小。它们虽然消除误差很慢，却几乎没有初始信号需要学习；minibatch 采样仍然可能在这些方向上引入误差。
+但将目标改为快速衰减的系数 \\(\lvert\theta_j^\star\rvert^2\propto e^{-j}\\)。因此，特征值越小的方向，目标在其中的分量也越小。它们虽然消除误差很慢，却几乎没有初始信号需要学习；minibatch 采样仍然可能在这些方向上引入误差。
 
-<figure>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;align-items:end;">
+<figure id="rapid-target-explorer" class="rapid-target research-interactive-figure" data-rapid-target data-src="./assets/data/rapid-target-response.json?v=20261126" data-lang="zh">
+  <div class="rapid-target__fallback">
     <img src="./assets/images/main-fig2-forcing.png" alt="按目标加权的 forcing 项以快于任意负幂的速度衰减。">
     <img src="./assets/images/main-fig2-memory.png" alt="单次噪声注入的 memory 项呈现四分之三次幂的幂律尾部。">
     <img src="./assets/images/main-fig2-loss.png" alt="小 batch size 下的 SGD 风险逐渐进入由 memory 项控制的幂律尾部。">
   </div>
-  <figcaption><strong>forcing 项快速衰减，memory 项尾部缓慢消退。</strong>左：forcing 项的消失速度快于任意负幂。中：单次噪声注入的 memory 项按 \(T^{-3/4}\) 衰减。右：对 20 次运行取平均的 SGD loss 最终沿着这一 memory 尾部衰减。</figcaption>
+  <div class="rapid-target__interactive" hidden></div>
+  <figcaption><strong>响应与 weighted mass 的衰减规律相对应。</strong>左：forcing 与其 weighted mass 快速衰减。中：单次 memory response 与其 weighted mass 都具有接近 \(T^{-3/4}\) 的尾部。右：SGD loss 最终沿着这一尾部下降。</figcaption>
 </figure>
 
-右图展示了两者如何影响实际 SGD loss：前期下降主要跟随 forcing，后期则进入由采样噪声的历史影响控制的幂律区间。**同一组特征值，并不意味着 forcing 和 memory 必须具有相同的下降规律。**
+右侧的 loss 图展示了两者如何影响实际 SGD loss：前期下降主要跟随 forcing，后期则进入由采样噪声的历史影响控制的幂律区间。**同一组特征值，并不意味着 forcing 和 memory 必须具有相同的下降规律。**
 
 幂律指数告诉我们 loss 下降得多快，却不能单独说明剩余误差从哪里来。初始误差的缓慢消退和训练噪声的长期影响，都可能形成幂律尾部。解释一条学习曲线，需要区分这两部分，而不只是拟合它们相加后的指数。
 {: .research-takeaway #loss-slope-takeaway}
@@ -634,7 +654,29 @@ $$
 
 当谱衰减得更慢，即 \\(0<\alpha<1/4\\) 时，单次 memory response 的权重 \\(\lambda_j^2\\) 在大量小特征值方向上累加后，仍然会随模型宽度增长。此时，宽度不只是决定幂律在什么时候结束，还直接影响 memory response 本身。这就是 **finite bulk（FB）**：它不能只用一个与宽度无关的正衰减指数来概括。
 
-下面两张相图分别使用响应指数和谱、目标参数来表示这些区域。
+下面固定同一条衰减的注入因子来比较各区。可以先切换 LM₁ 和 IM₁：它们的 forcing 完全相同，loss 的差别来自噪声影响消退得快慢。
+
+<figure class="phase-explorer research-interactive-figure" id="phase-explorer" data-phase-explorer data-map-source="./assets/images/phase-map-paper.svg" data-source="./assets/data/phase-explorer.json" data-lang="zh">
+  <div class="phase-explorer__fallback">
+    <img src="./assets/images/phase-explorer-static.svg" width="780" height="376" alt="相图与 LM1 示例：loss 由 forcing 和累积的 memory 相加而成。" loading="lazy">
+  </div>
+  <div class="phase-explorer__interactive" hidden></div>
+  <figcaption><strong>响应如何塑造 loss。</strong>理想化 surrogate，各区使用相同的幅度、噪声水平和注入因子。Loss 视图展示 \(R=F+M\)；响应视图展示 \(F\) 与单次注入的 kernel \(k\)，或它们的时间积分。</figcaption>
+</figure>
+
+<details markdown="1">
+<summary><strong>模型设置与原始相图</strong></summary>
+
+各区固定 \\(F(0)=k(0)=1\\)、label noise 方差 \\(\sigma^2=1\\)，使用同一条注入因子 \\((1+u)^{-2}\\)：
+
+$$
+F(T)=(1+T)^{-q_{\mathcal F}},\qquad
+R(T)=F(T)+\underbrace{\frac14\int_0^T k(T-u)\frac{R(u)+1}{(1+u)^2}\,\mathrm du}_{M(T)}.
+$$
+
+LM、IM 及边界示例使用 \\(k(v)=(1+v)^{-q_{\mathcal K}}\\)，FB 示例使用 \\(k(v)=e^{-v/10^6}\\)。LM₁ 和 IM₁ 的 \\(q_{\mathcal F}=0.35\\) 相同，\\(q_{\mathcal K}\\) 分别为 \\(0.65\\) 和 \\(1.45\\)。这里省略了有限宽度 loss floor 和 feature-distortion 项；“LLM” 点是示例参数，并非实测训练曲线。
+
+原论文的两张相图分别使用响应指数和谱、目标参数来表示这些区域。
 
 <figure class="research-figure--phases" style="display:block;">
   <div style="display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(12px,2vw,24px);align-items:center;width:100%;max-width:680px;margin:0 auto 1rem;">
@@ -646,9 +688,11 @@ $$
 
 先看左图的水平实线：它在 \\(q_{\mathcal K}=1\\) 处把 LM 与 IM 分开，对应上面积分的两种行为。右图把这一分界对应到谱的衰减速度 \\(\alpha=1/2\\)；FB 则单独占据 \\(\alpha<1/4\\) 的区域。
 
-更细的区域比较目标相关的 forcing 衰减项与 memory 的衰减速度，以及前者的时间积分是否有限。左图中的斜虚线对应 \\(q_{\mathcal F}=q_{\mathcal K}\\)，竖虚线对应 \\(q_{\mathcal F}=1\\)。
+更细的区域比较目标相关的 forcing 衰减项与单次响应的衰减速度，以及前者的时间积分是否有限。左图中的斜虚线对应 \\(q_{\mathcal F}=q_{\mathcal K}\\)，竖虚线对应 \\(q_{\mathcal F}=1\\)。
 
-到这里，我们区分了噪声影响如何消退和累积。实际训练还会改变每次注入的强度，而这正是 learning rate 和 batch size schedule 可以控制的部分。
+</details>
+
+这组比较固定了注入因子；接下来再看 learning rate 和 batch size 如何改变它。
 
 ### Learning rate 与 batch size 如何改变 loss
 {: #how-training-schedules-transform-the-response}
@@ -686,7 +730,7 @@ $$
 
 这将增大 batch size 与衰减 learning rate 联系了起来（[Smith et al. (2018)](https://arxiv.org/abs/1711.00489)）：两者都会降低每单位 intrinsic time 的噪声。由于先前的噪声仍可能影响 loss，我们必须匹配整个比值路径，而不仅是它的终值。
 
-上一节将单次响应累加起来。现在，各个时刻产生的噪声不再具有相同强度：我们仍然累加它们留到终点的影响，只是每次注入都要乘上当时的强度。回到幂律 random feature model，在 LM/IM 的稳定 schedule 下，计入噪声反馈后，可用下面的量级关系描述预测风险：
+上面的可视化在各区使用同一条注入因子。现在让训练 schedule 决定这条包络，而每次注入留到终点的影响仍由 kernel 加权。回到幂律 random feature model，在 LM/IM 的稳定 schedule 下，计入噪声反馈后，可用下面的量级关系描述预测风险：
 
 $$
 R(T)\asymp
@@ -731,7 +775,16 @@ $$
 
 我们用普通 SGD，在 6.5B 个 OpenWebText token 上训练了一个 300M 的 LLM，进行了这一比较。所有运行共享前 80% 的 token 预算，然后从同一个 checkpoint 分支，使用剩下的 20%。在固定 batch size 的运行中，WSD 在最后这段训练中逐渐降低 learning rate，而 8-1-1 则分为两个 learning rate 更低的阶段，每个阶段占 10%。如果 intrinsic time 和比值路径捕捉到了 schedule 的主要影响，那么每组 learning rate／batch size 配对的运行都应沿着近乎相同的 loss 曲线前进。
 
-回看[开头的动图](#training-clock-animation)，先看蓝色的两条 WSD 曲线：以 optimizer step 为横轴时，它们相互分离；换成 intrinsic time 后，它们便近乎重合。橙色的两条 8-1-1 曲线也出现了同样的变化。两种实现处理相同数据所需的更新次数不同，因此直接比较 step 会错开它们的训练进程。
+<figure id="training-clock-comparison" class="research-clock-comparison">
+  <div class="research-clock-comparison__legend" aria-label="曲线图例"><span style="--curve:#2166AC">WSD · LR</span><span style="--curve:#8DB9D8">WSD · Batch</span><span style="--curve:#D66A00">8-1-1 · LR</span><span style="--curve:#F2B678">8-1-1 · Batch</span></div>
+  <div class="research-clock-comparison__panels">
+    <a href="./assets/images/training-clock-step.svg" aria-label="放大 optimizer step 对照图"><img src="./assets/images/training-clock-step.svg" alt="以 optimizer step 比较时，每组 learning rate／batch size 配对的曲线相互分离。" loading="lazy" decoding="async"></a>
+    <a href="./assets/images/training-clock-intrinsic.svg" aria-label="放大 intrinsic time 对照图"><img src="./assets/images/training-clock-intrinsic.svg" alt="换成 intrinsic time 后，蓝色 WSD 与橙色 8-1-1 各自成对接近重合。" loading="lazy" decoding="async"></a>
+  </div>
+  <figcaption>同一组 validation loss，采用两种时钟。虚线标记共享 checkpoint，灰色曲线表示共同的训练前缀。</figcaption>
+</figure>
+
+先看蓝色的两条 WSD 曲线：左图以 optimizer step 为横轴时，它们相互分离；右图换成 intrinsic time 后，它们便近乎重合。橙色的两条 8-1-1 曲线也出现了同样的变化。两种实现处理相同数据所需的更新次数不同，因此直接比较 step 会错开它们的训练进程。
 
 蓝色与橙色并没有合成同一条曲线，因为 WSD 与 8-1-1 采用了不同的 \\(r(T)\\) 路径。这个比较说明，在这些运行中，同一条路径可以通过改变 learning rate 或 batch size 来实现，并产生非常相近的 loss 响应。
 

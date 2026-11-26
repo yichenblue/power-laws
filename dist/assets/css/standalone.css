@@ -41,6 +41,20 @@ summary { cursor: pointer; }
 .research-article .page__content :is(h2,h3,h4) { scroll-margin-top: 30px; }
 html[lang="zh-CN"] .page__content { font-family: "Research Serif", "Songti SC", "Noto Serif CJK SC", "SimSun", serif; }
 
+.research-clock-comparison__legend {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px;
+  margin-bottom: 12px; font: 500 14px/1.5 var(--research-sans);
+}
+.research-clock-comparison__legend span { display: inline-flex; align-items: center; gap: 7px; }
+.research-clock-comparison__legend span::before { content: ""; width: 23px; height: 3px; background: var(--curve); }
+.research-clock-comparison__panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.research-clock-comparison__panels a { display: block; min-width: 0; }
+.research-clock-comparison__panels img { display: block; width: 100%; }
+.spectral-response.is-ready > .spectral-response__fallback-note { display: none; }
+@media (max-width: 600px) {
+  .research-clock-comparison__panels { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 1023px) {
   .research-article #main.reading-layout { margin-top: 32px; }
   .research-article .reading-layout .reading-guide { max-height: none; }
@@ -50,6 +64,7 @@ html[lang="zh-CN"] .page__content { font-family: "Research Serif", "Songti SC", 
   .research-article .page__content .research-result-pair__title { font-size: 15px; }
 }
 @media print {
+  .spectral-response.is-ready > .spectral-response__fallback-note { display: block; }
   .research-article { --research-paper: #fff; --research-ink: #000; --research-heading: #000; --research-muted: #444; }
   .reading-guide, .skip-link, .research-link-preview { display: none !important; }
   .research-article .reading-layout .page { margin: 0; }

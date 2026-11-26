@@ -1,0 +1,263 @@
+# Interactive figures
+
+## Curvature and gradient updates
+
+`dist/assets/js/curvature-landscape.js` evaluates exact full-gradient updates for
+the quadratic loss `(4 x² + 0.5 y²)/2`, with learning rate `0.02`. The two
+trajectories start separately at `(1,0)` and `(0,1)`: their directional parameter
+errors after step `n` are `0.92ⁿ` and `0.99ⁿ`. The control spans 0–60 updates and
+starts paused at update 20. This is a theoretical illustration without SGD noise.
+
+The shared 2D axes and rotatable 3D surface show the same trajectories. Bright,
+thick paths follow the quadratic sections from the initial to the current
+parameter; every historical iterate has a borderless colored marker. Dense
+steps therefore merge into the colored path instead of obscuring it with dark
+outlines. Open circles mark the starting points and larger filled dots mark the
+current iterates. The remaining section curves stay faint.
+
+Screen-space quaternion rotation has no pitch limits, and leaves the numerical
+state and 2D panel unchanged. A fixed center and bounding sphere keep the surface
+inside the plot at every orientation. Playback, pause, replay, keyboard step
+selection and view reset are native controls. Reduced-motion preference replaces
+playback with single-step advancement. English and Chinese labels share one
+implementation, article colors follow the system theme, and the original static
+illustration remains the no-JavaScript and print fallback.
+
+## Training clocks
+
+`dist/assets/data/training-clock.json` preserves the observed and surrogate arrays
+from the previously published GIF. Each observed point contains optimizer step,
+intrinsic time, and validation loss. The only change between the first two stages
+is the horizontal display coordinate; neither loss nor the paired curves is
+adjusted to make them coincide.
+
+- Source: the authors' 300M plain-SGD OpenWebText comparison, 6.5B tokens.
+- Shared checkpoint: optimizer update 1,269,536; intrinsic time 6,347.68.
+- The original display smoothing is retained: boundary-normalized Hann windows
+  of 9 points for observations and 21 for surrogate curves, applied separately
+  to the shared prefix and branch tails, with endpoints preserved. The source
+  metadata records point selection and hashes.
+- Surrogate: the saved seven-parameter 8-1-1 fit, including freely fitted
+  `q_K = 0.9890456795873844`; all parameters are frozen for WSD prediction.
+  This is distinct from the later static panels' fixed-`q_K=1` comparison and
+  its reported RMSE. No new fit or experiment was performed for the animation.
+- Original renderer/data loader:
+  `iclr2027/experiments/experiments/nanogpt_local/plot_e2e_sgd_b16_free_q_figure1_panels_300m_v001.py`
+  in the enclosing research repository.
+
+The SVG interaction starts paused at the intrinsic-time comparison. Stage
+selection changes the view and pauses playback. Replay starts from optimizer
+step and ends after the categorical layers unfold; depth encodes curve type,
+not another measured variable. Reduced-motion preference replaces animated
+transitions with direct stage changes. Hover/keyboard inspection identifies
+nearest plotted points rather than inventing interpolated measurements.
+
+The later two-clock static comparison and the no-JavaScript fallback use exactly
+the same observations. Reproduce them from the enclosing research repository:
+
+```sh
+./.venv/bin/python output/sites/power-laws-standalone/tools/render_clock_static.py output/sites/power-laws-standalone/dist/assets/data/training-clock.json
+```
+
+## Spectral weights
+
+This is a theoretical illustration in the small-step/continuous-time
+approximation, not a new SGD experiment. It specializes to diagonal fixed
+features (`W=I`) with zero initial output weights:
+
+```
+N = 262144
+lambda_j = j^(-0.8)
+theta_j = j^(-0.7)
+w_F,j = lambda_j * theta_j^2 = j^(-2.2)
+w_K,j = lambda_j^2 = j^(-1.6)
+E_a(T) = sum_j w_a,j exp(-2 lambda_j T) / sum_j w_a,j
+```
+
+The memory curve describes the normalized response to one injection. It is not
+the accumulated memory term or the total SGD loss. Normalizing each family to
+one at time zero makes the difference in decay shapes visible without implying
+that the two physical amplitudes agree.
+
+`tools/generate_spectral_response.py` computes the finite sums, 32 logarithmic
+eigenvalue bands, and 242 time samples (zero plus 241 logarithmic samples from
+0.1 to 100). Finite-width corrections are retained. It verifies normalization,
+monotonicity, finiteness, agreement between the bands and the total, and local
+exponents. At time 10, the local exponents are approximately 1.500 and 0.754.
+
+The first view shows 32 groups and their sum for one selected response.
+The time slider reveals the curves in full color up to the selected time;
+future portions retain the same hues at 20% opacity, matching the contrast
+between initial and remaining weights on the left. The mask covers the
+component curves and their sum, leaving the current-time markers clear.
+It changes neither path geometry nor response values. The comparison view
+continues to show both full response curves without this time mask.
+All directions are included; no representative modes replace the exact group
+sums. A continuous blue-slate scale maps log eigenvalue to color, consistently
+across weight bars, component curves, the colorbar and the composition strip.
+The JSON stores 32 band-center colors and 65 gradient stops for each theme,
+including every interpolation breakpoint. The scale moves from deeper blue
+to pale blue-gray as eigenvalue increases. Dark mode lifts the same hues;
+live theme changes repaint all linked marks without changing the selection,
+time, or curve geometry. The static fallback uses the light palette.
+
+The composition strip shows each group's fraction of the response remaining
+at the selected time. Selecting a group highlights its curve and shows its
+contribution plus the other 31 groups. The separately reported total and group
+contributions are percentages of the initial total. The second view hides the
+components and shows only the forcing and single-injection memory totals.
+Selecting a weight family changes the left plot and emphasizes its total on
+the right; both total curves and the eigenvalue colors remain fixed.
+
+The slider selects a computed time sample. Switching between weight families
+interpolates normalized weights over a short visual transition, so bars,
+component curves, the strip and the sum remain consistent. Each group sums
+multiple exponential contributions. Family colors identify the two comparison
+curves, while the continuous scale identifies eigenvalue bands.
+
+Reproduce the JSON and static SVG from the enclosing research repository:
+
+```sh
+./.venv/bin/python output/sites/power-laws-standalone/tools/generate_spectral_response.py
+```
+
+The following Forcing / Memory / Loss experiment uses exponential target
+coefficient decay instead of this illustration's power-law target. Its linked
+views explain how repeated sampling effects accumulate into loss.
+
+## Forcing, single-injection response, and SGD loss
+
+`dist/assets/data/rapid-target-response.json` retains the original clean-label
+Gaussian linear-regression experiment: width 524288, `eta=0.05`, batch size 16,
+`lambda_j=j^(-0.8)`, and `theta_j²` proportional to `exp(-j)`, normalized so
+`R_0=1`. Label-noise variance is zero. The computed curves use the exact
+finite-step expected-risk recurrence, including the diagonal finite-batch
+correction:
+
+```
+a_j = 1 - 2 eta lambda_j + eta² (1+1/B) lambda_j²
+F_t = sum_j lambda_j theta_j² a_j^t
+h_l = (eta²/B) sum_j lambda_j² a_j^l
+M_t = sum_{s=0}^{t-1} h_{t-1-s} R_s
+R_t = F_t + M_t
+```
+
+The forcing, single-injection response, and loss panels use three equal columns
+in one row. Each of the first two panels always shows its response together
+with the corresponding cumulative weighted spectral mass below inverse time.
+Each response/mass pair shares normalization by its initial total weight; the
+kernel's vertical scale therefore cannot be added to forcing. The right loss
+panel uses a common risk scale for `R`, `F`, and accumulated `M`. Visible legends
+identify both weighted masses, and the comparison is never hidden behind a
+toggle. A narrow screen scrolls the plot row horizontally inside the figure.
+
+Observed points are the arithmetic mean of the 20 existing sampled-SGD runs
+(seeds 31501–31520), not a new experiment or a curve fitted to the recurrence.
+The original static PNGs used the median; the JSON retains both statistics and
+the per-time quartiles, with source hashes and the distinction recorded.
+
+The logarithmic time slider and early/crossover/tail shortcuts select computed
+samples. The crossover is the first computed time at which `M>=F` (`T=7`).
+Optional historical contributions group source updates into up to 16 intervals.
+Each bar represents the total contribution of its interval, not a density, and
+all bars sum to the selected `M`. Update index `s=0` completes at intrinsic time
+`eta`, so its response at update `t` has elapsed time `(t-1)*eta`. More generally,
+the plotted completion time `(s+1)*eta` and response lag `(t-1-s)*eta` sum to
+the current `T`. Pointer and keyboard selection link an interval to the
+corresponding lag range in the single-injection panel.
+
+`tools/generate_rapid_target_response.py` exports the data and
+`dist/assets/data/rapid-target-response-verification.json`. It retains fast modes
+and compresses the kernel's high-index modes with moment-matched atoms. Direct
+full-spectrum kernel comparisons, a doubled-resolution solve, an independent
+full-width second-moment recurrence, and additive-history checks verify that
+this numerical approximation preserves the stated recurrence. Verification
+errors and source provenance are recorded in both exports.
+
+The bilingual component uses `dist/assets/js/rapid-target.js` and
+`dist/assets/css/rapid-target.css`, shares the article's system theme and control
+styles, and retains the three original images as the no-JavaScript/data-failure
+and print fallback. Reproduce data from the enclosing research repository:
+
+```sh
+./.venv/bin/python output/sites/power-laws-standalone/tools/generate_rapid_target_response.py
+```
+
+
+## Phase explorer
+
+The clickable 3+3(+2) map illustrates an idealized positive Volterra surrogate,
+not measured LLM curves or the full finite-width random-feature dynamics.
+Its default view displays the full feedback solution and its two contributions:
+
+```
+F(T) = (1+T)^(-q_F)
+M(T) = (1/4) integral_0^T k(T-u) [R(u)+1] / (1+u)^2 du
+R(T) = F(T) + M(T)
+```
+
+All regions share F(0)=k(0)=1, gamma=1/4, label-noise variance 1, and the
+injection envelope (1+u)^(-2). No phase-specific normalization is applied.
+For LM, IM, and the illustrative LLM-boundary point,
+k(v)=(1+v)^(-q_K). FB uses exp(-v/10^6), a nearly constant response over the
+displayed interval. Finite-width loss floors and feature-distortion transients
+are omitted. This is the original illustrative model, not the later
+finite-width comparison used in separate drafts.
+
+LM1 and IM1 both use q_F=0.35; only q_K changes (0.65 to 1.45).
+The other phase choices retain their approved parameters. The shipped JSON
+preserves all 321 time samples, from 0.1 to 10^4, and every curve from the
+approved shared-forcing visualization. `tools/generate_phase_explorer.py`
+contains the complete causal product-integration solver and reproduces these
+numeric values exactly; no external draft or parent-module import is needed.
+Kernel moments are integrated analytically and the final endpoint is implicit.
+The maximum discrete feedback row mass is below 0.251.
+
+The single-response view displays F and k, not accumulated M. The time-integral
+view displays their individual integrals, not the solution of the feedback
+problem. The tabs keep these different objects separate. The map, curve styles,
+selected time, and axes stay consistent when switching regions. Region changes
+use a brief visual interpolation; reduced-motion preference switches directly.
+The chart reads the original numerical samples rather than a refitted curve.
+
+The map uses `phase-map-paper.svg`, converted directly from the paper's
+`response_phase_map.pdf` (TikZ source in `iclr2027/files/introduction.tex`).
+Its original region colors, outlined glyphs, boundaries, and 160.48:120.88 aspect
+ratio are preserved. The interactive dark-theme variant, `phase-map-paper-dark.svg`,
+removes the full-canvas white rectangle and lightens only exterior labels and
+arrowheads. Interior labels, colored regions, and dividing lines stay unchanged.
+CSS selects the variant from the article's system-driven theme without resetting
+the selected phase or time. Transparent
+SVG polygons match the paper's coordinates and add pointer/keyboard selection;
+only a thin outline indicates the selected region. The static fallback embeds
+the same vector asset. Neither the plot data nor numerical model changes.
+
+The component is native HTML/SVG with local JS/CSS/JSON and no additional
+runtime dependency. It follows the article's fonts, 780px measure and system
+theme. Keyboard and touch controls have the same selections as pointer input.
+A static SVG remains available without JavaScript, on data-load failure, and
+in print. The original paper maps and model definition remain in an adjacent
+optional disclosure.
+
+Reproduce or verify from the enclosing research repository:
+
+```sh
+./.venv/bin/python output/sites/power-laws-standalone/tools/generate_phase_explorer.py
+./.venv/bin/python output/sites/power-laws-standalone/tools/generate_phase_explorer.py --verify
+```
+
+## Article integration (2026-11-25)
+
+The three interactive figures share `dist/assets/css/interactive-figures.css`,
+loaded after their individual drawing styles. They use the article background,
+measure, typefaces, captions, understated view selectors, and one slider style.
+Outer cards, panel rules, and separate panel backgrounds are omitted. Diagram
+semantics remain local: the original paper phase SVG keeps its exact colors and
+aspect ratio, and the spectral map retains all 32 bands. Curve hues and dash
+patterns remain consistent; the clock curves use lighter versions of the same
+hues in dark mode, matching the other two figures.
+
+The spectral figure has one dynamic reading caption. Its model construction and
+approximation scope remain in the model-formula disclosure. Only the duplicated
+interaction instructions preceding that figure were condensed in the article;
+abstracts, equations, scientific arrays, and figure positions were preserved.

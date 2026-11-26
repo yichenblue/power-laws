@@ -1,0 +1,243 @@
+/* An idealized Volterra surrogate. Plots use the supplied arrays without refitting. */
+(() => {
+  'use strict';
+  const NS = 'http://www.w3.org/2000/svg';
+  const IDS = ['LM1','LM2','LM3','IM1','IM2','IM3','FB1','FB2','LLM'];
+  const VIEWS = ['loss','single','cumulative'];
+  const KEYS = ['forcing','memory','loss','kernel','forcingIntegral','kernelIntegral'];
+  let serial = 0;
+  // Original PDF coordinates: x unit 2 cm, y unit 1.25 cm.
+  const PAPER_MAP = {
+    LM1:[[0,0],[0,1],[1,1]],LM2:[[0,0],[1,0],[1,1]],
+    LM3:[[1,0],[2.05,0],[2.05,1],[1,1]],
+    IM1:[[0,1],[1,1],[1,2],[0,2]],IM2:[[1,1],[1,2],[2,2]],
+    IM3:[[1,1],[2.05,1],[2.05,2],[2,2]],
+    FB1:[[0,-.66],[1,-.66],[1,-.18],[0,-.18]],
+    FB2:[[1,-.66],[2.05,-.66],[2.05,-.18],[1,-.18]],
+    LLM:[[0,.88],[1,.88],[1,1.12],[0,1.12]]
+  };
+  const paperPoints = points => points.map(([x,y]) => `${18.056492+56.69363*x},${92.10426-35.43351*y}`).join(' ');
+  const COPY = {
+    en:{views:['Loss','Single response','Time integrals'],viewLabel:'Choose what to compare',phaseLabel:'Select a phase',phase:'Phase',
+      family:{LM:'Long memory',IM:'Integrable memory',FB:'Finite bulk',boundary:'LLM regime'},
+      time:'Intrinsic time T',mapX:'Forcing exponent qF',mapY:'Response exponent qK',flat:'Finite bulk',
+      forcing:'Forcing F',memory:'Memory M',loss:'Loss R',kernel:'Single response k',intF:'Integrated F',intK:'Integrated k',
+      axis:['Loss','Response','Time integrals'],chart:'Log–log chart. Use left and right arrow keys to inspect time.',
+      singleScope:'F is the forcing; k is the response to one injection, not accumulated memory M.',
+      cumulativeScope:'Time integrals of F and k, not accumulated memory M or total loss.',
+      lossScope:'Loss R equals forcing F plus accumulated memory M.',selected:'Selected',model:'Idealized surrogate'},
+    zh:{views:['Loss','单次响应','时间积分'],viewLabel:'选择对比内容',phaseLabel:'选择区域',phase:'区域',
+      family:{LM:'Long memory',IM:'Integrable memory',FB:'Finite bulk',boundary:'LLM regime'},
+      time:'Intrinsic time T',mapX:'Forcing 指数 qF',mapY:'单次响应指数 qK',flat:'Finite bulk',
+      forcing:'Forcing F',memory:'Memory M',loss:'Loss R',kernel:'单次响应 k',intF:'F 的积分',intK:'k 的积分',
+      axis:['Loss','响应','时间积分'],chart:'双对数坐标。可用左右方向键选择时刻。',
+      singleScope:'F 是 forcing，k 是单次注入的响应，不是累积 memory M。',
+      cumulativeScope:'这里是 F 与 k 的时间积分，不是累积 memory M 或总 loss。',
+      lossScope:'Loss R 等于 forcing F 与累积 memory M 之和。',selected:'已选择',model:'理想化 surrogate'}
+  };
+  const superscript = n => String(n).replace(/[0-9-]/g, c => ({'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'})[c]);
+  const power = n => n === 0 ? '1' : `10${superscript(n)}`;
+  const number = value => {
+    if (value === 0) return '0';
+    if (value >= .01 && value < 1000) return Number(value.toPrecision(3)).toString();
+    const exponent = Math.floor(Math.log10(value));
+    let mantissa = Number((value / 10 ** exponent).toPrecision(3));
+    return mantissa === 10 ? power(exponent + 1) : mantissa === 1 ? power(exponent) : `${mantissa}×${power(exponent)}`;
+  };
+  const svg = (tag, attrs = {}, value) => {
+    const node = document.createElementNS(NS,tag);
+    Object.entries(attrs).forEach(([key,item]) => node.setAttribute(key,item));
+    if (value != null) node.textContent = value;
+    return node;
+  };
+  const shortPhase = id => id === 'LLM' ? 'LLM' : `${id.slice(0,2)}${['₀','₁','₂','₃'][Number(id.slice(2))]}`;
+  function validate(data) {
+    if (data.schema !== 'phase-loss-explorer-v1' || !Array.isArray(data.time) || data.time.length < 2) throw new Error('Unsupported phase data.');
+    if (!data.time.every((value,i) => Number.isFinite(value) && value > 0 && (!i || value > data.time[i-1]))) throw new Error('Invalid time axis.');
+    IDS.forEach(id => {
+      if (!data.phases[id]) throw new Error('Missing phase.');
+      KEYS.forEach(key => {
+        const values = data.phases[id][key];
+        if (!Array.isArray(values) || values.length !== data.time.length || !values.every(value => Number.isFinite(value) && value > 0)) throw new Error('Incomplete phase curve.');
+      });
+    });
+  }
+  function mount(root,data) {
+    validate(data);
+    const host = root.querySelector('.phase-explorer__interactive');
+    if (!host) return;
+    const c = COPY[root.dataset.lang === 'zh' ? 'zh' : 'en'];
+    const uid = `phase-explorer-${++serial}`;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const times = data.time, logs = times.map(Math.log10), last = times.length - 1;
+    let phase = 'LM1', view = 'loss', index = last, animation = 0, generation = 0;
+    let current = {...data.phases[phase]}, chartSize, previousWidth = 0;
+    const rows = {
+      loss:[['loss','loss',c.loss],['forcing','forcing',c.forcing],['memory','memory',c.memory]],
+      single:[['forcing','forcing',c.forcing],['kernel','memory',c.kernel]],
+      cumulative:[['forcingIntegral','forcing',c.intF],['kernelIntegral','memory',c.intK]]
+    };
+    // Fixed limits within each view make phase-to-phase comparisons meaningful.
+    const domains = Object.fromEntries(VIEWS.map(mode => {
+      let low = Infinity, high = -Infinity;
+      IDS.forEach(id => rows[mode].forEach(([key]) => data.phases[id][key].forEach(value => {low = Math.min(low,value);high = Math.max(high,value);} )));
+      return [mode,[Math.floor(Math.log10(low)),Math.log10(high) + .12]];
+    }));
+    host.innerHTML = `<div class="phase-explorer__views" role="group" aria-label="${c.viewLabel}">${VIEWS.map((key,i) => `<button type="button" class="phase-explorer__view" data-view="${key}" aria-pressed="${!i}">${c.views[i]}</button>`).join('')}</div>
+      <div class="phase-explorer__heading"><span class="phase-explorer__name" data-name></span><span class="phase-explorer__parameters" data-parameters></span></div>
+      <div class="phase-explorer__body"><div class="phase-explorer__map" role="group" aria-label="${c.phaseLabel}"></div>
+      <div class="phase-explorer__main">
+      <div class="phase-explorer__legend" aria-hidden="true"></div><svg class="phase-explorer__chart" role="img" tabindex="0" aria-labelledby="${uid}-chart-title" aria-describedby="${uid}-scope"></svg>
+      <div class="phase-explorer__ledger" data-ledger></div></div></div>
+      <div class="phase-explorer__time"><label for="${uid}-time">${c.time}</label><input type="range" id="${uid}-time" min="0" max="${last}" step="1" value="${index}"><output for="${uid}-time"></output></div>
+      <span class="phase-explorer__sr-only" id="${uid}-scope"></span><span class="phase-explorer__sr-only" aria-live="polite" aria-atomic="true" data-status></span>`;
+    const q = selector => host.querySelector(selector);
+    const map = q('.phase-explorer__map'), chart = q('.phase-explorer__chart');
+    const slider = q('input'), output = q('output'), ledger = q('[data-ledger]');
+    const viewButtons = [...host.querySelectorAll('[data-view]')];
+    // Theme variants retain the paper's region fills and geometry; only the canvas
+    // and labels outside the colored regions differ. CSS follows the page theme.
+    const mapSvg = svg('svg',{viewBox:'0 0 160.48 120.88',class:'phase-explorer__paper-map'});
+    const mapSource=root.dataset.mapSource;
+    mapSvg.append(svg('image',{href:mapSource,width:160.48,height:120.88,class:'phase-explorer__paper-art--light','aria-hidden':'true'}),
+      svg('image',{href:mapSource.replace(/\.svg$/, '-dark.svg'),width:160.48,height:120.88,class:'phase-explorer__paper-art--dark','aria-hidden':'true'}));
+    const mapRegions = svg('g');mapSvg.append(mapRegions);map.append(mapSvg);
+    const phaseButtons = IDS.map(id => {
+      const button = svg('g',{role:'button',tabindex:'0',class:'phase-explorer__phase','data-phase':id,'aria-pressed':String(id===phase)});
+      button.append(svg('polygon',{points:paperPoints(PAPER_MAP[id]),class:'phase-map-hit'}));
+      if(id==='LLM')button.append(svg('polygon',{points:paperPoints([[.02,1.12],[.98,1.12],[.98,1.36],[.02,1.36]]),class:'phase-map-label-hit'}));
+      button.addEventListener('click',() => selectPhase(id));
+      button.addEventListener('keydown',event => {
+        if(event.key==='Enter'||event.key===' '){event.preventDefault();selectPhase(id);}
+      });
+      mapRegions.append(button);return button;
+    });
+    chart.append(svg('title',{id:`${uid}-chart-title`}));
+    const chartDefs = svg('defs'),clip = svg('clipPath',{id:`${uid}-clip`}),clipRect = svg('rect');clip.append(clipRect);chartDefs.append(clip);
+    const grid = svg('g',{'aria-hidden':'true'}),curves = svg('g',{'clip-path':`url(#${uid}-clip)`}),cursor = svg('g',{'aria-hidden':'true'});
+    chart.append(chartDefs,grid,curves,cursor);
+    const curvePaths = rows.loss.map((_,i) => svg('path',{class:`phase-curve phase-curve--${['loss','forcing','memory'][i]}`}));
+    const cursorLine = svg('line',{class:'phase-cursor'});cursor.append(cursorLine);
+    const dots = Array.from({length:3},() => svg('circle',{r:3.7}));dots.forEach(dot => cursor.append(dot));
+    curvePaths.forEach(path => curves.append(path));
+    function updateHeader() {
+      const selected = data.phases[phase];
+      q('[data-name]').textContent = `${shortPhase(phase)} · ${c.family[selected.family]}`;
+      q('[data-parameters]').innerHTML = `q<sub>F</sub> = ${selected.qF.toFixed(2)}${selected.qK == null ? '' : ` &nbsp; q<sub>K</sub> = ${selected.qK.toFixed(2)}`}`;
+      phaseButtons.forEach(button => {
+        const item = data.phases[button.dataset.phase];
+        button.setAttribute('aria-pressed',String(button.dataset.phase === phase));
+        button.setAttribute('aria-label',`${shortPhase(button.dataset.phase)}, ${c.family[item.family]}, qF ${item.qF}${item.qK == null ? '' : `, qK ${item.qK}`}`);
+      });
+      q('[data-status]').textContent = `${c.selected}: ${shortPhase(phase)}, ${c.views[VIEWS.indexOf(view)]}.`;
+      chart.querySelector('title').textContent = `${shortPhase(phase)} — ${c.axis[VIEWS.indexOf(view)]}. ${c.chart}`;
+    }
+    function drawAxes() {
+      const w=chart.clientWidth,h=chart.clientHeight;
+      if(!w||!h)return;
+      chartSize={w,h,left:47,right:w-12,top:22,bottom:h-49};
+      const a=chartSize;
+      chart.setAttribute('viewBox',`0 0 ${w} ${h}`);
+      [['x',a.left],['y',a.top-4],['width',a.right-a.left],['height',a.bottom-a.top+8]].forEach(([key,value])=>clipRect.setAttribute(key,value));
+      grid.replaceChildren();
+      const [lo,hi]=domains[view],step=Math.max(1,Math.ceil((hi-lo)/5));
+      for(let exponent=Math.ceil(lo/step)*step;exponent<=hi;exponent+=step){const py=scaleY(10**exponent);grid.append(svg('line',{x1:a.left,x2:a.right,y1:py,y2:py,class:'phase-grid'}),svg('text',{x:a.left-8,y:py+4,'text-anchor':'end'},power(exponent)));}
+      // All five decades remain visible; every other label is omitted only on narrow plots.
+      for(let exponent=Math.ceil(logs[0]);exponent<=logs[last];exponent++){const px=scaleX(10**exponent);grid.append(svg('line',{x1:px,x2:px,y1:a.bottom,y2:a.bottom+4,class:'phase-axis'}));if(w>=350||exponent%2===0||exponent===-1)grid.append(svg('text',{x:px,y:a.bottom+20,'text-anchor':'middle'},power(exponent)));}
+      grid.append(svg('line',{x1:a.left,x2:a.right,y1:a.bottom,y2:a.bottom,class:'phase-axis'}));
+      grid.append(svg('text',{x:a.left,y:13,class:'phase-axis-title'},c.axis[VIEWS.indexOf(view)]));
+      grid.append(svg('text',{x:a.right,y:h-4,'text-anchor':'end',class:'phase-axis-title'},c.time));
+    }
+    function scaleX(value) {return chartSize.left+(Math.log10(value)-logs[0])/(logs[last]-logs[0])*(chartSize.right-chartSize.left);}
+    function scaleY(value) {const [lo,hi]=domains[view];return chartSize.bottom-(Math.log10(value)-lo)/(hi-lo)*(chartSize.bottom-chartSize.top);}
+    function drawCurves() {
+      if(!chartSize)return;
+      rows[view].forEach(([key,kind],i)=>{
+        const path=curvePaths[i];path.style.display='';path.setAttribute('class',`phase-curve phase-curve--${kind}`);
+        path.setAttribute('d',current[key].map((value,j)=>`${j?'L':'M'}${scaleX(times[j]).toFixed(2)},${scaleY(value).toFixed(2)}`).join(' '));
+      });
+      for(let i=rows[view].length;i<3;i++)curvePaths[i].style.display='none';
+      drawCursor();
+    }
+    function drawCursor() {
+      if(!chartSize)return;
+      const x=scaleX(times[index]);cursorLine.setAttribute('x1',x);cursorLine.setAttribute('x2',x);cursorLine.setAttribute('y1',chartSize.top);cursorLine.setAttribute('y2',chartSize.bottom);
+      rows[view].forEach(([key,kind],i)=>{dots[i].style.display='';dots[i].setAttribute('cx',x);dots[i].setAttribute('cy',scaleY(current[key][index]));dots[i].setAttribute('class',`phase-dot phase-dot--${kind}`);});
+      for(let i=rows[view].length;i<3;i++)dots[i].style.display='none';
+      output.value=number(times[index]);output.textContent=number(times[index]);slider.value=String(index);slider.setAttribute('aria-valuetext',`T = ${number(times[index])}`);
+      const item=(key,kind,label)=>`<span class="phase-explorer__value--${kind}">${label} <strong>${number(current[key][index])}</strong></span>`;
+      ledger.innerHTML=view==='loss'?`${item('forcing','forcing','F')}<span class="phase-explorer__operator">+</span>${item('memory','memory','M')}<span class="phase-explorer__operator">=</span>${item('loss','loss','R')}`:rows[view].map(([key,kind])=>item(key,kind,view==='single'?(kind==='forcing'?'F':'k'):(kind==='forcing'?'∫F':'∫k'))).join('<span class="phase-explorer__operator">&nbsp;</span>');
+      ledger.setAttribute('aria-label',`${c.time} ${number(times[index])}. ${rows[view].map(([key,,label])=>`${label} ${number(current[key][index])}`).join(', ')}`);
+    }
+    function updateView() {
+      viewButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.view===view)));
+      q('.phase-explorer__legend').innerHTML=rows[view].map(([,kind,label])=>`<span class="phase-explorer__legend-item"><i class="phase-explorer__line phase-explorer__line--${kind}"></i>${label}</span>`).join('');
+      q(`#${uid}-scope`).textContent=c[`${view}Scope`];
+      updateHeader();drawAxes();drawCurves();
+    }
+    function selectPhase(next) {
+      if(next===phase)return;
+      phase=next;generation++;cancelAnimationFrame(animation);
+      const target=data.phases[phase],origin=current;
+      updateHeader();
+      if(reduced.matches){current={...target};drawCurves();return;}
+      const started=performance.now(),token=generation;
+      const frame=now=>{
+        if(token!==generation)return;
+        const t=Math.min(1,(now-started)/420),mix=1-(1-t)**3;
+        current={...target};
+        KEYS.filter(key=>key!=='loss').forEach(key=>{current[key]=target[key].map((value,i)=>Math.exp(Math.log(origin[key][i])*(1-mix)+Math.log(value)*mix));});
+        // Additivity remains exact throughout the transition, not just at its ends.
+        current.loss=current.forcing.map((value,i)=>value+current.memory[i]);
+        drawCurves();
+        if(t<1)animation=requestAnimationFrame(frame);else{current={...target};drawCurves();}
+      };
+      animation=requestAnimationFrame(frame);
+    }
+    viewButtons.forEach(button=>button.addEventListener('click',()=>{if(view!==button.dataset.view){view=button.dataset.view;updateView();}}));
+    slider.addEventListener('input',()=>{index=Number(slider.value);drawCursor();});
+    chart.addEventListener('keydown',event=>{
+      let next=index;
+      if(event.key==='ArrowLeft'||event.key==='ArrowDown')next-=event.shiftKey?10:1;
+      else if(event.key==='ArrowRight'||event.key==='ArrowUp')next+=event.shiftKey?10:1;
+      else if(event.key==='Home')next=0;else if(event.key==='End')next=last;else return;
+      event.preventDefault();index=Math.max(0,Math.min(last,next));drawCursor();
+    });
+    const inspect=event=>{
+      if(!chartSize)return;
+      const bounds=chart.getBoundingClientRect(),x=event.clientX-bounds.left;
+      if(x<chartSize.left||x>chartSize.right)return;
+      const value=logs[0]+(x-chartSize.left)/(chartSize.right-chartSize.left)*(logs[last]-logs[0]);
+      let lo=0,hi=last;while(hi-lo>1){const middle=(lo+hi)>>1;if(logs[middle]<value)lo=middle;else hi=middle;}
+      index=Math.abs(logs[lo]-value)<Math.abs(logs[hi]-value)?lo:hi;drawCursor();
+    };
+    chart.addEventListener('pointermove',event=>{if(event.pointerType==='mouse'||event.buttons)inspect(event);});
+    chart.addEventListener('pointerdown',event=>{inspect(event);if(event.pointerType==='mouse')chart.focus({preventScroll:true});});
+    const groupKeys=event=>{
+      if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
+      const buttons=event.currentTarget===map?phaseButtons:viewButtons,at=buttons.indexOf(document.activeElement);if(at<0)return;
+      const delta=event.key==='ArrowLeft'||event.key==='ArrowUp'?-1:1;
+      const next=event.key==='Home'?0:event.key==='End'?buttons.length-1:(at+delta+buttons.length)%buttons.length;
+      event.preventDefault();buttons[next].focus();
+      if(event.currentTarget===map)selectPhase(buttons[next].dataset.phase);else buttons[next].click();
+    };
+    map.addEventListener('keydown',groupKeys);q('.phase-explorer__views').addEventListener('keydown',groupKeys);
+    const settle=()=>{generation++;cancelAnimationFrame(animation);current={...data.phases[phase]};drawCurves();};
+    reduced.addEventListener?.('change',()=>{if(reduced.matches)settle();});
+    // Measure only after revealing the child; keep the static image until drawing succeeds.
+    host.style.visibility='hidden';host.hidden=false;updateView();host.style.visibility='';root.classList.add('is-ready');root.dataset.phaseMounted='true';
+    previousWidth=host.clientWidth;
+    const resize=()=>{if(previousWidth===host.clientWidth)return;previousWidth=host.clientWidth;drawAxes();drawCurves();};
+    if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(host);else window.addEventListener('resize',resize,{passive:true});
+    document.dispatchEvent(new Event('research-figure-ready'));
+  }
+  const load=()=>document.querySelectorAll('[data-phase-explorer]').forEach(root=>{
+    if(root.dataset.phaseLoading||root.dataset.phaseMounted)return;
+    const source=root.dataset.source;if(!source)return;root.dataset.phaseLoading='true';
+    fetch(source).then(response=>{if(!response.ok)throw new Error('Phase data unavailable.');return response.json();}).then(data=>mount(root,data)).catch(()=>{
+      const host=root.querySelector('.phase-explorer__interactive');if(host){host.hidden=true;host.style.visibility='';}
+      root.classList.remove('is-ready');delete root.dataset.phaseMounted;
+    }).finally(()=>{delete root.dataset.phaseLoading;});
+  });
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',load,{once:true});else load();
+})();

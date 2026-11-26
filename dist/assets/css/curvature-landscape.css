@@ -1,0 +1,196 @@
+/* The quadratic illustration shares the article's unframed figure treatment. */
+.curvature-landscape {
+  --landscape-blue:#2166ac;
+  --landscape-orange:#d66a00;
+  color:var(--research-ink);
+  font-family:var(--research-sans);
+}
+[data-theme="dark"] .curvature-landscape {
+  --landscape-blue:#80b6e2;
+  --landscape-orange:#ef9c51;
+}
+.curvature-landscape .curvature-landscape__interactive {
+  min-width:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.curvature-landscape .curvature-landscape__interactive[hidden] {display:none;}
+.curvature-landscape > .curvature-landscape__fallback {
+  display:block;
+  width:100%;
+  height:auto;
+  margin:0;
+}
+.curvature-landscape.is-ready > .curvature-landscape__fallback {display:none;}
+.curvature-landscape .curvature-landscape__interactive-note {display:none;}
+.curvature-landscape.is-ready .curvature-landscape__interactive-note {display:inline;}
+.curvature-landscape .cg-legend {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px 20px;
+  margin:0 0 12px;
+  color:var(--research-muted);
+  font:400 13px/1.5 var(--research-sans);
+}
+.curvature-landscape .cg-key {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+}
+.curvature-landscape .cg-swatch {
+  flex:0 0 24px;
+  width:24px;
+  height:3px;
+  background:var(--landscape-blue);
+}
+.curvature-landscape .cg-swatch.slow {background:var(--landscape-orange);}
+.curvature-landscape .cg-panels {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:start;
+  gap:18px;
+}
+.curvature-landscape .cg-panel {min-width:0;}
+.curvature-landscape .cg-panel-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:4px 12px;
+  min-height:44px;
+  color:var(--research-muted);
+  font:500 14px/1.5 var(--research-sans);
+}
+.curvature-landscape .cg-svg {
+  display:block;
+  width:100%;
+  height:320px;
+  overflow:visible;
+}
+/* The script sizes each viewBox to these measured CSS pixels. */
+.curvature-landscape .cg-svg text {
+  fill:var(--research-muted);
+  font:400 13px/1.5 var(--research-sans);
+}
+.curvature-landscape .cg-surface {
+  touch-action:none;
+  -webkit-user-select:none;
+  user-select:none;
+  cursor:grab;
+}
+.curvature-landscape .cg-surface[data-dragging="true"] {cursor:grabbing;}
+.curvature-landscape .cg-surface * {pointer-events:none;}
+.curvature-landscape .cg-surface .cg-orbit-hit {pointer-events:all;}
+.curvature-landscape .cg-svg .cg-fast {stroke:var(--landscape-blue);}
+.curvature-landscape .cg-svg .cg-slow {stroke:var(--landscape-orange);}
+.curvature-landscape .cg-svg .cg-profile {
+  fill:none;
+  stroke-width:1.8;
+  stroke-opacity:.32;
+  stroke-linecap:round;
+}
+.curvature-landscape .cg-svg .cg-trail {
+  fill:none;
+  stroke-width:3.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.curvature-landscape .cg-svg .cg-grid {
+  fill:none;
+  stroke:var(--research-muted);
+  stroke-opacity:.4;
+  stroke-width:1;
+}
+.curvature-landscape .cg-svg .cg-guide {
+  stroke:var(--research-muted);
+  stroke-opacity:.35;
+  stroke-width:1;
+  stroke-dasharray:3 5;
+}
+.curvature-landscape .cg-svg .cg-origin {fill:var(--research-ink);}
+.curvature-landscape .cg-readout {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px 20px;
+  margin:12px 0;
+  color:var(--research-ink);
+  font:400 13px/1.5 var(--research-sans);
+}
+.curvature-landscape .cg-readout strong {font-weight:600;}
+.curvature-landscape .cg-controls {
+  display:flex;
+  align-items:flex-end;
+  flex-wrap:wrap;
+  gap:8px 20px;
+  margin-top:16px;
+}
+.curvature-landscape .cg-button {
+  min-height:36px;
+  padding:4px 0;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  background:transparent;
+  color:var(--research-link);
+  font:500 14px/1.5 var(--research-sans);
+  text-align:left;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.curvature-landscape .cg-button[data-play] {min-width:46px;}
+.curvature-landscape .cg-button:hover {
+  background:transparent;
+  color:var(--research-link);
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+.curvature-landscape .cg-button:disabled {opacity:.55;cursor:default;}
+.curvature-landscape .cg-time {flex:1 1 220px;min-width:0;}
+.curvature-landscape .cg-range-header {
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:16px;
+  color:var(--research-muted);
+  font:500 14px/1.5 var(--research-sans);
+}
+.curvature-landscape .cg-range-header label {margin:0;font:inherit;}
+.curvature-landscape .cg-range-header output {color:var(--research-ink);}
+.curvature-landscape .cg-numeric {font-variant-numeric:tabular-nums;}
+.curvature-landscape .cg-text-small {font-size:13px;line-height:1.5;}
+.curvature-landscape .cg-text-muted {color:var(--research-muted);}
+.curvature-landscape .cg-sr-only {
+  position:absolute;
+  width:1px;
+  height:1px;
+  padding:0;
+  margin:-1px;
+  overflow:hidden;
+  clip:rect(0,0,0,0);
+  clip-path:inset(50%);
+  white-space:nowrap;
+  border:0;
+}
+@container (max-width:650px) {
+  .curvature-landscape .cg-panels {grid-template-columns:1fr;gap:14px;}
+  .curvature-landscape .cg-svg {height:300px;}
+}
+@container (max-width:400px) {
+  .curvature-landscape .cg-legend {gap:6px 16px;}
+  .curvature-landscape .cg-panel-heading {gap:4px 10px;}
+  .curvature-landscape .cg-readout {gap:6px 16px;}
+  .curvature-landscape .cg-time {flex-basis:100%;}
+}
+@media print {
+  .curvature-landscape .curvature-landscape__interactive-note {display:none!important;}
+  .curvature-landscape .curvature-landscape__interactive {display:none!important;}
+  .curvature-landscape > .curvature-landscape__fallback,
+  .curvature-landscape.is-ready > .curvature-landscape__fallback {
+    display:block!important;
+    visibility:visible!important;
+  }
+}

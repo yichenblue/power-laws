@@ -23,7 +23,7 @@ template = ERB.new(File.read(File.join(root, 'source/template.html.erb')))
   guide = meta.fetch('reading_guide')
   title = CGI.escapeHTML(meta.fetch('title'))
   description = CGI.escapeHTML(meta.fetch('excerpt'))
-  reading = zh ? "正文约 #{guide['main_minutes']} 分钟；可选推导约 #{guide['optional_minutes']} 分钟" :
+  reading = zh ? "正文约 #{guide['main_minutes']} 分钟；可选内容约 #{guide['optional_minutes']} 分钟" :
     "#{guide['main_minutes']} min main article; #{guide['optional_minutes']} min optional details"
   toc_title = zh ? '本文目录' : 'On this page'
   overview = zh ? '概览' : 'Overview'

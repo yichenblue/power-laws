@@ -19,8 +19,8 @@ read_time: true
 reading_guide:
   # Approximate prose-reading times at the site's 160 words/minute.
   # Excludes mathematical source; optional details are counted separately.
-  main_minutes: 28
-  optional_minutes: 8
+  main_minutes: 27
+  optional_minutes: 9
   sections:
     - title: "1. Where power-law decay comes from"
       id: where-power-law-decay-comes-from
@@ -62,15 +62,24 @@ header:
 We show a sufficient and necessary condition of scaling laws (partially), point out that the scaling laws can be controlled by the intrinsic time and the ratio between the batch size and learning rate, and validate a successful prediction on 300M nano-GPT training. It can be a good example of how a simple model sparks LLM pre-training.
 {: .research-lead}
 
-<figure id="training-clock-animation" style="display:block;">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/images/main-fig1-clock-animation-still.png">
-    <img src="./assets/images/main-fig1-clock-animation.gif" alt="Matched learning-rate and batch-size validation trajectories change from optimizer step to intrinsic time, followed by the 8-1-1 fit, WSD prediction with all parameters fixed, and separation into three layers." width="1100" height="740" loading="eager" fetchpriority="high" decoding="async" style="display:block;width:100%;height:auto;margin:0;">
-  </picture>
-  <figcaption><strong>Different schedules, a shared clock.</strong> Validation loss from our 300M nanoGPT experiment. The learning-rate and batch-size implementations of each schedule nearly coincide when optimizer step is replaced by intrinsic time \(T=\sum_t\eta_t\), where \(\eta_t\) is the learning rate. The animation then draws the 8-1-1 fit and WSD prediction with all parameters fixed, before separating the surrogate, learning-rate schedule, and batch-size schedule into three layers. We use our joint-schedule surrogate and the fit-then-transfer protocol of <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a>.</figcaption>
+<figure id="training-clock-animation" class="research-interactive-figure">
+  <div data-training-clock data-clock-src="./assets/data/training-clock.json" data-lang="en">
+    <img class="training-clock__fallback" src="./assets/images/training-clock-static.svg" alt="The paired WSD and 8-1-1 validation trajectories in intrinsic time; select a stage to compare clocks, fits, and frozen predictions." width="800" height="460" loading="eager" fetchpriority="high" decoding="async">
+  </div>
+  <figcaption>Validation loss from our 300M nanoGPT experiment. Intrinsic time is \(T=\sum_t\eta_t\), where \(\eta_t\) is the learning rate. We use our joint-schedule surrogate and the fit-then-transfer protocol of <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a>.</figcaption>
 </figure>
 
+- **Each LR/batch pair nearly coincides in intrinsic time.** The two blue WSD curves separate when plotted against optimizer step, then nearly overlap after the change of clock. The two orange 8-1-1 curves do the same.
+- **Fit 8-1-1, freeze all parameters, predict WSD.** Changing only the schedule supplied to the fitted surrogate produces a prediction that follows the measured WSD curve.
+
 Scaling laws describe how language-model loss changes with model size, training data, and compute. In many experiments, these relationships are well approximated by power laws. They help us estimate the gains from scaling up and choose a model size and token budget within a fixed compute budget.
+
+A compute-optimal frontier selects the lowest loss attainable across model sizes at each compute budget. To understand when this frontier follows a power law—and when it does not—we first need to understand the individual training curves that make it up: with model and data fixed, when does loss decay as a power law, and how does the training schedule change it?
+
+<details id="scaling-law-background" markdown="1">
+<summary><strong>Background: scaling laws across models, data, and training recipes</strong></summary>
+
+The experiments of [Kaplan et al. (2020)](https://arxiv.org/html/2001.08361v1#S1.F1) illustrate the power-law patterns observed across compute, dataset size, and model size:
 
 <figure id="scaling-law-overview" style="display:block;max-width:680px;margin:1.4em auto;">
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;background:#fff;padding:6px;border-radius:4px;">
@@ -127,9 +136,9 @@ In the synthetic regression experiment of [Qiu et al. (2024)](https://www.opt-ml
   <figcaption><strong>Power-law fits across tasks and training recipes.</strong> (a) Synthetic MLP regression; dashed line: best power-law fit. Cropped from <a href="https://www.opt-ml.org/papers/2024/paper78.pdf#page=6">Qiu et al. (2024), Figure 3(c)</a>. (b–c) Estimated optimal language-model loss versus compute; open markers: optimal-loss estimates; dashed lines: extrapolation. Cropped from <a href="https://arxiv.org/pdf/2406.19146v4#page=28">Porian et al. (2024), Figure 19</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</figcaption>
 </figure>
 
-To understand when these frontiers follow power laws—and when they do not—we first need to understand the individual training curves that make them up: with model and data fixed, when does loss decay as a power law, and how does training change that law?
+</details>
 
-Within a given training phase, a model's loss can be fitted as
+For a single model, loss within a given training phase can be fitted as
 
 $$
 L(t)\approx a\,t^{-p},
@@ -420,13 +429,15 @@ Continue with the model \\(f_a(x)=a^\top\phi(x)\\), with fixed features \\(\phi\
 
 These differences in speed are visible in the loss landscape: its curvature can vary across Hessian eigenvector directions. The left panel below sketches a quadratic loss, with a steep blue direction and a flatter orange direction.
 
-<figure id="fast-slow-landscape">
-  <a href="./assets/images/fast-slow-landscape.png" aria-label="Enlarge the landscape illustration of fast and slow directions">
+<figure id="fast-slow-landscape" class="research-interactive-figure curvature-landscape" data-curvature-landscape data-lang="en">
+  <a class="curvature-landscape__fallback" href="./assets/images/fast-slow-landscape.png" aria-label="Enlarge the landscape illustration of fast and slow directions">
     <img src="./assets/images/fast-slow-landscape.png" alt="Left: a steep blue cross-section and a flatter orange cross-section of the same quadratic loss landscape. Right: the two directions at the same scale, starting from the same parameter error and taking four full-gradient updates at the same learning rate. The error shrinks much more in the blue direction than in the orange direction." width="2271" height="1091" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;">
   </a>
+  <div class="curvature-landscape__interactive" hidden></div>
+  <figcaption><strong>The same step size removes a larger fraction of error in the steeper direction.</strong> <span class="curvature-landscape__interactive-note">Thick colored paths show completed updates; open circles mark the starting points.</span></figcaption>
 </figure>
 
-The right panel places both cross-sections on the same axes: parameter error horizontally and the direction's contribution to loss vertically. The two open circles mark initial parameter errors of the same size. After four full-gradient updates at the same learning rate, the error in the blue direction has shrunk substantially, while the error in the orange direction has fallen only slightly.
+The right panel places both cross-sections on the same axes: parameter error horizontally and the direction's contribution to loss vertically. Both start with the same parameter error and use the same learning rate. Advance the updates to see the blue direction approach the minimum much faster than the orange direction.
 
 To see why, write the parameter error in direction \\(j\\) as \\(\rho_j\\) and its Hessian eigenvalue as \\(\lambda_j\\). Its loss contribution is \\(\frac12\lambda_j\rho_j^2\\), and its gradient component is \\(\lambda_j\rho_j\\). For the same parameter error, a larger positive eigenvalue means a steeper landscape and a larger gradient. At the same sufficiently small learning rate, each update therefore removes a larger fraction of the error. We call directions where errors fade quickly “fast directions,” and those where errors fade slowly “slow directions.”
 
@@ -561,24 +572,33 @@ Here \\(F_{W,>0}\\) is the part of forcing above the loss floor, and \\(K_W\\) i
 
 The intuition is that cumulative weight varies as a power of the threshold, while training lowers that threshold to roughly \\(1/T\\). The same exponent then appears in the decay over time. For a finite model, this power law can hold over a long intermediate time window without continuing indefinitely.
 
-The three panels below use the spectrum
+The figure below adds up these contributions, then keeps the eigenvalues fixed to compare how different weights shape forcing and single-injection memory.
+
+<figure id="spectral-response-explorer" class="spectral-response research-interactive-figure" data-spectral-response data-src="./assets/data/spectral-response.json?v=20261125-blue-slate" data-lang="en">
+  <img class="spectral-response__fallback" src="./assets/images/spectral-response-static.svg?v=20261125-blue-slate" alt="32 color-coded groups of spectral contributions add up to the single-injection memory response, with their remaining weights shown at T = 10." loading="lazy" decoding="async">
+  <div class="spectral-response__interactive" hidden></div>
+  <figcaption class="spectral-response__fallback-note">Diagonal theoretical example with \(W=I\), \(\lambda_j=j^{-0.8}\), \(\theta_j^\star=j^{-0.7}\), and 262,144 directions, in the small-step limit. Both responses are normalized to start at one; memory is the response to a single injection.</figcaption>
+</figure>
+
+The experiment below uses the same spectral decay,
 
 $$
 \lambda_j=j^{-0.8}.
 $$
 
-They also use rapidly decaying target coefficients, \\(\lvert\theta_j^\star\rvert^2=e^{-j}\\). Directions with smaller eigenvalues therefore carry less of the target. Errors fade slowly in those directions, but there is almost no initial signal to learn there; minibatch sampling can still introduce errors.
+but changes the target to rapidly decaying coefficients, \\(\lvert\theta_j^\star\rvert^2\propto e^{-j}\\). Directions with smaller eigenvalues therefore carry less of the target. Errors fade slowly in those directions, but there is almost no initial signal to learn there; minibatch sampling can still introduce errors.
 
-<figure>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;align-items:end;">
+<figure id="rapid-target-explorer" class="rapid-target research-interactive-figure" data-rapid-target data-src="./assets/data/rapid-target-response.json?v=20261126" data-lang="en">
+  <div class="rapid-target__fallback">
     <img src="./assets/images/main-fig2-forcing.png" alt="Target-weighted forcing decaying faster than every inverse power.">
     <img src="./assets/images/main-fig2-memory.png" alt="The memory of a single noise injection following a three-quarter power-law tail.">
     <img src="./assets/images/main-fig2-loss.png" alt="Small-batch SGD risk crossing into the memory-controlled power-law tail.">
   </div>
-  <figcaption><strong>Fast forcing decay, slow memory tail.</strong> Left: forcing vanishes faster than every inverse power. Middle: the memory of a single noise injection decays as \(T^{-3/4}\). Right: SGD loss, averaged over 20 runs, eventually follows that memory tail.</figcaption>
+  <div class="rapid-target__interactive" hidden></div>
+  <figcaption><strong>The weighted mass explains each response’s decay.</strong> Forcing and its weighted mass fall rapidly; the single-injection response and its weighted mass retain a tail close to \(T^{-3/4}\), which SGD loss eventually follows.</figcaption>
 </figure>
 
-The right panel shows how these two contributions shape actual SGD loss: the early decline largely follows forcing, before entering a power-law regime controlled by the history of sampling noise. **The same eigenvalues do not require forcing and memory to follow the same decay law.**
+The loss panel shows how these two contributions shape actual SGD loss: the early decline largely follows forcing, before entering a power-law regime controlled by the history of sampling noise. **The same eigenvalues do not require forcing and memory to follow the same decay law.**
 
 A power-law exponent tells us how quickly loss falls, but cannot by itself tell us where the remaining error comes from. Both slowly fading initial error and the lasting effects of training noise can produce power-law tails. Interpreting a learning curve requires separating these contributions, beyond fitting the exponent of their sum.
 {: .research-takeaway #loss-slope-takeaway}
@@ -628,7 +648,29 @@ $$
 
 When the spectrum decays more slowly, with \\(0<\alpha<1/4\\), the single-injection memory weights \\(\lambda_j^2\\), summed over the many small-eigenvalue directions, still grow with model width. Width then affects the memory response itself, as well as when a power law ends. This is **finite bulk (FB)**: a width-independent positive decay exponent alone cannot describe it.
 
-The two phase diagrams below show these regions in response exponents and in spectrum and target parameters.
+The explorer below uses the same decaying injection factor in every region. Start by switching between LM₁ and IM₁: their forcing curves are identical, so the change in loss comes from how long noise effects persist.
+
+<figure class="phase-explorer research-interactive-figure" id="phase-explorer" data-phase-explorer data-map-source="./assets/images/phase-map-paper.svg" data-source="./assets/data/phase-explorer.json" data-lang="en">
+  <div class="phase-explorer__fallback">
+    <img src="./assets/images/phase-explorer-static.svg" width="780" height="376" alt="Phase map and the LM1 example: loss is the sum of forcing and accumulated memory." loading="lazy">
+  </div>
+  <div class="phase-explorer__interactive" hidden></div>
+  <figcaption><strong>How the response shapes loss.</strong> An idealized surrogate with matched amplitudes, noise level, and injection factor across regions. The loss view shows \(R=F+M\); the response views show \(F\) and the single-injection kernel \(k\), or their time integrals.</figcaption>
+</figure>
+
+<details markdown="1">
+<summary><strong>Model settings and the original phase diagrams</strong></summary>
+
+All examples use \\(F(0)=k(0)=1\\), label-noise variance \\(\sigma^2=1\\), and the same injection factor \\((1+u)^{-2}\\):
+
+$$
+F(T)=(1+T)^{-q_{\mathcal F}},\qquad
+R(T)=F(T)+\underbrace{\frac14\int_0^T k(T-u)\frac{R(u)+1}{(1+u)^2}\,\mathrm du}_{M(T)}.
+$$
+
+For LM, IM, and the boundary example, \\(k(v)=(1+v)^{-q_{\mathcal K}}\\); the FB examples use \\(k(v)=e^{-v/10^6}\\). LM₁ and IM₁ share \\(q_{\mathcal F}=0.35\\), with \\(q_{\mathcal K}=0.65\\) and \\(1.45\\), respectively. Finite-width loss floors and feature-distortion terms are omitted. The “LLM” point is an illustrative parameter choice, not a measured training curve.
+
+The original phase diagrams show these regions in response exponents and in spectrum and target parameters.
 
 <figure class="research-figure--phases" style="display:block;">
   <div style="display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(12px,2vw,24px);align-items:center;width:100%;max-width:680px;margin:0 auto 1rem;">
@@ -640,9 +682,11 @@ The two phase diagrams below show these regions in response exponents and in spe
 
 Start with the solid horizontal line in the left panel: it separates LM from IM at \\(q_{\mathcal K}=1\\), matching the two behaviors of the integral above. In the right panel, this boundary corresponds to a spectral decay rate of \\(\alpha=1/2\\); FB occupies the separate region \\(\alpha<1/4\\).
 
-The finer regions compare how quickly target-dependent forcing and memory decay, and whether the former has a finite time integral. In the left panel, the diagonal dashed line marks \\(q_{\mathcal F}=q_{\mathcal K}\\), and the vertical dashed line marks \\(q_{\mathcal F}=1\\).
+The finer regions compare how quickly target-dependent forcing and the single-injection response decay, and whether the former has a finite time integral. In the left panel, the diagonal dashed line marks \\(q_{\mathcal F}=q_{\mathcal K}\\), and the vertical dashed line marks \\(q_{\mathcal F}=1\\).
 
-We have now distinguished how the effects of noise fade and accumulate. Actual training also changes the strength of each injection, which is precisely what learning-rate and batch-size schedules can control.
+</details>
+
+This comparison holds the injection factor fixed; next we ask how learning rate and batch size can change it.
 
 ### How learning rate and batch size change loss
 {: #how-training-schedules-transform-the-response}
@@ -680,7 +724,7 @@ This separation also appears in the functional scaling law (FSL) of [Li et al. (
 
 This connects increasing batch size with decaying learning rate ([Smith et al. (2018)](https://arxiv.org/abs/1711.00489)): both reduce noise per unit of intrinsic time. Since earlier noise can still affect loss, we must match the whole ratio path, not just its final value.
 
-The previous section added up individual responses. Now the noise generated at different times varies in strength: we still add up its surviving effects at the endpoint, but weight each injection by its strength at the time. Returning to the power-law random-feature model, under stable LM/IM schedules and accounting for noise feedback, prediction risk obeys the scaling relation
+The explorer kept one injection factor fixed across regions. We now let the schedule determine that envelope, while the kernel weights how much of each injection remains. Returning to the power-law random-feature model, under stable LM/IM schedules and accounting for noise feedback, prediction risk obeys the scaling relation
 
 $$
 R(T)\asymp
@@ -725,7 +769,16 @@ We first compare two implementations of the same ratio path: we lower the learni
 
 We made this comparison with a 300M LLM trained using plain SGD on 6.5B OpenWebText tokens. All runs share the first 80% of the token budget, then branch from the same checkpoint for the remaining 20%. In the fixed-batch runs, WSD lowers the learning rate gradually over that tail, while 8-1-1 uses two lower-rate stages of 10% each. If intrinsic time and the ratio path capture the main schedule effects, each learning-rate/batch-size pair should follow nearly the same loss curve.
 
-Return to the [opening animation](#training-clock-animation) and follow the two blue WSD curves: they are separated when plotted against optimizer step, but nearly coincide when plotted against intrinsic time. The two orange 8-1-1 curves show the same change. The two implementations need different numbers of updates to process the same data, so comparing them directly by step misaligns their training progress.
+<figure id="training-clock-comparison" class="research-clock-comparison">
+  <div class="research-clock-comparison__legend" aria-label="Curve legend"><span style="--curve:#2166AC">WSD · LR</span><span style="--curve:#8DB9D8">WSD · Batch</span><span style="--curve:#D66A00">8-1-1 · LR</span><span style="--curve:#F2B678">8-1-1 · Batch</span></div>
+  <div class="research-clock-comparison__panels">
+    <a href="./assets/images/training-clock-step.svg" aria-label="Enlarge optimizer-step comparison"><img src="./assets/images/training-clock-step.svg" alt="Each learning-rate/batch-size pair separates when compared by optimizer step." loading="lazy" decoding="async"></a>
+    <a href="./assets/images/training-clock-intrinsic.svg" aria-label="Enlarge intrinsic-time comparison"><img src="./assets/images/training-clock-intrinsic.svg" alt="Each blue WSD pair and orange 8-1-1 pair nearly overlaps in intrinsic time." loading="lazy" decoding="async"></a>
+  </div>
+  <figcaption>The same validation measurements on two clocks. Dotted lines mark the shared checkpoint; gray shows the common training prefix.</figcaption>
+</figure>
+
+In the left panel, the two blue WSD curves are separated when plotted against optimizer step; in the right panel, they nearly coincide in intrinsic time. The two orange 8-1-1 curves show the same change. The two implementations need different numbers of updates to process the same data, so comparing them directly by step misaligns their training progress.
 
 Blue and orange do not collapse onto a single curve because WSD and 8-1-1 follow different \\(r(T)\\) paths. In these runs, the comparison shows that changing either learning rate or batch size can implement the same path and produce very similar loss responses.
 
