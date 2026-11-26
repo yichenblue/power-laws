@@ -16,7 +16,8 @@
     FB2:[[1,-.66],[2.05,-.66],[2.05,-.18],[1,-.18]],
     LLM:[[0,.88],[1,.88],[1,1.12],[0,1.12]]
   };
-  const paperPoints = points => points.map(([x,y]) => `${18.056492+56.69363*x},${92.10426-35.43351*y}`).join(' ');
+  const paperPosition = (x,y) => [18.056492+56.69363*x,92.10426-35.43351*y];
+  const paperPoints = points => points.map(([x,y]) => paperPosition(x,y).join(',')).join(' ');
   const COPY = {
     en:{views:['Loss','Single response','Time integrals'],viewLabel:'Choose what to compare',phaseLabel:'Select a phase',phase:'Phase',
       family:{LM:'Long memory',IM:'Integrable memory',FB:'Finite bulk',boundary:'LLM regime'},
@@ -99,8 +100,8 @@
     // and labels outside the colored regions differ. CSS follows the page theme.
     const mapSvg = svg('svg',{viewBox:'0 0 160.48 120.88',class:'phase-explorer__paper-map'});
     const mapSource=root.dataset.mapSource;
-    mapSvg.append(svg('image',{href:mapSource,width:160.48,height:120.88,class:'phase-explorer__paper-art--light','aria-hidden':'true'}),
-      svg('image',{href:mapSource.replace(/\.svg$/, '-dark.svg'),width:160.48,height:120.88,class:'phase-explorer__paper-art--dark','aria-hidden':'true'}));
+    mapSvg.append(svg('image',{href:mapSource+'?v=20261126-marker',width:160.48,height:120.88,class:'phase-explorer__paper-art--light','aria-hidden':'true'}),
+      svg('image',{href:mapSource.replace(/\.svg$/, '-dark.svg')+'?v=20261126-marker',width:160.48,height:120.88,class:'phase-explorer__paper-art--dark','aria-hidden':'true'}));
     const mapRegions = svg('g');mapSvg.append(mapRegions);map.append(mapSvg);
     const phaseButtons = IDS.map(id => {
       const button = svg('g',{role:'button',tabindex:'0',class:'phase-explorer__phase','data-phase':id,'aria-pressed':String(id===phase)});
@@ -112,6 +113,23 @@
       });
       mapRegions.append(button);return button;
     });
+    const mapMarker = svg('g',{class:'phase-map-selection','aria-hidden':'true'});
+    const mapGuides = svg('path',{class:'phase-map-guides'});
+    const mapPoint = svg('circle',{r:1.65,class:'phase-map-point'});
+    mapMarker.append(mapGuides,mapPoint);mapSvg.append(mapMarker);
+    function updateMapMarker(item) {
+      // FB is a categorical strip: its vertical position is not a qK value.
+      const isBulk=item.qK==null;
+      const [x,y]=paperPosition(item.qF,isBulk?-.42:item.qK);
+      const [left,bottom]=paperPosition(0,0);
+      mapPoint.setAttribute('cx',x);mapPoint.setAttribute('cy',y);
+      mapGuides.setAttribute('d',isBulk
+        ? `M${x},${paperPosition(0,-.18)[1]}V${y}`
+        : `M${left},${y}H${x}V${bottom}`);
+      mapMarker.dataset.phase=phase;
+      mapMarker.dataset.qF=String(item.qF);
+      if(isBulk)delete mapMarker.dataset.qK;else mapMarker.dataset.qK=String(item.qK);
+    }
     chart.append(svg('title',{id:`${uid}-chart-title`}));
     const chartDefs = svg('defs'),clip = svg('clipPath',{id:`${uid}-clip`}),clipRect = svg('rect');clip.append(clipRect);chartDefs.append(clip);
     const grid = svg('g',{'aria-hidden':'true'}),curves = svg('g',{'clip-path':`url(#${uid}-clip)`}),cursor = svg('g',{'aria-hidden':'true'});
@@ -122,6 +140,7 @@
     curvePaths.forEach(path => curves.append(path));
     function updateHeader() {
       const selected = data.phases[phase];
+      updateMapMarker(selected);
       q('[data-name]').textContent = `${shortPhase(phase)} · ${c.family[selected.family]}`;
       q('[data-parameters]').innerHTML = `q<sub>F</sub> = ${selected.qF.toFixed(2)}${selected.qK == null ? '' : ` &nbsp; q<sub>K</sub> = ${selected.qK.toFixed(2)}`}`;
       phaseButtons.forEach(button => {

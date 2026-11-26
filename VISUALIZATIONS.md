@@ -225,12 +225,17 @@ The map uses `phase-map-paper.svg`, converted directly from the paper's
 Its original region colors, outlined glyphs, boundaries, and 160.48:120.88 aspect
 ratio are preserved. The interactive dark-theme variant, `phase-map-paper-dark.svg`,
 removes the full-canvas white rectangle and lightens only exterior labels and
-arrowheads. Interior labels, colored regions, and dividing lines stay unchanged.
+arrowheads. Interior label styles, colored regions, and dividing lines stay unchanged.
 CSS selects the variant from the article's system-driven theme without resetting
 the selected phase or time. Transparent
 SVG polygons match the paper's coordinates and add pointer/keyboard selection;
-only a thin outline indicates the selected region. The static fallback embeds
-the same vector asset. Neither the plot data nor numerical model changes.
+a white point with a dark outline marks the selected curve's actual qF/qK pair,
+with thin dashed projections to the axes. The LM1 and IM1 labels are moved
+slightly to avoid covering the points, retaining the original outlined glyphs.
+FB has no qK coordinate: its marker is positioned horizontally by qF within the
+categorical strip, with only a short vertical guide inside that strip. The
+static fallback keeps the original paper layout. Neither the plot data nor
+numerical model changes.
 
 The component is native HTML/SVG with local JS/CSS/JSON and no additional
 runtime dependency. It follows the article's fonts, 780px measure and system
