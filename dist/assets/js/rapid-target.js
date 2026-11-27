@@ -54,7 +54,7 @@
       const p=make('path',{d:path,class:'rt-line '+cls,...extra});a.plot.append(p);return p;
     }
     function marker(a,t,v,cls){if(t<a.xmin||t>a.xmax||v<a.ymin||v>a.ymax)return;const x=a.x(t);a.plot.append(make('line',{x1:x,x2:x,y1:a.top,y2:a.b,class:'rt-cursor'}),make('circle',{cx:x,cy:a.y(v),r:4.2,class:'rt-point '+cls}));}
-    function guide(a,t,y,label='T⁻³ᐟ⁴',subtle=false){const end=Math.min(a.xmax,t*9);const endY=y*(end/t)**(-.75);a.plot.append(make('path',{d:`M${a.x(t)},${a.y(y)} L${a.x(end)},${a.y(endY)}`,class:'rt-guide'}));a.svg.append(make('text',{x:Math.min(a.r-41,a.x(Math.sqrt(t*end))+4),y:a.y(y*(Math.sqrt(end/t))**(-.75))-8,class:'rt-label'+(subtle?' rt-reference-label':'')},label));}
+    function guide(a,t,y,label='T⁻³ᐟ⁴'){const end=Math.min(a.xmax,t*9);const endY=y*(end/t)**(-.75);a.plot.append(make('path',{d:`M${a.x(t)},${a.y(y)} L${a.x(end)},${a.y(endY)}`,class:'rt-guide'}));a.svg.append(make('text',{x:Math.min(a.r-41,a.x(Math.sqrt(t*end))+4),y:a.y(y*(Math.sqrt(end/t))**(-.75))-8,class:'rt-label rt-reference-label'},label));}
     function renderPlots(){
       const T=d.time[selected],f=d.forcing[selected],m=d.memory[selected],r=d.risk[selected];
       fsvg.dataset.chart='f';ksvg.dataset.chart='k';rsvg.dataset.chart='r';
@@ -74,7 +74,7 @@
       if(bin){const left=ar.x(Math.max(ar.xmin,bin.start)),right=ar.x(Math.max(ar.xmin,bin.end));ar.plot.append(make('rect',{x:left,y:ar.top,width:Math.max(1,right-left),height:ar.b-ar.top,fill:'var(--rt-memory)','fill-opacity':.08}));}
       // One cursor behind the curves; total risk remains above its two components.
       if(T>=ar.xmin&&T<=ar.xmax)ar.plot.append(make('line',{x1:ar.x(T),x2:ar.x(T),y1:ar.top,y2:ar.b,class:'rt-cursor'}));
-      const ri=near(d.time,90);guide(ar,d.time[ri],d.risk[ri]*2.8,'T⁻³ᐟ⁴',true);
+      const ri=near(d.time,90);guide(ar,d.time[ri],d.risk[ri]*2.8,'T⁻³ᐟ⁴');
       curve(ar,d.time,d.forcing,'rt-forcing',{'stroke-dasharray':'5 4'});curve(ar,d.time,d.memory,'rt-memory');curve(ar,d.time,d.risk,'rt-loss');
       const obs=d.observations,chosen=[];for(let i=0;i<obs.time.length;i++){if(obs.time[i]<=0)continue;const x=ar.x(obs.time[i]);if(x<ar.l||x>ar.r)continue;if(!chosen.length||x-chosen[chosen.length-1].x>21||i===obs.time.length-1)chosen.push({x,v:obs.mean[i]});}
       chosen.forEach(p=>ar.plot.append(make('circle',{cx:p.x,cy:ar.y(p.v),r:1.7,class:'rt-observed'})));

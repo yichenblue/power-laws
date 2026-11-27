@@ -107,11 +107,12 @@
 .rapid-target .rt-chart text:is(.rt-forcing,.rt-memory,.rt-loss) {fill:currentColor;}
 .rapid-target .rt-chart .rt-guide {
   fill:none;
-  stroke:var(--research-muted);
-  stroke-width:1.4;
-  stroke-dasharray:5 5;
-  stroke-opacity:.75;
+  stroke:var(--research-ink);
+  stroke-width:1.8;
+  stroke-dasharray:5 4;
+  stroke-opacity:1;
 }
+.rapid-target .rt-chart .rt-reference-label {fill:var(--research-ink);font-size:13px;font-weight:600;}
 .rapid-target .rt-chart .rt-cursor {
   stroke:var(--research-muted);
   stroke-width:1;
@@ -170,8 +171,6 @@
 .rapid-target .rt-chart[data-loss] .rt-observed {stroke-width:.8;stroke-opacity:.8;}
 .rapid-target .rt-chart[data-loss] .rt-point {stroke-width:1.2;}
 .rapid-target .rt-chart[data-loss] .rt-point.rt-loss {stroke-width:1.6;}
-.rapid-target .rt-chart[data-loss] .rt-guide {stroke-width:1;stroke-opacity:.4;}
-.rapid-target .rt-chart[data-loss] .rt-reference-label {fill-opacity:.7;}
 .rapid-target .rt-main .rt-key.rt-loss > i {border-top-width:2.6px;}
 .rapid-target .rt-main .rt-key:is(.rt-forcing,.rt-memory) > i {border-top-width:1.6px;opacity:.72;}
 .rapid-target .rt-kernel-status {
