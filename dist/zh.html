@@ -25,7 +25,9 @@
   <link rel="stylesheet" href="./assets/css/interactive-figures.css?v=20261125-integrated">
   <link rel="stylesheet" href="./assets/css/curvature-landscape.css?v=20261125-trails">
   <link rel="stylesheet" href="./assets/css/rapid-target.css?v=20261126-simple">
+  <link rel="stylesheet" href="./assets/css/checkpoint-decay.css?v=20261126">
   <script src="./assets/js/rapid-target.js?v=20261126-simple" defer></script>
+  <script src="./assets/js/checkpoint-decay.js?v=20261126" defer></script>
   <script src="./assets/js/reading-guide.js" defer></script>
   <script src="./assets/js/research-article.js" defer></script>
   <script src="./assets/js/interactive-figures.js" defer></script>
@@ -656,12 +658,20 @@ R(T)=F(T)+\underbrace{\frac14\int_0^T k(T-u)\frac{R(u)+1}{(1+u)^2}\,\mathrm du}_
 
 <h3 id="how-training-schedules-transform-the-response">Learning rate 与 batch size 如何改变 loss</h3>
 
-<p>改变噪声注入的强度，可以直接改变 loss 曲线的形状。一个熟悉的例子是 learning-rate decay：learning rate 开始下降后，loss 反而可能下降得更快。在 warmup–stable–decay（WSD）训练（<a href="https://arxiv.org/abs/2404.06395">Hu et al. (2024)</a>）中，learning rate 在 warmup 后保持不变，直到最后的衰减阶段。观察下面 MiniCPM 实验中的灰绿色曲线：衰减一开始，原先平缓的下降就变成了陡降。同样的现象出现在多个不同的训练阶段。</p>
+<p>改变噪声注入的强度，可以改变 loss 曲线的形状。在我们自己的多 checkpoint 8-1-1 实验中，从同一条训练主线的不同 checkpoint 开始衰减 learning rate，都会看到 loss 曲线向下转折。</p>
 
-<figure style="display:block;max-width:680px;margin:2em auto;">
-  <img src="./assets/images/hu-2024-minicpm-wsd-loss.svg" alt="0.036B 模型的 C4 loss 随训练 token 数的变化：灰绿色 WSD 曲线在多个训练阶段的衰减期间陡降；橙色曲线采用 cosine decay。" style="display:block;width:100%;height:auto;margin:0 auto 1rem;" />
-  <figcaption><strong>训练不同阶段出现的 loss 陡降。</strong> 灰绿色曲线采用 WSD，衰减的开始时间和持续时长各不相同；橙色曲线采用 cosine decay。Token 数以模型参数量 \(N\) 的倍数表示。图片原样转载自 MiniCPM 论文中的 <a href="https://arxiv.org/html/2404.06395v3#S4.F6.fig1">Hu et al. (2024), Figure 5</a>，遵循 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 许可。</figcaption>
+<figure class="checkpoint-decay research-interactive-figure" id="checkpoint-decay" data-checkpoint-decay="" data-source="./assets/data/checkpoint-decay.json?v=20261126" data-lang="zh">
+  <div class="checkpoint-decay__fallback"><img src="./assets/images/checkpoint-decay-static.svg" width="780" height="480" alt="同一条 124M nanoGPT 训练主线在约 0.65、1.30、2.60 和 5.20B tokens 处开始 8-1-1 衰减，对照各分支的 loss 与 learning rate。" /></div>
+  <div class="checkpoint-decay__interactive" hidden=""></div>
+  <figcaption><strong>不同训练阶段，learning-rate decay 都会改变 loss 曲线。</strong> 我们用 SGD 在 OpenWebText 上训练的 124M nanoGPT。四个 checkpoint 来自同一条恒定 learning rate 的训练主线。总览从 0.4B tokens 开始；选择 checkpoint 可放大查看。</figcaption>
 </figure>
+
+<details>
+  <summary>实验设置</summary>
+
+  <p>训练主线使用 learning rate 0.1、batch size 16；四条分支分别从约 0.65、1.30、2.60 和 5.20B tokens 处开始。8-1-1 将各自的完整训练时长按 80%、10%、10% 分为三个 learning-rate 阶段，目标是在每次降低时乘以 1/√10。图中的下方面板展示实际执行 schedule 的分段平均 learning rate，约为 0.1 → 0.0316 → 0.01；仅对 LR 的逐步取整波动作段内平均。因此，衰减持续时长也随各分支的训练时长变化。图中为单次初始化、1,024 个 contexts 上的 validation cross-entropy，未作平滑或曲线拟合。<a href="./assets/data/checkpoint-decay.json">下载图中数据</a>。</p>
+
+</details>
 
 <p>为什么减小更新步长，loss 反而下降得更快？这些向下的拐点看起来像是模型学得更快了，但减少随机更新造成的误差同样会降低 loss。如果退火确实有帮助，为什么不能用更激进的 schedule 让 loss 不断加速下降？</p>
 
@@ -679,7 +689,7 @@ r_t=\frac{B_t}{\eta_t}.\]
 
 <p>\(T_t\) 记录前文的确定性学习过程推进了多少，\(1/r_t\) 则描述每单位推进伴随的噪声尺度。用 \(r(T)\) 表示沿这一时钟变化的比值，就能把这两种效应分开。</p>
 
-<p>步长变小后，loss 仍可能暂时下降得更快，因为旧误差在消退的同时，新噪声也在不断产生误差。固定 batch size 时，降低 learning rate 既减少每一步推进的 intrinsic time，也减少新噪声对 loss 下降的抵消。如果降噪的收益超过推进变慢的代价，就可能出现前面 WSD 图中的陡降；这并不说明模型学习信号的速度加快了。</p>
+<p>步长变小后，loss 仍可能暂时下降得更快，因为旧误差在消退的同时，新噪声也在不断产生误差。固定 batch size 时，降低 learning rate 既减少每一步推进的 intrinsic time，也减少新噪声对 loss 下降的抵消。如果降噪的收益超过推进变慢的代价，就可能出现前面 8-1-1 分支的陡降；这并不说明模型学习信号的速度加快了。</p>
 
 <p>这种区分也出现在 <a href="https://arxiv.org/html/2509.19189v4#S3">Li et al. (2025)</a> 的 functional scaling law（FSL） 中：他们在 kernel regression 中用 intrinsic time 描述训练进程，用 learning rate 与 batch size 的比值控制噪声注入，再通过 forgetting kernel 追踪噪声对后续 loss 的影响。</p>
 

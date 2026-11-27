@@ -59,6 +59,49 @@ the same observations. Reproduce them from the enclosing research repository:
 ./.venv/bin/python output/sites/power-laws-standalone/tools/render_clock_static.py output/sites/power-laws-standalone/dist/assets/data/training-clock.json
 ```
 
+## Multi-checkpoint 8-1-1 decay
+
+`dist/assets/data/checkpoint-decay.json` contains the authors’ 124M nanoGPT
+OpenWebText experiment, plain SGD with learning rate 0.1 and batch size 16.
+Four decay branches fork from one shared training trajectory near 0.65, 1.30,
+2.60, and 5.20B tokens. The source run is
+`nanogpt124m-e2e-sgd-horizon-transfer-6p5b-v001`, attempt `a002`, under
+`iclr2027/experiments/experiments/generated/` in the enclosing repository.
+The bundled input snapshot lives in `source/data/checkpoint-decay/`; configuration,
+metric, initialization, and parent-checkpoint hashes accompany the export.
+
+All 34,516 exported observations retain their raw validation cross-entropy on
+1,024 contexts. There is no loss smoothing, fitting, or fabricated continuation.
+Shared checkpoint evaluations agree exactly; duplicate trunk-boundary rows are
+merged, and each branch retains its checkpoint anchor. The browser reduces only
+the drawn path, keeping the first, last, minimum, and maximum observation in each
+pixel column; point readings still use the complete measurement arrays.
+
+The nominal 8:1:1 schedule targets LR levels 0.1, 0.1/sqrt(10), and 0.01.
+The lower panel shows segment means of the executed LR arrays, averaging their
+integer-rounding fluctuations; the export retains each segment’s exact range.
+Decay durations vary with the training horizon, so this is not an isolated
+causal comparison of decay start time. This single-initialization experiment
+provides no independent-seed uncertainty estimate. The constant-LR trunk stops
+at the last fork and is never extrapolated beyond it.
+
+The overview starts at 0.4B tokens. Buttons and directly selectable checkpoint
+markers zoom to a branch, aligning loss and LR on the same token axis. Dotted
+lines connect the two LR drops across panels. The slider and pointer inspection
+snap to measured observations; optional replay starts paused, and stops offscreen.
+Reduced-motion preference hides playback and retains the slider. English and
+Chinese share native HTML/SVG, article typography, and system-driven colors in
+`dist/assets/js/checkpoint-decay.js` and `dist/assets/css/checkpoint-decay.css`.
+A theme-aware static SVG is used without JavaScript, on data failure, and in print.
+
+Reproduce from the bundled snapshot, from the enclosing repository root:
+
+```sh
+./.venv/bin/python output/sites/power-laws-standalone/tools/generate_checkpoint_decay.py
+./.venv/bin/python output/sites/power-laws-standalone/tools/generate_checkpoint_decay.py --verify
+./.venv/bin/python output/sites/power-laws-standalone/tools/render_checkpoint_decay.py
+```
+
 ## Spectral weights
 
 This is a theoretical illustration in the small-step/continuous-time

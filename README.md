@@ -50,16 +50,18 @@ Deploy standalone article 工作流。页面已设置独立地址的 canonical �
 ## 保留功能
 
 中英文切换、响应式目录与当前章节提示、折叠推导、数学公式、
-论文链接悬停与复制、随系统自动切换的深浅主题、可选阶段的训练时钟动画、可旋转的曲率与梯度更新图、谱权重联动图、forcing／单次 memory response／SGD loss 实验联动图、可点击的 forcing–memory 相图。
+论文链接悬停与复制、随系统自动切换的深浅主题、可选阶段的训练时钟动画、可旋转的曲率与梯度更新图、谱权重联动图、forcing／单次 memory response／SGD loss 实验联动图、可点击的 forcing–memory 相图，以及多 checkpoint 8-1-1 实测 loss／learning rate 联动图。
 动画默认暂停，支持播放／暂停、重播和进度拖动；减少动画偏好下按阶段直接切换。
 互动图的数据、脚本和静态替代图均随页面打包，原 GIF 保留存档。
 页面不提供手动主题按钮，也不会读取之前保存的手动主题偏好。
 字体和 MathJax 3.2.2 已随页面打包；论文引用和代码仓库依然是正常的外部链接。
 
-互动图的模型、数据来源和复现方式见 VISUALIZATIONS.md。
+多 checkpoint 图支持选择训练分叉点、放大、读取实测点和重播；loss 未作平滑，
+learning rate 显示实际 schedule 的分段平均值。可复现的精简输入随 source/data/checkpoint-decay/ 打包。
+互动图的模型、数据来源和复现命令见 VISUALIZATIONS.md。
 
 ## 来源与许可
 
-原文及图注中的论文归属与 CC BY 链接完整保留，不代表所有内容采用同一许可。
+仍使用的外部配图保留论文归属与 CC BY 链接，不代表所有内容采用同一许可。
 字体许可见 dist/assets/fonts/research/ 下的 OFL 文件。
 MathJax 来自官方 npm mathjax 3.2.2 包，许可证见 dist/assets/vendor/mathjax/LICENSE。

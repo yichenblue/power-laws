@@ -25,7 +25,9 @@
   <link rel="stylesheet" href="./assets/css/interactive-figures.css?v=20261125-integrated">
   <link rel="stylesheet" href="./assets/css/curvature-landscape.css?v=20261125-trails">
   <link rel="stylesheet" href="./assets/css/rapid-target.css?v=20261126-simple">
+  <link rel="stylesheet" href="./assets/css/checkpoint-decay.css?v=20261126">
   <script src="./assets/js/rapid-target.js?v=20261126-simple" defer></script>
+  <script src="./assets/js/checkpoint-decay.js?v=20261126" defer></script>
   <script src="./assets/js/reading-guide.js" defer></script>
   <script src="./assets/js/research-article.js" defer></script>
   <script src="./assets/js/interactive-figures.js" defer></script>
@@ -656,12 +658,20 @@ R(T)=F(T)+\underbrace{\frac14\int_0^T k(T-u)\frac{R(u)+1}{(1+u)^2}\,\mathrm du}_
 
 <h3 id="how-training-schedules-transform-the-response">How learning rate and batch size change loss</h3>
 
-<p>Changing the strength of noise injection can directly change the shape of a loss curve. Learning-rate decay offers a familiar example: once the learning rate starts to fall, loss may fall faster. In warmup–stable–decay (WSD) training (<a href="https://arxiv.org/abs/2404.06395">Hu et al. (2024)</a>), the learning rate stays constant after warmup until a final decay phase. Follow the gray-green curves in the MiniCPM experiment below: their gradual decline gives way to a sharp drop when decay begins. The same pattern appears at several different stages of training.</p>
+<p>Changing the strength of noise injection can change the shape of a loss curve. In our multi-checkpoint 8-1-1 experiment, starting learning-rate decay from different checkpoints of the same training run produces a downward turn in loss at each stage.</p>
 
-<figure style="display:block;max-width:680px;margin:2em auto;">
-  <img src="./assets/images/hu-2024-minicpm-wsd-loss.svg" alt="Loss on C4 versus training tokens for a 0.036B model: gray-green WSD curves show sharp drops during decay at several training stages; the orange curve uses cosine decay." style="display:block;width:100%;height:auto;margin:0 auto 1rem;" />
-  <figcaption><strong>A sharp loss drop at different stages of training.</strong> The gray-green curves use WSD with different decay timings and durations; orange shows cosine decay. Token counts are expressed as multiples of the model's parameter count, \(N\). Figure reproduced unchanged from the MiniCPM paper, <a href="https://arxiv.org/html/2404.06395v3#S4.F6.fig1">Hu et al. (2024), Figure 5</a>, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</figcaption>
+<figure class="checkpoint-decay research-interactive-figure" id="checkpoint-decay" data-checkpoint-decay="" data-source="./assets/data/checkpoint-decay.json?v=20261126" data-lang="en">
+  <div class="checkpoint-decay__fallback"><img src="./assets/images/checkpoint-decay-static.svg" width="780" height="480" alt="Loss and learning rate for four 8-1-1 decay branches from a shared 124M nanoGPT training run, starting near 0.65, 1.30, 2.60, and 5.20 billion tokens." /></div>
+  <div class="checkpoint-decay__interactive" hidden=""></div>
+  <figcaption><strong>Learning-rate decay changes loss at different training stages.</strong> Our 124M nanoGPT, trained with SGD on OpenWebText. Four checkpoints share the same constant-learning-rate training trajectory. The overview starts at 0.4B tokens; select a checkpoint to zoom in.</figcaption>
 </figure>
+
+<details>
+  <summary>Experiment details</summary>
+
+  <p>The shared run uses learning rate 0.1 and batch size 16. Branches start near 0.65, 1.30, 2.60, and 5.20B tokens. Each 8-1-1 schedule allocates 80%, 10%, and 10% of its total training horizon to three learning-rate levels, targeting a factor of 1/√10 at each reduction. The lower panel shows the actual schedule’s segment-mean learning rates, approximately 0.1 → 0.0316 → 0.01, averaging only the per-update rounding fluctuations in LR. Decay duration therefore changes with the branch horizon. Loss values are validation cross-entropy on 1,024 contexts from one initialization, with no smoothing or fitted curves. <a href="./assets/data/checkpoint-decay.json">Download the plotted data</a>.</p>
+
+</details>
 
 <p>Why does taking smaller updates make loss fall faster? These downward turns look as though the model has begun to learn faster, but reducing the error caused by stochastic updates also lowers loss. If annealing helps, why can’t a more aggressive schedule keep making loss fall faster?</p>
 
@@ -679,7 +689,7 @@ r_t=\frac{B_t}{\eta_t}.\]
 
 <p>\(T_t\) records how far the deterministic learning process described earlier has advanced, while \(1/r_t\) describes the noise scale per unit of progress. Writing \(r(T)\) for the ratio along this clock lets us separate the two effects.</p>
 
-<p>Smaller updates can still make loss fall faster for a while because existing errors fade while new noise keeps adding error. At fixed batch size, lowering the learning rate advances intrinsic time less per update, but also reduces the noise that offsets the decline in loss. If the benefit of noise reduction outweighs the cost of slower progress, loss can drop sharply. This offers one explanation for the WSD curves above, without implying that the model is learning the signal faster.</p>
+<p>Smaller updates can still make loss fall faster for a while because existing errors fade while new noise keeps adding error. At fixed batch size, lowering the learning rate advances intrinsic time less per update, but also reduces the noise that offsets the decline in loss. If the benefit of noise reduction outweighs the cost of slower progress, loss can drop sharply. This offers one explanation for the 8-1-1 branches above, without implying that the model is learning the signal faster.</p>
 
 <p>This separation also appears in the functional scaling law (FSL) of <a href="https://arxiv.org/html/2509.19189v4#S3">Li et al. (2025)</a>: their kernel-regression theory uses intrinsic time to describe learning progress, the learning-rate-to-batch-size ratio to control noise injection, and a forgetting kernel to track its later effects on loss.</p>
 

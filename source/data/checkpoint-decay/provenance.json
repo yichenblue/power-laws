@@ -1,0 +1,121 @@
+{
+  "runId": "nanogpt124m-e2e-sgd-horizon-transfer-6p5b-v001",
+  "attemptId": "a002",
+  "sourcePackage": "iclr2027/experiments/experiments/generated/nanogpt124m-e2e-sgd-horizon-transfer-6p5b-v001/a002",
+  "configSha256": "43800dc11170df58c3c51cec198ec3898c747d8acbec2cb807f830f920772b34",
+  "snapshotSha256": "a6106a9e35b38d96da046b5e93a9fff94844870fb97cc766c2bd024a110b9f08",
+  "model": "124M nanoGPT",
+  "parameterCount": 123783936,
+  "dataset": "OpenWebText",
+  "optimizer": "plain SGD",
+  "optimizerDetails": "No momentum, weight decay, clipping, or warmup.",
+  "seed": 2026090803,
+  "initializationSha256": "ce56770d629132cf3da05e0d6304a54dcdee2ed063edf58da9bb8018836deb87",
+  "batchSize": 16,
+  "sequenceLength": 256,
+  "tokensPerUpdate": 4096,
+  "peakLR": 0.1,
+  "validationContexts": 1024,
+  "dataSha256": {
+    "train": "aaace22370626cdbd27606f586150c6022483569ab9ab3211682e1a65d9eaa41",
+    "training_tape": "af0f90feac280b1f3a74015e87e7aba634b372d5ae42e1461abc4402f49537af",
+    "validation": "52085210f2da47797efd93401d8b890c6efdb41055c266d499649e1d82ee20be",
+    "validation_probe": "0295b25ce763f30570d4a268491d5a829e244ade33c602c32423e66aea278155"
+  },
+  "horizons": [
+    {
+      "id": "h0",
+      "forkStep": 158688,
+      "secondDropStep": 178529,
+      "endStep": 198360,
+      "horizonTokens": 812482560,
+      "nominalHorizonTokens": 812500000,
+      "trajectorySha256": "8d51ac5458a66dc3932b7bafd519e7a715f933e26e29031e9868231fc24d2cd1"
+    },
+    {
+      "id": "h1",
+      "forkStep": 317376,
+      "secondDropStep": 357048,
+      "endStep": 396720,
+      "horizonTokens": 1624965120,
+      "nominalHorizonTokens": 1625000000,
+      "trajectorySha256": "5680232d1e079001efbb51cc5feea29fce42e75b3ed972afc63f72ef94163b43"
+    },
+    {
+      "id": "h2",
+      "forkStep": 634752,
+      "secondDropStep": 714127,
+      "endStep": 793440,
+      "horizonTokens": 3249930240,
+      "nominalHorizonTokens": 3250000000,
+      "trajectorySha256": "a70dfe19fcba7e2a045bf4b40d3dc560f9abb78479792b330b6d2a33a7d4300c"
+    },
+    {
+      "id": "h3",
+      "forkStep": 1269504,
+      "secondDropStep": 1428204,
+      "endStep": 1586880,
+      "horizonTokens": 6499860480,
+      "nominalHorizonTokens": 6500000000,
+      "trajectorySha256": "e0590b28dbde78b7ab130ada53cb93af5b34a8c31e180f120085c68210cd3f3b"
+    }
+  ],
+  "nodes": {
+    "tail0": {
+      "metricsSha256": "abdcc2d89cc3ddae21a2198d3d9414d0f85f7720c0a97401458b61609415f6a9",
+      "resultSha256": "f9401eb5482d5a579ee5b959a62b46cf4fdbabce87ff50ea679182087527c746",
+      "rows": 2066,
+      "parent": "trunk0",
+      "parentCheckpointSha256": "f55cf823ee4b041469b18c73541fa439e48cce2e493beae78fec7bfbf9fb75eb"
+    },
+    "tail1": {
+      "metricsSha256": "fe5e2dbcbd9d6605383d4d24a3946dde11f947f4966290ebc8744d1044259edb",
+      "resultSha256": "4cfaf11f835f71884a5d47d626a99e44d2ab2cc6be84bb0c34d4cb1139c575f0",
+      "rows": 4130,
+      "parent": "trunk1",
+      "parentCheckpointSha256": "f82be76944458c9a61b6a21d0f6973680641264979acee816d3dde415fa72717"
+    },
+    "tail2": {
+      "metricsSha256": "6fff3529ea88604755f08d6c84ea8c0ff6f7cc7741660b7474a8802a76906077",
+      "resultSha256": "87ae02b78f7bbc8b3752e12b1dc6aa99dbffd8d13282429b05f9bab96655b2ab",
+      "rows": 4130,
+      "parent": "trunk2",
+      "parentCheckpointSha256": "7914c0a075fc58591dfb05cc5ca6b2cc26b80f342c279197cf065dae10bb4470"
+    },
+    "tail3": {
+      "metricsSha256": "8ad3e3d6489ed36a9eb7449acdf7896ee4bbf78ab5d65d65dadbce20e2c45975",
+      "resultSha256": "bd934054bdf318163a1f78fbe4a004022658defb3cb89780484f8aec65517cda",
+      "rows": 4130,
+      "parent": "trunk3",
+      "parentCheckpointSha256": "3c22369c5162b9f1359364db91ca2985bcd28ac4fcaaf44f64080ddf080f95b2"
+    },
+    "trunk0": {
+      "metricsSha256": "8d9e69381ca7dfcd43081ed1d95310eb9d5c935a7f43804d93be8322335376e9",
+      "resultSha256": "7cefb6c6fdc79a10129e85f1996ac0c82af074437df6e0fec43d3f5b6b645dca",
+      "rows": 4490,
+      "parent": null,
+      "parentCheckpointSha256": null
+    },
+    "trunk1": {
+      "metricsSha256": "48b844088ccc9c79cb7cde1f6547a5335135270eb1b3c7f26a90b9853321d3c3",
+      "resultSha256": "bc011a5bc4f3058756fe36c519616c662c876379b2542000afb32a4773358156",
+      "rows": 5337,
+      "parent": "trunk0",
+      "parentCheckpointSha256": "f55cf823ee4b041469b18c73541fa439e48cce2e493beae78fec7bfbf9fb75eb"
+    },
+    "trunk2": {
+      "metricsSha256": "b91ab014b7bc5ec47c5040b379e7c4e97395d61749849aedf5372c8c90ee7539",
+      "resultSha256": "d47270f21df6b749bf24e4d85b588cc42a3c015e9d445d4b30d7543e0493152c",
+      "rows": 5228,
+      "parent": "trunk1",
+      "parentCheckpointSha256": "f82be76944458c9a61b6a21d0f6973680641264979acee816d3dde415fa72717"
+    },
+    "trunk3": {
+      "metricsSha256": "9efc85844bce9b11dd88ea95576671421689bb680582d4b7c265ab23db5a622f",
+      "resultSha256": "f124eae3d908c66c363ed855572411818031d34e4bd31a58eaa6080a101fd418",
+      "rows": 5008,
+      "parent": "trunk2",
+      "parentCheckpointSha256": "7914c0a075fc58591dfb05cc5ca6b2cc26b80f342c279197cf065dae10bb4470"
+    }
+  }
+}
