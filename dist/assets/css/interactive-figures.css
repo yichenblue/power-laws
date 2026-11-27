@@ -18,7 +18,7 @@
   padding:0;
   box-shadow:none;
 }
-.research-interactive-figure :is(.training-clock__stages,.spectral-response__views,.phase-explorer__views) {
+.research-interactive-figure :is(.training-clock__stages,.phase-explorer__views) {
   display:flex;
   align-items:stretch;
   flex-wrap:wrap;
@@ -27,7 +27,7 @@
   margin:0 0 16px;
   padding:0;
 }
-.research-interactive-figure :is(.training-clock__stage,.spectral-response__views button,.phase-explorer__view) {
+.research-interactive-figure :is(.training-clock__stage,.phase-explorer__view) {
   flex:0 1 auto;
   min-height:44px;
   padding:9px 0 8px;
@@ -41,13 +41,13 @@
   cursor:pointer;
   touch-action:manipulation;
 }
-.research-interactive-figure :is(.training-clock__stage,.spectral-response__views button,.phase-explorer__view)[aria-pressed="true"] {
+.research-interactive-figure :is(.training-clock__stage,.phase-explorer__view)[aria-pressed="true"] {
   background:transparent;
   color:var(--research-link);
   border-bottom-color:var(--research-link);
   font-weight:600;
 }
-.research-interactive-figure :is(.training-clock__stage,.spectral-response__views button,.phase-explorer__view):hover {
+.research-interactive-figure :is(.training-clock__stage,.phase-explorer__view):hover {
   color:var(--research-link);
   background:transparent;
 }
@@ -104,7 +104,6 @@
 }
 /* The spectral figure has one reading caption; model details stay with the formulas. */
 .research-interactive-figure .spectral-response__toolbar {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 24px;margin-bottom:18px;}
-.research-interactive-figure .spectral-response__toolbar .spectral-response__views {margin:0;}
 .research-interactive-figure .spectral-response__top {justify-content:flex-start;gap:8px 18px;}
 .research-interactive-figure .spectral-response__label {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
 .research-interactive-figure .spectral-response__switch {border:0;border-radius:0;padding:0;gap:14px;}
@@ -121,7 +120,6 @@
   font:500 14px/1.5 var(--research-sans);margin:0 0 8px;color:var(--research-ink);min-height:0;
 }
 .research-interactive-figure .spectral-response__chart text {font-size:14px;}
-.research-interactive-figure .spectral-response__chart .spectral-end-label {font-size:14px;}
 .research-interactive-figure .spectral-response__rates {display:none;}
 .research-interactive-figure .spectral-response__colors {
   display:flex;align-items:flex-start;gap:14px;max-width:470px;margin-top:12px;font-size:12px;
@@ -131,8 +129,7 @@
 .research-interactive-figure .spectral-response__colorbar {margin:0;}
 .research-interactive-figure .spectral-response__colorbar text {font-size:12px;}
 .research-interactive-figure .spectral-response__ledger {padding:8px 0 0;border:0;}
-.research-interactive-figure .spectral-response__readout,
-.research-interactive-figure .spectral-response__comparison-values {font-size:13px;}
+.research-interactive-figure .spectral-response__readout {font-size:13px;}
 .research-interactive-figure .spectral-response__stack {height:10px;}
 .research-interactive-figure .spectral-response__band-info {font-size:12px;margin-top:6px;}
 .research-article .page__content .research-interactive-figure > .spectral-response__insight {min-height:0;}
@@ -147,7 +144,7 @@
 .research-interactive-figure .phase-explorer__body {align-items:center;}
 .research-interactive-figure .phase-explorer__ledger {font-size:13px;}
 @container (max-width:650px) {
-  .research-interactive-figure :is(.training-clock__stages,.spectral-response__views,.phase-explorer__views) {gap:2px 18px;}
+  .research-interactive-figure :is(.training-clock__stages,.phase-explorer__views) {gap:2px 18px;}
   .research-interactive-figure .spectral-response__plots {grid-template-columns:1fr;gap:20px;}
   .research-interactive-figure .spectral-response__top {flex-direction:row;align-items:center;}
   .research-interactive-figure .spectral-response__colors {max-width:100%;}

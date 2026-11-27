@@ -578,7 +578,7 @@ $$
 
 直观上，累计权重随阈值按某个幂次变化，而训练将这个阈值降到约 \\(1/T\\)，于是同一个指数出现在时间上的衰减规律中。对有限模型，这种幂律可以出现在一个很长的中间时间区间，而不是无限持续。
 
-下图先将各方向的贡献相加，再固定特征值、改变权重，对比 forcing 与单次 memory response 的下降规律。
+下图展示各方向的指数衰减如何相加，形成 forcing 或单次 memory response。
 
 <figure id="spectral-response-explorer" class="spectral-response research-interactive-figure" data-spectral-response data-src="./assets/data/spectral-response.json?v=20261125-blue-slate" data-lang="zh">
   <img class="spectral-response__fallback" src="./assets/images/spectral-response-static.svg?v=20261125-blue-slate" alt="32 组谱贡献按特征值大小着色，相加得到单次 memory response，并展示 T = 10 时各组的剩余权重。" loading="lazy" decoding="async">
@@ -764,10 +764,10 @@ $$
 
 下图比较了 clean-label SGD 的 excess-loss 指数 \\(q_0\\)（描述 loss 高于其 floor 的部分按 \\(T^{-q_0}\\) 衰减）与比值增长指数 \\(\vartheta\\)（由 \\(r(T)\sim T^\vartheta\\) 定义）。clean-label SGD 仍包含 minibatch noise，因此 \\(q_0\\) 一般不等于 forcing 指数 \\(q_{\mathcal F}\\)。
 
-<figure class="schedule-explorer research-interactive-figure" id="schedule-explorer" data-schedule-explorer data-lang="zh">
+<figure class="schedule-explorer research-interactive-figure" id="schedule-explorer" data-schedule-explorer data-map-source="./assets/images/schedule-map-paper.svg" data-lang="zh">
   <div class="schedule-explorer__fallback"><img src="./assets/images/main-fig4-schedule-map.png" alt="相图展示了 schedule 何时保持、改变或破坏 clean-label SGD 的幂律。" style="display:block;width:min(100%,570px);height:auto;margin-inline:auto;"></div>
   <div class="schedule-explorer__interactive" hidden></div>
-  <figcaption><strong>保持、改变或破坏。</strong> 固定 clean exponent，水平移动参数点，观察哪一部分决定总 loss 的指数。右侧曲线为渐近示意。</figcaption>
+  <figcaption><strong>保持、改变或破坏。</strong> 点击区域或边界，查看一组代表性参数及对应的 loss 尾部。右侧曲线为渐近示意。</figcaption>
 </figure>
 
 <details markdown="1">

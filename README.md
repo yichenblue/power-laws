@@ -50,7 +50,7 @@ Deploy standalone article 工作流。页面已设置独立地址的 canonical �
 ## 保留功能
 
 中英文切换、响应式目录与当前章节提示、折叠推导、数学公式、
-论文链接悬停与复制、随系统自动切换的深浅主题、可选阶段的训练时钟动画、可旋转的曲率与梯度更新图、谱权重联动图、forcing／单次 memory response／SGD loss 实验联动图、可点击的 forcing–memory 相图，多 checkpoint 8-1-1 实测 loss／learning rate 联动图，以及可拖动的 preserve／change／destroy schedule 相图。
+论文链接悬停与复制、随系统自动切换的深浅主题、可选阶段的训练时钟动画、可旋转的曲率与梯度更新图、谱权重联动图、forcing／单次 memory response／SGD loss 实验联动图、可点击的 forcing–memory 相图，多 checkpoint 8-1-1 实测 loss／learning rate 联动图，以及按区域或边界选择代表例的 preserve／change／destroy schedule 相图。
 动画默认暂停，支持播放／暂停、重播和进度拖动；减少动画偏好下按阶段直接切换。
 互动图的数据、脚本和静态替代图均随页面打包，原 GIF 保留存档。
 页面不提供手动主题按钮，也不会读取之前保存的手动主题偏好。
@@ -58,7 +58,7 @@ Deploy standalone article 工作流。页面已设置独立地址的 canonical �
 
 多 checkpoint 图支持选择训练分叉点、放大、读取实测点和重播；loss 未作平滑，
 learning rate 显示实际 schedule 的分段平均值。可复现的精简输入随 source/data/checkpoint-decay/ 打包。
-Schedule 相图将参数点与 clean excess loss、label-noise gap、总 excess loss 的渐近示意联动；默认固定 clean exponent，支持解锁纵向拖动、键盘操作及 LM／IM 切换。
+Schedule 相图沿用论文原始矢量图，点击区域或边界即可查看对应代表点的 clean excess loss、label-noise gap 和总 excess loss 渐近示意。LM／IM 各有六个代表例，支持键盘切换；不再提供参数拖动、连续滑条或固定指数开关。
 互动图的模型、数据来源和复现命令见 VISUALIZATIONS.md。
 
 ## 来源与许可

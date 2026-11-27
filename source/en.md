@@ -572,7 +572,7 @@ Here \\(F_{W,>0}\\) is the part of forcing above the loss floor, and \\(K_W\\) i
 
 The intuition is that cumulative weight varies as a power of the threshold, while training lowers that threshold to roughly \\(1/T\\). The same exponent then appears in the decay over time. For a finite model, this power law can hold over a long intermediate time window without continuing indefinitely.
 
-The figure below adds up these contributions, then keeps the eigenvalues fixed to compare how different weights shape forcing and single-injection memory.
+The figure below shows how exponential decays across directions add up to forcing or a single-injection memory response.
 
 <figure id="spectral-response-explorer" class="spectral-response research-interactive-figure" data-spectral-response data-src="./assets/data/spectral-response.json?v=20261125-blue-slate" data-lang="en">
   <img class="spectral-response__fallback" src="./assets/images/spectral-response-static.svg?v=20261125-blue-slate" alt="32 color-coded groups of spectral contributions add up to the single-injection memory response, with their remaining weights shown at T = 10." loading="lazy" decoding="async">
@@ -758,10 +758,10 @@ When both the individual memory response and ratio growth follow power laws, com
 
 The diagram compares the clean-label SGD excess-loss exponent \\(q_0\\), describing decay above its floor as \\(T^{-q_0}\\), with the ratio-growth exponent \\(\vartheta\\), defined by \\(r(T)\sim T^\vartheta\\). Clean-label SGD still includes minibatch noise, so \\(q_0\\) generally differs from the forcing exponent \\(q_{\mathcal F}\\).
 
-<figure class="schedule-explorer research-interactive-figure" id="schedule-explorer" data-schedule-explorer data-lang="en">
+<figure class="schedule-explorer research-interactive-figure" id="schedule-explorer" data-schedule-explorer data-map-source="./assets/images/schedule-map-paper.svg" data-lang="en">
   <div class="schedule-explorer__fallback"><img src="./assets/images/main-fig4-schedule-map.png" alt="Phase diagram showing when a schedule preserves, changes, or destroys the power law of clean-label SGD." style="display:block;width:min(100%,570px);height:auto;margin-inline:auto;"></div>
   <div class="schedule-explorer__interactive" hidden></div>
-  <figcaption><strong>Preserve, change, or destroy.</strong> Hold the clean exponent fixed and move horizontally to see which contribution sets the total exponent. The loss curves are asymptotic illustrations.</figcaption>
+  <figcaption><strong>Preserve, change, or destroy.</strong> Select a region or boundary to compare representative schedules. The loss curves are asymptotic illustrations.</figcaption>
 </figure>
 
 <details markdown="1">

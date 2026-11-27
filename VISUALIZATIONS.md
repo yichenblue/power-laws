@@ -128,13 +128,12 @@ eigenvalue bands, and 242 time samples (zero plus 241 logarithmic samples from
 monotonicity, finiteness, agreement between the bands and the total, and local
 exponents. At time 10, the local exponents are approximately 1.500 and 0.754.
 
-The first view shows 32 groups and their sum for one selected response.
+The figure shows 32 groups and their sum for one selected response.
 The time slider reveals the curves in full color up to the selected time;
 future portions retain the same hues at 20% opacity, matching the contrast
 between initial and remaining weights on the left. The mask covers the
 component curves and their sum, leaving the current-time markers clear.
-It changes neither path geometry nor response values. The comparison view
-continues to show both full response curves without this time mask.
+It changes neither path geometry nor response values.
 All directions are included; no representative modes replace the exact group
 sums. A continuous blue-slate scale maps log eigenvalue to color, consistently
 across weight bars, component curves, the colorbar and the composition strip.
@@ -147,16 +146,14 @@ time, or curve geometry. The static fallback uses the light palette.
 The composition strip shows each group's fraction of the response remaining
 at the selected time. Selecting a group highlights its curve and shows its
 contribution plus the other 31 groups. The separately reported total and group
-contributions are percentages of the initial total. The second view hides the
-components and shows only the forcing and single-injection memory totals.
-Selecting a weight family changes the left plot and emphasizes its total on
-the right; both total curves and the eigenvalue colors remain fixed.
+contributions are percentages of the initial total. The forcing/memory switch
+selects which response is decomposed; there is no separate comparison view.
 
 The slider selects a computed time sample. Switching between weight families
 interpolates normalized weights over a short visual transition, so bars,
 component curves, the strip and the sum remain consistent. Each group sums
-multiple exponential contributions. Family colors identify the two comparison
-curves, while the continuous scale identifies eigenvalue bands.
+multiple exponential contributions. The continuous color scale identifies
+eigenvalue bands in either response.
 
 Reproduce the JSON and static SVG from the enclosing research repository:
 
@@ -339,21 +336,56 @@ At the LM edge the illustrative gap is exactly constant; at the IM edge it
 approaches a positive constant. The memory-ceiling annotation concerns the
 asymptotic noise exponent, not a finite-window fitted slope.
 
-`dist/assets/js/schedule-explorer.js` draws the two linked SVG panels over the
-article's background, using `dist/assets/css/schedule-explorer.css` and shared
-figure styles. The initial state is LM with `theta=0.50`, `q0=0.35`. Horizontal
-dragging or the theta slider changes ratio growth while holding q0 fixed;
-unlocking enables vertical dragging and a second slider. Keyboard arrows move
-the selected point, Shift uses a larger step, and Home/End set theta endpoints.
-Three example buttons select recovery, the memory ceiling, and the no-power
-boundary. The LM/IM selector changes the response exponent. Holding q0 fixed is
-a conditional comparison; actual schedule changes need not leave it unchanged.
+`dist/assets/js/schedule-explorer.js` links the original paper map to the tail
+curves, using `dist/assets/css/schedule-explorer.css` and shared figure styles.
+The map is `schedule-map-paper.svg`, cropped as vector artwork from page 8 of
+the enclosing repository's current `iclr2027/main.pdf`; its TikZ source is
+`iclr2027/files/joint_schedule_laws_0915.tex`. The 179:91 viewBox, original region
+colors, glyphs, boundaries, and proportions are retained, rather than redrawn.
+`schedule-map-paper-dark.svg` changes only exterior axes and labels for the
+dark article background; the region fills and internal diagram remain unchanged.
+`dist/assets/data/schedule-map-paper.json` records the source crop, coordinate
+transform, exact SVG anchors, and region geometry used by the overlays.
 
-The graph plots 241 log-spaced points from T=1 to 10^4. Its vertical range stays
-fixed during horizontal theta sweeps, so changing the schedule does not rescale
-the comparison. There is no autoplay or autonomous motion. The two panels stack
-on narrow screens. Without JavaScript, on initialization failure, and in print,
-the original `main-fig4-schedule-map.png` is deliberately retained as the fallback.
+Transparent filled-region and boundary hit areas select six representative
+examples in each memory regime. Selection adds a white point and projections
+to the axes without moving the underlying diagram. The initial selection is
+the LM changed example. The fixed representative parameters are:
+
+| Selected region or boundary | LM: theta, q0 (`qK=0.65`) | IM: theta, q0 (`qK=1.45`) |
+| --- | --- | --- |
+| Unstable | 0.20, 0.35 | -0.15, 0.35 |
+| No positive-power decay (red edge) | 0.35, 0.35 | 0.00, 0.35 |
+| Changed | 0.50, 0.35 | 0.15, 0.35 |
+| Equal exponents (sloping boundary) | 0.70, 0.35 | 0.35, 0.35 |
+| Preserved | 0.80, 0.35 | 0.45, 0.35 |
+| Memory ceiling (horizontal boundary) | 1.70, 0.65 | 1.70, 1.45 |
+
+The first five choices share `q0=0.35`. The ceiling examples lie on the
+horizontal equality boundary: they are critical with `qNoise=q0=qK`, not a
+separate sixth loss classification. Changing the LM/IM selector retains the
+selected region and loads its corresponding representative parameters. Holding
+q0 fixed is a conditional comparison; actual schedule changes need not leave
+it unchanged. Pointer and touch input select the whole region or boundary;
+there is no projection of an arbitrary click onto a fixed-q0 line. Keyboard
+Enter/Space selects a focused example, arrow keys select the adjacent example,
+and Home/End select the first/last example. Parameter dragging, continuous
+sliders, and the former fixed-exponent switch are removed.
+
+The paper axes are symbolic. To place each representative point, theta is
+mapped piecewise through the original TikZ x anchors `0.08, 0.35, 1.05, 1.85`,
+which correspond to `edge-0.30, edge, max(qK,1), 2.2`, respectively, with
+`edge=1-min(qK,1)`. The q0 anchors `0` and `qK` map to TikZ y coordinates
+`0.08` and `0.78`. The source affine transform then places the point and its
+projections in the SVG. This keeps every example on the correct colored region
+or boundary for either memory preset without changing the paper artwork or
+adding equally spaced numeric ticks to its symbolic axes.
+
+The model functions and normalization above are unchanged. The graph plots
+241 log-spaced points from T=1 to 10^4; its vertical range is shared by all six
+choices within a memory preset. There is no autoplay or autonomous motion.
+The two panels stack on narrow screens. Without JavaScript, on initialization
+failure, and in print, the original `main-fig4-schedule-map.png` remains the fallback.
 
 Run the mathematical checks from this standalone package with Node.js:
 
