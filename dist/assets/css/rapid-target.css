@@ -161,6 +161,19 @@
   stroke:var(--rt-observed);
   stroke-width:1.25;
 }
+/* Keep the Loss panel's total continuous and its supporting evidence quieter. */
+.rapid-target .rt-chart[data-loss] .rt-line.rt-loss {stroke-width:2.6;}
+.rapid-target .rt-chart[data-loss] .rt-line:is(.rt-forcing,.rt-memory) {
+  stroke-width:1.6;
+  stroke-opacity:.72;
+}
+.rapid-target .rt-chart[data-loss] .rt-observed {stroke-width:.8;stroke-opacity:.8;}
+.rapid-target .rt-chart[data-loss] .rt-point {stroke-width:1.2;}
+.rapid-target .rt-chart[data-loss] .rt-point.rt-loss {stroke-width:1.6;}
+.rapid-target .rt-chart[data-loss] .rt-guide {stroke-width:1;stroke-opacity:.4;}
+.rapid-target .rt-chart[data-loss] .rt-reference-label {fill-opacity:.7;}
+.rapid-target .rt-main .rt-key.rt-loss > i {border-top-width:2.6px;}
+.rapid-target .rt-main .rt-key:is(.rt-forcing,.rt-memory) > i {border-top-width:1.6px;opacity:.72;}
 .rapid-target .rt-kernel-status {
   min-height:1.5em;
   margin-top:6px;

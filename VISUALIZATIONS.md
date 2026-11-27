@@ -194,6 +194,12 @@ panel uses a common risk scale for `R`, `F`, and accumulated `M`. Visible legend
 identify both weighted masses, and the comparison is never hidden behind a
 toggle. A narrow screen scrolls the plot row horizontally inside the figure.
 
+Within the right panel, total risk is drawn above the thinner, lower-contrast
+components. Small open circles retain the same observed samples and positions;
+a single time cursor and the larger current-risk marker establish the reading
+order. This styling is scoped to the Loss panel and does not alter either
+response/weighted-mass pair or any numerical data.
+
 Observed points are the arithmetic mean of the 20 existing sampled-SGD runs
 (seeds 31501–31520), not a new experiment or a curve fitted to the recurrence.
 The original static PNGs used the median; the JSON retains both statistics and
@@ -262,9 +268,14 @@ The maximum discrete feedback row mass is below 0.251.
 The single-response view displays F and k, not accumulated M. The time-integral
 view displays their individual integrals, not the solution of the feedback
 problem. The tabs keep these different objects separate. The map, curve styles,
-selected time, and axes stay consistent when switching regions. Region changes
-use a brief visual interpolation; reduced-motion preference switches directly.
-The chart reads the original numerical samples rather than a refitted curve.
+and axes stay consistent when switching regions. Region changes use a brief
+visual interpolation; reduced-motion preference switches directly. The chart
+starts without a time cursor, slider, or numerical ledger. Hovering or tapping
+the plot shows a compact readout for the nearest supplied time sample; arrow
+keys and Home/End provide the same inspection with screen-reader announcements.
+Leaving the plot, pressing Escape, or changing the phase/view hides the readout.
+Inspection settles any active transition, so values always come from the selected
+phase's original samples rather than intermediate animation values.
 
 The map uses `phase-map-paper.svg`, converted directly from the paper's
 `response_phase_map.pdf` (TikZ source in `iclr2027/files/introduction.tex`).
@@ -296,6 +307,63 @@ Reproduce or verify from the enclosing research repository:
 ./.venv/bin/python output/sites/power-laws-standalone/tools/generate_phase_explorer.py
 ./.venv/bin/python output/sites/power-laws-standalone/tools/generate_phase_explorer.py --verify
 ```
+
+## Schedule preservation explorer
+
+`dist/assets/js/schedule-law-model.js` evaluates normalized tail illustrations
+for the preserve/change/destroy map. These are asymptotic examples, not observed
+SGD losses or a finite-time Volterra solve. With `a=0.35` and `T>=1`, the model is
+
+```
+clean(T) = T^(-q0)
+J(theta,T) = integral_1^T u^(-theta) du
+LM gap(T) = a T^(-qK) [1 + qK J(theta,T)]
+IM gap(T) = (a/2) [T^(-theta) + T^(-qK)]
+total(T) = clean(T) + gap(T)
+```
+
+The three quantities represent `R0-Rapp`, `Rsigma-R0`, and `Rsigma-Rapp`.
+The clean curve includes clean-label SGD sampling effects; the gap is the
+label-noise contribution, not the entire memory term. All examples share
+`clean(1)=1` and `gap(1)=0.35`. The curves preserve the stated asymptotic powers,
+with a continuous logarithmic limit at `theta=1` in LM. `expm1` evaluates the
+integral without cancellation near that limit. The two memory presets use
+`qK=0.65` and `1.45`, avoiding the separate `qK=1` boundary.
+
+On stable decaying branches the map uses
+`qNoise=min(qK,theta+min(qK,1)-1)` and `qTotal=min(q0,qNoise)`.
+The gray region lies below the stability edge `theta=1-min(qK,1)` and shows no
+predicted curves. The red edge has no positive-power decay; equality of the
+clean and noise exponents is labeled critical, not strict preservation.
+At the LM edge the illustrative gap is exactly constant; at the IM edge it
+approaches a positive constant. The memory-ceiling annotation concerns the
+asymptotic noise exponent, not a finite-window fitted slope.
+
+`dist/assets/js/schedule-explorer.js` draws the two linked SVG panels over the
+article's background, using `dist/assets/css/schedule-explorer.css` and shared
+figure styles. The initial state is LM with `theta=0.50`, `q0=0.35`. Horizontal
+dragging or the theta slider changes ratio growth while holding q0 fixed;
+unlocking enables vertical dragging and a second slider. Keyboard arrows move
+the selected point, Shift uses a larger step, and Home/End set theta endpoints.
+Three example buttons select recovery, the memory ceiling, and the no-power
+boundary. The LM/IM selector changes the response exponent. Holding q0 fixed is
+a conditional comparison; actual schedule changes need not leave it unchanged.
+
+The graph plots 241 log-spaced points from T=1 to 10^4. Its vertical range stays
+fixed during horizontal theta sweeps, so changing the schedule does not rescale
+the comparison. There is no autoplay or autonomous motion. The two panels stack
+on narrow screens. Without JavaScript, on initialization failure, and in print,
+the original `main-fig4-schedule-map.png` is deliberately retained as the fallback.
+
+Run the mathematical checks from this standalone package with Node.js:
+
+```sh
+node tools/check_schedule_law_model.cjs
+```
+
+The checks cover classifications, asymptotic powers, the logarithmic limit and
+its continuity, positive monotone curves, fixed normalization, additive totals,
+and the absence of predicted curves in the unstable region.
 
 ## Article integration (2026-11-25)
 

@@ -758,10 +758,39 @@ When both the individual memory response and ratio growth follow power laws, com
 
 The diagram compares the clean-label SGD excess-loss exponent \\(q_0\\), describing decay above its floor as \\(T^{-q_0}\\), with the ratio-growth exponent \\(\vartheta\\), defined by \\(r(T)\sim T^\vartheta\\). Clean-label SGD still includes minibatch noise, so \\(q_0\\) generally differs from the forcing exponent \\(q_{\mathcal F}\\).
 
-<figure>
-  <img src="./assets/images/main-fig4-schedule-map.png" alt="Phase diagram showing when a schedule preserves, changes, or destroys the power law of clean-label SGD." style="display:block;width:min(100%,570px);height:auto;margin-inline:auto;">
-  <figcaption><strong>Preserve, change, or destroy.</strong> Horizontal axis: ratio growth. Vertical axis: clean-label SGD excess-loss decay. The horizontal boundary marks the memory ceiling; \(q_{\mathcal K}=1\) introduces logarithmic corrections.</figcaption>
+<figure class="schedule-explorer research-interactive-figure" id="schedule-explorer" data-schedule-explorer data-lang="en">
+  <div class="schedule-explorer__fallback"><img src="./assets/images/main-fig4-schedule-map.png" alt="Phase diagram showing when a schedule preserves, changes, or destroys the power law of clean-label SGD." style="display:block;width:min(100%,570px);height:auto;margin-inline:auto;"></div>
+  <div class="schedule-explorer__interactive" hidden></div>
+  <figcaption><strong>Preserve, change, or destroy.</strong> Hold the clean exponent fixed and move horizontally to see which contribution sets the total exponent. The loss curves are asymptotic illustrations.</figcaption>
 </figure>
+
+<details markdown="1">
+<summary>What is plotted</summary>
+
+The three curves show clean excess loss \\(E_0=R_0-R_{\mathrm{app}}\\), the noisy–clean gap \\(\Delta R=R_\sigma-R_0\\), and their sum \\(E_\sigma=E_0+\Delta R\\). Clean-label SGD includes sampling effects: \\(E_0\\) is not the forcing term, and \\(\Delta R\\) is not all of memory.
+
+The right panel uses normalized tail examples, with \\(T\geq1\\) and fixed \\(a=0.35\\):
+
+$$
+E_0(T)=T^{-q_0},
+\qquad
+\Delta R(T)=
+\begin{cases}
+aT^{-q_{\mathcal K}}\!\left[1+q_{\mathcal K}\displaystyle\int_1^T u^{-\vartheta}\,\mathrm du\right], & \mathrm{LM},\\[6pt]
+\dfrac a2\left(T^{-\vartheta}+T^{-q_{\mathcal K}}\right), & \mathrm{IM}.
+\end{cases}
+$$
+
+These examples illustrate the asymptotic exponents, rather than a full SGD trajectory. On stable decaying branches,
+
+$$
+q_{\mathcal N}=\min\!\left\{q_{\mathcal K},\;\vartheta+\min\{q_{\mathcal K},1\}-1\right\},
+\qquad q_{\mathrm{total}}=\min\{q_0,q_{\mathcal N}\}.
+$$
+
+The LM example includes the logarithmic factor at \\(\vartheta=1\\). The presets use \\(q_{\mathcal K}=0.65\\) and \\(1.45\\), away from the separate boundary \\(q_{\mathcal K}=1\\). At \\(q_{\mathcal N}=q_0\\), the power exponent is retained but the leading coefficient or slowly varying factor may change. The red edge has no positive-power gap decay; gray points fall outside uniform stability, so no loss curves are shown there. Holding \\(q_0\\) fixed is a conditional comparison: changing a real schedule can also change its clean exponent.
+
+</details>
 
 Fix \\(q_0\\) and move horizontally to the right, increasing \\(\vartheta\\). If \\(q_0<q_{\mathcal K}\\), we eventually cross from **change** into **preserve**: the extra loss now decays at least as fast as the excess loss of clean-label SGD. If \\(q_0>q_{\mathcal K}\\), our horizontal line stays above the memory ceiling, no matter how far right we go. The extra loss has a decay exponent capped at \\(q_{\mathcal K}\\), so more aggressive noise suppression cannot recover the clean-label SGD exponent.
 

@@ -764,10 +764,39 @@ $$
 
 下图比较了 clean-label SGD 的 excess-loss 指数 \\(q_0\\)（描述 loss 高于其 floor 的部分按 \\(T^{-q_0}\\) 衰减）与比值增长指数 \\(\vartheta\\)（由 \\(r(T)\sim T^\vartheta\\) 定义）。clean-label SGD 仍包含 minibatch noise，因此 \\(q_0\\) 一般不等于 forcing 指数 \\(q_{\mathcal F}\\)。
 
-<figure>
-  <img src="./assets/images/main-fig4-schedule-map.png" alt="相图展示了 schedule 何时保持、改变或破坏 clean-label SGD 的幂律。" style="display:block;width:min(100%,570px);height:auto;margin-inline:auto;">
-  <figcaption><strong>保持、改变或破坏。</strong> 横轴：比值增长。纵轴：clean-label SGD 的 excess loss 衰减。水平边界标记 memory ceiling；\(q_{\mathcal K}=1\) 处会出现对数修正。</figcaption>
+<figure class="schedule-explorer research-interactive-figure" id="schedule-explorer" data-schedule-explorer data-lang="zh">
+  <div class="schedule-explorer__fallback"><img src="./assets/images/main-fig4-schedule-map.png" alt="相图展示了 schedule 何时保持、改变或破坏 clean-label SGD 的幂律。" style="display:block;width:min(100%,570px);height:auto;margin-inline:auto;"></div>
+  <div class="schedule-explorer__interactive" hidden></div>
+  <figcaption><strong>保持、改变或破坏。</strong> 固定 clean exponent，水平移动参数点，观察哪一部分决定总 loss 的指数。右侧曲线为渐近示意。</figcaption>
 </figure>
+
+<details markdown="1">
+<summary>图中画的是什么</summary>
+
+三条曲线分别是 clean excess loss \\(E_0=R_0-R_{\mathrm{app}}\\)、加入 label noise 后的额外误差 \\(\Delta R=R_\sigma-R_0\\)，以及两者之和 \\(E_\sigma=E_0+\Delta R\\)。clean-label SGD 本身包含采样效应，因此 \\(E_0\\) 不是 forcing 项，\\(\Delta R\\) 也不是全部 memory。
+
+右图采用归一化的尾部示例，取 \\(T\geq1\\)，并固定 \\(a=0.35\\)：
+
+$$
+E_0(T)=T^{-q_0},
+\qquad
+\Delta R(T)=
+\begin{cases}
+aT^{-q_{\mathcal K}}\!\left[1+q_{\mathcal K}\displaystyle\int_1^T u^{-\vartheta}\,\mathrm du\right], & \mathrm{LM},\\[6pt]
+\dfrac a2\left(T^{-\vartheta}+T^{-q_{\mathcal K}}\right), & \mathrm{IM}.
+\end{cases}
+$$
+
+这些示例用于展示渐近指数，不是完整的 SGD 训练轨迹。在稳定的幂律下降分支上，
+
+$$
+q_{\mathcal N}=\min\!\left\{q_{\mathcal K},\;\vartheta+\min\{q_{\mathcal K},1\}-1\right\},
+\qquad q_{\mathrm{total}}=\min\{q_0,q_{\mathcal N}\}.
+$$
+
+LM 示例保留了 \\(\vartheta=1\\) 时的对数因子。两个预设分别取 \\(q_{\mathcal K}=0.65\\) 和 \\(1.45\\)，避开另一个临界值 \\(q_{\mathcal K}=1\\)。在 \\(q_{\mathcal N}=q_0\\) 处，幂律指数保留，但前导系数或慢变因子可能改变。红色边界上的额外误差不以正幂次衰减；灰区不满足统一稳定条件，因此不展示 loss 曲线。固定 \\(q_0\\) 是一个条件比较：真实 schedule 改变时，clean exponent 也可能改变。
+
+</details>
 
 固定 \\(q_0\\)，沿水平方向向右移动，也就是增大 \\(\vartheta\\)。如果 \\(q_0<q_{\mathcal K}\\)，我们最终会从**改变**区域进入**保持**区域：此时额外 loss 的衰减速度至少与 clean-label SGD 的 excess loss 一样快。如果 \\(q_0>q_{\mathcal K}\\)，无论向右移动多远，这条水平线始终在 memory ceiling 之上。额外 loss 的衰减指数以 \\(q_{\mathcal K}\\) 为上限，因此更激进地抑制噪声，也无法恢复 clean-label SGD 的指数。
 

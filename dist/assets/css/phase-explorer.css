@@ -37,6 +37,7 @@
 .phase-map-guides {fill:none;stroke:#243b4b;stroke-width:.42;stroke-dasharray:1.1 1.35;stroke-opacity:.58;}
 .phase-map-point {fill:#fff;stroke:#243b4b;stroke-width:.85;}
 .phase-explorer__main {min-width:0;}
+.phase-explorer__plot {position:relative;}
 .phase-explorer__views {display:grid;grid-template-columns:.65fr 1fr 1.15fr;gap:0;border-bottom:1px solid var(--research-rule);}
 .phase-explorer__view {min-height:44px;margin:0;padding:8px 5px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--research-muted);font:500 14px/1.3 var(--research-sans);cursor:pointer;touch-action:manipulation;}
 .phase-explorer__view:hover {background:var(--research-wash);}
@@ -60,17 +61,14 @@
 .phase-explorer__chart .phase-dot--loss {fill:var(--research-heading);}
 .phase-explorer__chart .phase-dot--forcing {fill:var(--phase-forcing);}
 .phase-explorer__chart .phase-dot--memory {fill:var(--phase-memory);}
-.phase-explorer__ledger {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:flex-end;gap:3px 8px;min-height:28px;padding:3px 0 0;font-size:14px;font-variant-numeric:tabular-nums;}
-.phase-explorer__ledger strong {font-weight:600;}
+.phase-explorer__tooltip {position:absolute;z-index:2;min-width:128px;padding:8px 10px;border:1px solid var(--research-rule);border-radius:4px;background:var(--research-paper);color:var(--research-ink);font:400 12px/1.5 var(--research-sans);font-variant-numeric:tabular-nums;pointer-events:none;}
+.phase-explorer__tooltip-time {margin-bottom:4px;color:var(--research-muted);white-space:nowrap;}
+.phase-explorer__tooltip-row {display:flex;justify-content:space-between;gap:18px;white-space:nowrap;}
+.phase-explorer__tooltip strong {font-weight:600;}
 .phase-explorer__value--forcing {color:var(--phase-forcing);}
 .phase-explorer__value--memory {color:var(--phase-memory);}
 .phase-explorer__value--loss {color:var(--research-heading);}
-.phase-explorer__operator {color:var(--research-muted);}
-.phase-explorer__time {display:grid;grid-template-columns:auto minmax(80px,1fr) 58px;align-items:center;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--research-rule);}
-.phase-explorer__time label {font-size:14px;font-weight:500;white-space:nowrap;}
-.phase-explorer__time input {display:block;width:100%;min-width:0;height:32px;margin:0;accent-color:var(--research-link);cursor:pointer;}
-.phase-explorer__time output {font-size:14px;text-align:right;color:var(--research-link);font-variant-numeric:tabular-nums;white-space:nowrap;}
-.phase-explorer button:focus-visible,.phase-explorer input:focus-visible,.phase-explorer__chart:focus-visible {outline:2px solid var(--research-link);outline-offset:3px;}
+.phase-explorer button:focus-visible,.phase-explorer__chart:focus-visible {outline:2px solid var(--research-link);outline-offset:3px;}
 .phase-explorer__fallback {display:block;}
 .phase-explorer.is-ready > .phase-explorer__fallback {display:none;}
 .phase-explorer__sr-only {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
@@ -82,10 +80,6 @@
   .phase-explorer__name {font-size:16px;}
   .phase-explorer__view {font-size:14px;}
   .phase-explorer__legend {font-size:13px;gap:4px 14px;}
-  .phase-explorer__ledger {justify-content:flex-start;gap:3px 7px;font-size:14px;}
-  .phase-explorer__time {gap:8px;grid-template-columns:auto minmax(50px,1fr) 46px;}
-  .phase-explorer__time label {font-size:13px;}
-  .phase-explorer__time input {height:44px;}
 }
 @container phase-explorer (max-width:650px) {
   .phase-explorer__body {grid-template-columns:minmax(0,1fr);gap:8px;}
@@ -93,7 +87,6 @@
   .phase-explorer__chart {height:300px;}
   .phase-explorer__heading {gap:4px 10px;margin-bottom:6px;}
   .phase-explorer__name {font-size:16px;}
-  .phase-explorer__ledger {justify-content:flex-start;}
 }
 @media(prefers-reduced-motion:reduce) {.phase-explorer__map .phase-map-hit {transition:none;}}
 @media print {
