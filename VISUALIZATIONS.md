@@ -204,10 +204,13 @@ displayed interval. Finite-width loss floors and feature-distortion transients
 are omitted. This is the original illustrative model, not the later
 finite-width comparison used in separate drafts.
 
-LM1 and IM1 both use q_F=0.35; only q_K changes (0.65 to 1.45).
-The other phase choices retain their approved parameters. The shipped JSON
-preserves all 321 time samples, from 0.1 to 10^4, and every curve from the
-approved shared-forcing visualization. `tools/generate_phase_explorer.py`
+Representative points support comparisons with one coordinate fixed. The LM
+row holds q_K=0.65; the IM row holds q_K=1.45. LM1, LLM, and IM1 share q_F=0.35;
+LM3, IM3, and FB2 share q_F=1.85; LM2 and FB1 share q_F=0.85. IM2 uses q_F=1.2.
+LM2 and IM2 lie on opposite sides of q_F=1, so each is compared with its
+horizontal neighbors instead of forming a fixed-q_F pair.
+The shipped JSON preserves all 321 time samples, from 0.1 to 10^4.
+`tools/generate_phase_explorer.py`
 contains the complete causal product-integration solver and reproduces these
 numeric values exactly; no external draft or parent-module import is needed.
 Kernel moments are integrated analytically and the final endpoint is implicit.
@@ -234,8 +237,8 @@ with thin dashed projections to the axes. The LM1 and IM1 labels are moved
 slightly to avoid covering the points, retaining the original outlined glyphs.
 FB has no qK coordinate: its marker is positioned horizontally by qF within the
 categorical strip, with only a short vertical guide inside that strip. The
-static fallback keeps the original paper layout. Neither the plot data nor
-numerical model changes.
+static fallback keeps the original paper layout. Marker coordinates and curve
+parameters are read from the same payload; the browser does not refit the curves.
 
 The component is native HTML/SVG with local JS/CSS/JSON and no additional
 runtime dependency. It follows the article's fonts, 780px measure and system

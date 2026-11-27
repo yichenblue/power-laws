@@ -618,7 +618,7 @@ q_{\mathcal K}=2-\frac{1}{2\alpha}.\]
 
 <p>The explorer below uses the same decaying injection factor in every region. Start by switching between LM₁ and IM₁: their forcing curves are identical, so the change in loss comes from how long noise effects persist.</p>
 
-<figure class="phase-explorer research-interactive-figure" id="phase-explorer" data-phase-explorer="" data-map-source="./assets/images/phase-map-paper.svg" data-source="./assets/data/phase-explorer.json" data-lang="en">
+<figure class="phase-explorer research-interactive-figure" id="phase-explorer" data-phase-explorer="" data-map-source="./assets/images/phase-map-paper.svg" data-source="./assets/data/phase-explorer.json?v=20261126-paired" data-lang="en">
   <div class="phase-explorer__fallback">
     <img src="./assets/images/phase-explorer-static.svg" width="780" height="376" alt="Phase map and the LM1 example: loss is the sum of forcing and accumulated memory." loading="lazy" />
   </div>
@@ -634,7 +634,7 @@ q_{\mathcal K}=2-\frac{1}{2\alpha}.\]
 \[F(T)=(1+T)^{-q_{\mathcal F}},\qquad
 R(T)=F(T)+\underbrace{\frac14\int_0^T k(T-u)\frac{R(u)+1}{(1+u)^2}\,\mathrm du}_{M(T)}.\]
 
-  <p>For LM, IM, and the boundary example, \(k(v)=(1+v)^{-q_{\mathcal K}}\); the FB examples use \(k(v)=e^{-v/10^6}\). LM₁ and IM₁ share \(q_{\mathcal F}=0.35\), with \(q_{\mathcal K}=0.65\) and \(1.45\), respectively. Finite-width loss floors and feature-distortion terms are omitted. The “LLM” point is an illustrative parameter choice, not a measured training curve.</p>
+  <p>For LM, IM, and the boundary example, \(k(v)=(1+v)^{-q_{\mathcal K}}\); the FB examples use \(k(v)=e^{-v/10^6}\). The LM row holds \(q_{\mathcal K}=0.65\) fixed, and the IM row holds \(q_{\mathcal K}=1.45\) fixed. LM₁, the LLM point, and IM₁ share \(q_{\mathcal F}=0.35\); LM₃ and IM₃ share \(q_{\mathcal F}=1.85\). Finite-width loss floors and feature-distortion terms are omitted. The “LLM” point is an illustrative parameter choice, not a measured training curve.</p>
 
   <p>The original phase diagrams show these regions in response exponents and in spectrum and target parameters.</p>
 

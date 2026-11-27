@@ -656,7 +656,7 @@ $$
 
 下面固定同一条衰减的注入因子来比较各区。可以先切换 LM₁ 和 IM₁：它们的 forcing 完全相同，loss 的差别来自噪声影响消退得快慢。
 
-<figure class="phase-explorer research-interactive-figure" id="phase-explorer" data-phase-explorer data-map-source="./assets/images/phase-map-paper.svg" data-source="./assets/data/phase-explorer.json" data-lang="zh">
+<figure class="phase-explorer research-interactive-figure" id="phase-explorer" data-phase-explorer data-map-source="./assets/images/phase-map-paper.svg" data-source="./assets/data/phase-explorer.json?v=20261126-paired" data-lang="zh">
   <div class="phase-explorer__fallback">
     <img src="./assets/images/phase-explorer-static.svg" width="780" height="376" alt="相图与 LM1 示例：loss 由 forcing 和累积的 memory 相加而成。" loading="lazy">
   </div>
@@ -674,7 +674,7 @@ F(T)=(1+T)^{-q_{\mathcal F}},\qquad
 R(T)=F(T)+\underbrace{\frac14\int_0^T k(T-u)\frac{R(u)+1}{(1+u)^2}\,\mathrm du}_{M(T)}.
 $$
 
-LM、IM 及边界示例使用 \\(k(v)=(1+v)^{-q_{\mathcal K}}\\)，FB 示例使用 \\(k(v)=e^{-v/10^6}\\)。LM₁ 和 IM₁ 的 \\(q_{\mathcal F}=0.35\\) 相同，\\(q_{\mathcal K}\\) 分别为 \\(0.65\\) 和 \\(1.45\\)。这里省略了有限宽度 loss floor 和 feature-distortion 项；“LLM” 点是示例参数，并非实测训练曲线。
+LM、IM 及边界示例使用 \\(k(v)=(1+v)^{-q_{\mathcal K}}\\)，FB 示例使用 \\(k(v)=e^{-v/10^6}\\)。LM 行固定 \\(q_{\mathcal K}=0.65\\)，IM 行固定 \\(q_{\mathcal K}=1.45\\)。LM₁、LLM 点和 IM₁ 共用 \\(q_{\mathcal F}=0.35\\)；LM₃ 和 IM₃ 共用 \\(q_{\mathcal F}=1.85\\)。这里省略了有限宽度 loss floor 和 feature-distortion 项；“LLM” 点是示例参数，并非实测训练曲线。
 
 原论文的两张相图分别使用响应指数和谱、目标参数来表示这些区域。
 
