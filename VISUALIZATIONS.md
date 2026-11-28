@@ -412,3 +412,32 @@ The spectral figure has one dynamic reading caption. Its model construction and
 approximation scope remain in the model-formula disclosure. Only the duplicated
 interaction instructions preceding that figure were condensed in the article;
 abstracts, equations, scientific arrays, and figure positions were preserved.
+
+
+## Additional spectral constructions (2026-11-27)
+
+The closed `spectral-examples-details` disclosure in both source articles mounts
+`dist/assets/js/spectral-examples.js` only when opened. It reuses the rapid-target
+colors, axes, and three-panel layout, with local styles in `spectral-examples.css`.
+The six cases and ten width/configuration variants come from frozen observations
+in `dist/assets/data/spectral-examples.json`; the adjacent verification JSON records
+source hashes and numerical checks. Regenerate from the enclosing research root:
+
+```sh
+./.venv/bin/python output/sites/power-laws-standalone/tools/generate_spectral_examples.py
+```
+
+This requires the enclosing paper's experiment modules and original CSVs, not just
+the standalone package. No training is performed. Every original observation time
+and every visible weighted-mass jump is retained. Each response and its cumulative
+mass use the same normalization; actual SGD loss is shown as a seed median with
+an interquartile band (five seeds, or twenty for the rapid-target case). The memory
+panel is the normalized single-injection response, not accumulated memory.
+
+The geometric case optionally plots T^(7/4)R on a linear vertical scale to expose
+log-periodic modulation; the stretched spectrum plots TR to expose the logarithmic
+correction; the gapped example can use linear time and log response. Other data
+remain unchanged by these coordinate transforms. No animation or time slider is
+added: hover, touch, and arrow keys inspect linked values. On narrow screens the
+three panels scroll horizontally. Failure to initialize preserves the accessible
+six-case table. The main rapid-target figure and its experimental data are unchanged.

@@ -1,0 +1,441 @@
+{
+  "schemaVersion": "spectral-examples-verification-v1",
+  "isNewTrainingRun": false,
+  "outputSha256": "cdf0ff65e64b053d4f6980a38a63286fd9188dc1c35f84ad2d3d654ac5ceb06d",
+  "outputBytes": 2069049,
+  "caseCount": 6,
+  "variantCount": 10,
+  "checks": [
+    {
+      "case": "polynomial_canonical",
+      "variant": "d4096-b16",
+      "seedCount": 5,
+      "rawLossRows": 720,
+      "lossTimeSamples": 144,
+      "componentTimeSamples": 144,
+      "originalLossGridPreserved": true,
+      "allStatisticsEqualRawSeedAggregates": true,
+      "componentProbeCount": 17,
+      "componentDirectRelativeError": 7.052781994660336e-15,
+      "originalPaperRetentionRelativeError": 7.556552137136079e-15,
+      "massDirectAbsoluteError": 4.551914400963142e-15,
+      "massSamples": 1845,
+      "visibleSpectralEdgesRetained": 921,
+      "timeMaximum": 235.20000000000002,
+      "initialLossMaximumAbsoluteError": 0.0,
+      "normalization": {
+        "forcingMass": 0.9999999999999997,
+        "kernelMass": 2.2744312020548736
+      }
+    },
+    {
+      "case": "polynomial_canonical",
+      "variant": "d16384-b16",
+      "seedCount": 5,
+      "rawLossRows": 720,
+      "lossTimeSamples": 144,
+      "componentTimeSamples": 144,
+      "originalLossGridPreserved": true,
+      "allStatisticsEqualRawSeedAggregates": true,
+      "componentProbeCount": 17,
+      "componentDirectRelativeError": 1.91640525138849e-14,
+      "originalPaperRetentionRelativeError": 1.8788286778318524e-14,
+      "massDirectAbsoluteError": 1.4432899320127035e-15,
+      "massSamples": 1845,
+      "visibleSpectralEdgesRetained": 921,
+      "timeMaximum": 235.20000000000002,
+      "initialLossMaximumAbsoluteError": 0.0,
+      "normalization": {
+        "forcingMass": 1.0000000000000002,
+        "kernelMass": 2.2808317828241305
+      }
+    },
+    {
+      "case": "polynomial_canonical",
+      "variant": "d65536-b16",
+      "seedCount": 5,
+      "rawLossRows": 720,
+      "lossTimeSamples": 144,
+      "componentTimeSamples": 144,
+      "originalLossGridPreserved": true,
+      "allStatisticsEqualRawSeedAggregates": true,
+      "componentProbeCount": 17,
+      "componentDirectRelativeError": 3.137611917672186e-14,
+      "originalPaperRetentionRelativeError": 3.137611917672186e-14,
+      "massDirectAbsoluteError": 7.993605777301127e-15,
+      "massSamples": 1845,
+      "visibleSpectralEdgesRetained": 921,
+      "timeMaximum": 235.20000000000002,
+      "initialLossMaximumAbsoluteError": 2.220446049250313e-16,
+      "normalization": {
+        "forcingMass": 1.0,
+        "kernelMass": 2.2836180389376657
+      }
+    },
+    {
+      "case": "polynomial_sparse_target",
+      "variant": "d4096-b16",
+      "seedCount": 5,
+      "rawLossRows": 720,
+      "lossTimeSamples": 144,
+      "componentTimeSamples": 144,
+      "originalLossGridPreserved": true,
+      "allStatisticsEqualRawSeedAggregates": true,
+      "componentProbeCount": 17,
+      "componentDirectRelativeError": 6.753581008629206e-15,
+      "originalPaperRetentionRelativeError": 6.753581008629206e-15,
+      "massDirectAbsoluteError": 4.551914400963142e-15,
+      "massSamples": 1845,
+      "visibleSpectralEdgesRetained": 921,
+      "timeMaximum": 235.20000000000002,
+      "initialLossMaximumAbsoluteError": 0.0,
+      "normalization": {
+        "forcingMass": 0.9999999999999999,
+        "kernelMass": 2.2744312020548736
+      }
+    },
+    {
+      "case": "polynomial_sparse_target",
+      "variant": "d16384-b16",
+      "seedCount": 5,
+      "rawLossRows": 720,
+      "lossTimeSamples": 144,
+      "componentTimeSamples": 144,
+      "originalLossGridPreserved": true,
+      "allStatisticsEqualRawSeedAggregates": true,
+      "componentProbeCount": 17,
+      "componentDirectRelativeError": 8.971143138729877e-15,
+      "originalPaperRetentionRelativeError": 9.759817464681276e-15,
+      "massDirectAbsoluteError": 4.926614671774132e-16,
+      "massSamples": 1845,
+      "visibleSpectralEdgesRetained": 921,
+      "timeMaximum": 235.20000000000002,
+      "initialLossMaximumAbsoluteError": 2.220446049250313e-16,
+      "normalization": {
+        "forcingMass": 0.9999999999999999,
+        "kernelMass": 2.2808317828241305
+      }
+    },
+    {
+      "case": "polynomial_sparse_target",
+      "variant": "d65536-b16",
+      "seedCount": 5,
+      "rawLossRows": 720,
+      "lossTimeSamples": 144,
+      "componentTimeSamples": 144,
+      "originalLossGridPreserved": true,
+      "allStatisticsEqualRawSeedAggregates": true,
+      "componentProbeCount": 17,
+      "componentDirectRelativeError": 3.137611917672186e-14,
+      "originalPaperRetentionRelativeError": 3.137611917672186e-14,
+      "massDirectAbsoluteError": 3.885780586188048e-15,
+      "massSamples": 1845,
+      "visibleSpectralEdgesRetained": 921,
+      "timeMaximum": 235.20000000000002,
+      "initialLossMaximumAbsoluteError": 2.220446049250313e-16,
+      "normalization": {
+        "forcingMass": 1.0000000000000002,
+        "kernelMass": 2.2836180389376657
+      }
+    },
+    {
+      "case": "stretched_exponential",
+      "variant": "d2048-b16",
+      "seedCount": 5,
+      "rawLossRows": 15005,
+      "lossTimeSamples": 3001,
+      "componentTimeSamples": 3001,
+      "originalLossGridPreserved": true,
+      "allStatisticsEqualRawSeedAggregates": true,
+      "componentProbeCount": 17,
+      "componentDirectRelativeError": 7.53131924594629e-15,
+      "originalPaperRetentionRelativeError": 5.233963060108105e-11,
+      "massDirectAbsoluteError": 9.992007221626409e-16,
+      "massSamples": 441,
+      "visibleSpectralEdgesRetained": 219,
+      "timeMaximum": 1000000.0,
+      "initialLossMaximumAbsoluteError": 5.551115123125783e-16,
+      "normalization": {
+        "forcingMass": 0.9999999999999996,
+        "kernelMass": 2.0796217689444276
+      }
+    },
+    {
+      "case": "geometric_spectrum",
+      "variant": "d2048-b16",
+      "seedCount": 5,
+      "rawLossRows": 6525,
+      "lossTimeSamples": 1305,
+      "componentTimeSamples": 1305,
+      "originalLossGridPreserved": true,
+      "allStatisticsEqualRawSeedAggregates": true,
+      "componentProbeCount": 17,
+      "componentDirectRelativeError": 6.523202837172741e-16,
+      "originalPaperRetentionRelativeError": 7.745632900456419e-13,
+      "massDirectAbsoluteError": 1.1102230246251565e-16,
+      "massSamples": 17,
+      "visibleSpectralEdgesRetained": 7,
+      "timeMaximum": 5000.0,
+      "initialLossMaximumAbsoluteError": 2.220446049250313e-16,
+      "normalization": {
+        "forcingMass": 0.9999999999999998,
+        "kernelMass": 1.064747353229948
+      }
+    },
+    {
+      "case": "polynomial_rapid_target",
+      "variant": "d524288-b16",
+      "seedCount": 20,
+      "rawLossRows": 4800,
+      "lossTimeSamples": 240,
+      "componentTimeSamples": 240,
+      "originalLossGridPreserved": true,
+      "allStatisticsEqualRawSeedAggregates": true,
+      "componentProbeCount": 17,
+      "componentDirectRelativeError": 7.122501061919687e-14,
+      "originalPaperRetentionRelativeError": 8.55079741712829e-14,
+      "massDirectAbsoluteError": 2.531308496145357e-14,
+      "massSamples": 11249,
+      "visibleSpectralEdgesRetained": 5623,
+      "timeMaximum": 1000.0,
+      "initialLossMaximumAbsoluteError": 0.0,
+      "normalization": {
+        "forcingMass": 1.0,
+        "kernelMass": 2.28514891938325
+      }
+    },
+    {
+      "case": "spectral_gap",
+      "variant": "d65536-b16",
+      "seedCount": 5,
+      "rawLossRows": 720,
+      "lossTimeSamples": 144,
+      "componentTimeSamples": 144,
+      "originalLossGridPreserved": true,
+      "allStatisticsEqualRawSeedAggregates": true,
+      "componentProbeCount": 17,
+      "componentDirectRelativeError": 4.317943596046029e-16,
+      "originalPaperRetentionRelativeError": 2.337594933406099e-14,
+      "massDirectAbsoluteError": 2.220446049250313e-16,
+      "massSamples": 131,
+      "visibleSpectralEdgesRetained": 64,
+      "timeMaximum": 235.20000000000002,
+      "initialLossMaximumAbsoluteError": 0.0,
+      "normalization": {
+        "forcingMass": 1.0,
+        "kernelMass": 14.054503461172503
+      }
+    }
+  ],
+  "sources": [
+    {
+      "path": "iclr2027/experiments/theorem_validation/spectral_polynomial_small_width_extension_v001.json",
+      "sha256": "026c3403052c05c8b78114e3da021b0a439449edb1c65c6f2a37a4fe40fac0bb"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_polynomial_small_width_extension_v001/curves.csv",
+      "sha256": "d3332ebdba40d481847375c55563be5fc8b3d501cf81b6f2020a62e53a6984be"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/spectral_loss_sgd_width_time_confirmation_v003.json",
+      "sha256": "98ff7611be35a70231cc9cf190755431f3c78303d29ec2769b43e899c4dcebc2"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_loss_sgd_width_time_confirmation_v003/curves.csv",
+      "sha256": "132f4721b1b7d416d3b81a0d08924df406bf0c2f037d3ee2ce19d4843cbd17db"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/spectral_stretched_t1e6_v001.json",
+      "sha256": "e95a90ebdc64ae187651fdc70f563317e9bf63cf3fe7b1f97038fa58878adb26"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_stretched_t1e6_v001/curves.csv",
+      "sha256": "ce74aa985eb3fedc7936f632a7e1e178c441fdbe5992d62354f2be53f0b40de8"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/spectral_geometric_spacing_sweep_pilot_v001.json",
+      "sha256": "21835dd3bc2edffb9b461ae88308aab6122580be98bc2e1421634cc3c6df7598"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_geometric_spacing_sweep_pilot_v001/curves.csv",
+      "sha256": "b9adad07cb5007e111e32ba484ade76e91cb81b9eca0756bdd5d48e5bbf8b765"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/spectral_rapid_target_t1e3_w524288_seed31501_v001.json",
+      "sha256": "816851d3299d96a6ceb5b852d6351f45e0335bef98e884d8ac13fb165f59a851"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/spectral_rapid_target_t1e3_w524288_seed31502_v001.json",
+      "sha256": "030f07761011d41789743875545b6e35f0e928d94010e654bcaa681a8a24167b"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/spectral_rapid_target_t1e3_w524288_seed31503_v001.json",
+      "sha256": "e3a4cedc501272a86a2469f4fb92cfe85943b0c7acf337701a13ee51b716ffd6"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/spectral_rapid_target_t1e3_w524288_seed31504_v001.json",
+      "sha256": "a43b77e1ae1752f96b2dc3d7c918649d295cb513f6b3a242458eb4836509a485"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/spectral_rapid_target_t1e3_w524288_seed31505_v001.json",
+      "sha256": "1e1489a2f4fa859b53e42a6cd90d2b1fab0fac03c06111c7d4a37d0ce90e2d30"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/spectral_rapid_target_t1e3_w524288_seed31506_v001.json",
+      "sha256": "9ae522857cf9784b5617bda4f70522c4f537e4f4149dbc82fd01b345f111327d"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/spectral_rapid_target_t1e3_w524288_seed31507_v001.json",
+      "sha256": "2ab826a4487c94e3a904eff5d5825bf03e5b284ccaeaffb5e5365d46074289ee"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/spectral_rapid_target_t1e3_w524288_seed31508_v001.json",
+      "sha256": "ce6a47e060bb4f571648f9feed170694e65cc56776d3d4153509f998a2a7efdb"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/spectral_rapid_target_t1e3_w524288_seed31509_v001.json",
+      "sha256": "22e3e31d674914e5c10808ed9ba8d7b41ed7cc2a0990b8d0ff9494e3d306585f"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/spectral_rapid_target_t1e3_w524288_seed31510_v001.json",
+      "sha256": "681f561859ef2e2f35725c4e5cdf16b7808a2b04115f750077da7a61b28c126a"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/spectral_rapid_target_t1e3_w524288_seed31511_v001.json",
+      "sha256": "698da418e06adf3e748308528dc533c1bd89cdcc703a59a78a26cb62458869d7"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/spectral_rapid_target_t1e3_w524288_seed31512_v001.json",
+      "sha256": "b663c22aa382132f3a50d02112c8ae2c66203a41fc8c764fb11a4edc9feae4ca"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/spectral_rapid_target_t1e3_w524288_seed31513_v001.json",
+      "sha256": "ead241f9e7adf2135c2239fdd1f19fb58ea8234bef0b025a6b02070830aa226d"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/spectral_rapid_target_t1e3_w524288_seed31514_v001.json",
+      "sha256": "7012e6bd712e6f5242ac82d764575c7acf60ac40ede9009fdd36c4b88a9d0d7b"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/spectral_rapid_target_t1e3_w524288_seed31515_v001.json",
+      "sha256": "5cb79d8e57bf806fb42f30eb0f09bffc1fce0b67299516bbf9ea858d8021bb92"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/spectral_rapid_target_t1e3_w524288_seed31516_v001.json",
+      "sha256": "260a983efd45c74402f42ac800fea4a363451f690f72086497a06e0483dde820"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/spectral_rapid_target_t1e3_w524288_seed31517_v001.json",
+      "sha256": "027c4a009ebf1c56f798e19b8540732c2065a45261d623198e4fe82551e7d5ca"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/spectral_rapid_target_t1e3_w524288_seed31518_v001.json",
+      "sha256": "7343d6602d04894a4e25d559d1afa04034a20e905cbe607ccaf212d206aa911a"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/spectral_rapid_target_t1e3_w524288_seed31519_v001.json",
+      "sha256": "8ec03892a5efd77bf6b91e3a66f2a4a7b842ebb3f42b20ad448dd5caed622df2"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/spectral_rapid_target_t1e3_w524288_seed31520_v001.json",
+      "sha256": "b4c578d160856a4bf1a08a2e32f153eb4a2e794b77251e2d65b5a545c89209ca"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31501_v001/curves.csv",
+      "sha256": "2805b5559f9a7dceff568ffb2b0f4b7981384fcd3f7a8ecdef2ecfaceb04b238"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31502_v001/curves.csv",
+      "sha256": "0238d3ee2b23800ac0cf31c3d701320b47d9f5209c6f327f5f1ca2f3acf6a6db"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31503_v001/curves.csv",
+      "sha256": "a9ba065cc4931827abe0b6bb2080fad5bae8b577c83abf8aa676c5c5900aa3e5"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31504_v001/curves.csv",
+      "sha256": "3030813f56260447fdb1538735368b2197d96bad194a4d737621e24da42fd35b"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31505_v001/curves.csv",
+      "sha256": "f5a9005d3f94e813d621c20abba03986aa443e39df91a3ee827a5ad89c9efe90"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31506_v001/curves.csv",
+      "sha256": "664aa6cfc60f971684181c051dc5dde150d0de4d458fd8822ccb283ae1faf132"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31507_v001/curves.csv",
+      "sha256": "e825fa3a4b81ba917394a71a0edfda4c6073919ac48c34a4c65793e4c4397a9e"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31508_v001/curves.csv",
+      "sha256": "1fb80e3786a5a85394caa6c0e2dcbef9e522fb1f7d1f6af9d11bc5ace2ae78fb"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31509_v001/curves.csv",
+      "sha256": "0e39aa4860e2b82a09eab938b56e6734dd1eb0280d5a58cc2089c39366c77503"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31510_v001/curves.csv",
+      "sha256": "68fc1a7054a47284f083678ffafa27eff55b22068b721739702fbf92846065e5"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31511_v001/curves.csv",
+      "sha256": "025d6e81505e17f8314132df82246d389f3820514186ff5c256e75d360f0f58a"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31512_v001/curves.csv",
+      "sha256": "79b618bdae9a933ea4ffebfc2c9cb07b5f0f48b981134d8c17456ce29537b40d"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31513_v001/curves.csv",
+      "sha256": "17014c3df0577bf0fbe48ab659b41b72ac2d2d3b8d63191d2401ee3d4d7312f2"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31514_v001/curves.csv",
+      "sha256": "b8713fb77b674f8c007c8a66f7b803b441e84a58caa8649e350e7c7aa35fa995"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31515_v001/curves.csv",
+      "sha256": "5bca339146c4afa9bbb41568f719d355cbdae27864128ed907a6125552422805"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31516_v001/curves.csv",
+      "sha256": "f361f6e2b972354f766b4ea20c95d4071e571bff09524bc4cbe54edadc80f05d"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31517_v001/curves.csv",
+      "sha256": "922d1156567b884c5754afee3cf01f70b2a176db207f5400bc5f425d399dba6b"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31518_v001/curves.csv",
+      "sha256": "ae8cad665b905ce5fb906414068c1f87099f918094a64a15d3304a2714f46860"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31519_v001/curves.csv",
+      "sha256": "0864ea4a337b283166d4e441e9981e01a864c2261026a43d90b1d316b778a621"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/artifacts/spectral_rapid_target_t1e3_w524288_seed31520_v001/curves.csv",
+      "sha256": "c1f662786603c53b6acbe4fa340ae664b470619fe43a9b7a0774b069886bf693"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/spectral_loss_sgd.py",
+      "sha256": "ffe3151cc75f9d75ddb2229e66fe418a1eb2e14ea8e9d9387b68d4f1cb987292"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/spectral_geometric_spacing_sweep.py",
+      "sha256": "42082830ad4a1993714f8ef53a3804748452a10bda411a48b5a46ef5679efdf2"
+    },
+    {
+      "path": "iclr2027/experiments/theorem_validation/spectral_six_construction_paper_style.py",
+      "sha256": "e871cf2193e891acd09c19897162a2f544cb66d1adbb5bdb559b1512dc5abae4"
+    },
+    {
+      "path": "output/overleaf-67bf3b78232ef64837c4923d/arxiv/files/appendix_b_spectral_and_renewal_proofs.tex",
+      "sha256": "0dd7239397cfee83f418e2046a322d4e338d25ead16b3c066af689e040255e89"
+    }
+  ],
+  "generatorSha256": "8429a423f3bf02c5c9ffb49aecca2aaa248e8883b302dfa1ccb13aaae65ac596"
+}

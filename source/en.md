@@ -600,6 +600,31 @@ but changes the target to rapidly decaying coefficients, \\(\lvert\theta_j^\star
 
 The loss panel shows how these two contributions shape actual SGD loss: the early decline largely follows forcing, before entering a power-law regime controlled by the history of sampling noise. **The same eigenvalues do not require forcing and memory to follow the same decay law.**
 
+<details id="spectral-examples-details" markdown="1">
+<summary>More examples: when power laws hold and when they do not</summary>
+
+These six constructions compare power laws, logarithmic corrections, periodic modulation, and exponential decay, showing how the spectrum and target shape learning curves.
+
+<figure id="spectral-examples-explorer" class="spectral-examples rapid-target research-interactive-figure" data-spectral-examples data-src="./assets/data/spectral-examples.json?v=20261127" data-lang="en">
+  <div class="spectral-examples__fallback">
+    <table aria-label="Six spectral constructions and their decay behavior">
+      <thead><tr><th scope="col">Construction</th><th scope="col">Behavior in the scaling window</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Power-law baseline</th><td>Loss follows approximately \(T^{-1/2}\).</td></tr>
+        <tr><th scope="row">Sparse target</th><td>Irregular target coordinates retain the same \(T^{-1/2}\) loss decay.</td></tr>
+        <tr><th scope="row">Stretched-exponential spectrum</th><td>Loss follows \(T^{-1}(\log T)^{-2}\), a power law with a logarithmic correction.</td></tr>
+        <tr><th scope="row">Geometric spectrum</th><td>Loss has order \(T^{-7/4}\) with bounded log-periodic modulation.</td></tr>
+        <tr><th scope="row">Rapidly decaying target</th><td>Forcing decays faster than any inverse power; SGD loss crosses to a \(T^{-3/4}\) memory tail.</td></tr>
+        <tr><th scope="row">Gapped spectrum</th><td>Stable, zero-floor clean loss relaxes exponentially.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="spectral-examples__interactive" hidden></div>
+  <figcaption>Each response and its weighted-mass curve share a normalization; loss curves come from actual minibatch SGD, and the power-law behavior is shown within finite-width scaling windows.</figcaption>
+</figure>
+
+</details>
+
 A power-law exponent tells us how quickly loss falls, but cannot by itself tell us where the remaining error comes from. Both slowly fading initial error and the lasting effects of training noise can produce power-law tails. Interpreting a learning curve requires separating these contributions, beyond fitting the exponent of their sum.
 {: .research-takeaway #loss-slope-takeaway}
 

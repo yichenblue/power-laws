@@ -606,6 +606,31 @@ $$
 
 右侧的 loss 图展示了两者如何影响实际 SGD loss：前期下降主要跟随 forcing，后期则进入由采样噪声的历史影响控制的幂律区间。**同一组特征值，并不意味着 forcing 和 memory 必须具有相同的下降规律。**
 
+<details id="spectral-examples-details" markdown="1">
+<summary>更多例子：幂律何时成立，何时不成立</summary>
+
+下面的六种构造对比幂律、对数修正、周期起伏和指数衰减，展示改变谱与目标会如何影响学习曲线。
+
+<figure id="spectral-examples-explorer" class="spectral-examples rapid-target research-interactive-figure" data-spectral-examples data-src="./assets/data/spectral-examples.json?v=20261127" data-lang="zh">
+  <div class="spectral-examples__fallback">
+    <table aria-label="六种谱构造及其衰减规律">
+      <thead><tr><th scope="col">构造</th><th scope="col">标度窗口内的表现</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">幂律基准</th><td>loss 近似按 \(T^{-1/2}\) 衰减。</td></tr>
+        <tr><th scope="row">稀疏目标</th><td>目标坐标不规则，loss 仍保持 \(T^{-1/2}\) 的衰减。</td></tr>
+        <tr><th scope="row">拉伸指数谱</th><td>loss 按 \(T^{-1}(\log T)^{-2}\) 衰减，具有对数修正。</td></tr>
+        <tr><th scope="row">等比间隔谱</th><td>loss 的整体阶为 \(T^{-7/4}\)，叠加有界的对数周期起伏。</td></tr>
+        <tr><th scope="row">快速衰减目标</th><td>forcing 衰减快于任意负幂；SGD loss 随后进入 \(T^{-3/4}\) 的 memory 尾部。</td></tr>
+        <tr><th scope="row">谱间隙</th><td>稳定、零误差底的 clean loss 呈指数衰减。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="spectral-examples__interactive" hidden></div>
+  <figcaption>每个响应与对应的 weighted mass 曲线共用归一化尺度；loss 曲线来自实际 minibatch SGD，图中的幂律表现限定在有限宽度的标度窗口内。</figcaption>
+</figure>
+
+</details>
+
 幂律指数告诉我们 loss 下降得多快，却不能单独说明剩余误差从哪里来。初始误差的缓慢消退和训练噪声的长期影响，都可能形成幂律尾部。解释一条学习曲线，需要区分这两部分，而不只是拟合它们相加后的指数。
 {: .research-takeaway #loss-slope-takeaway}
 
