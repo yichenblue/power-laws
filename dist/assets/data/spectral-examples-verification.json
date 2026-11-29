@@ -1,8 +1,8 @@
 {
   "schemaVersion": "spectral-examples-verification-v1",
   "isNewTrainingRun": false,
-  "outputSha256": "cdf0ff65e64b053d4f6980a38a63286fd9188dc1c35f84ad2d3d654ac5ceb06d",
-  "outputBytes": 2069049,
+  "outputSha256": "04e699eca8a1080a8213836a6e88c1fa4019bcde4c35fa935aeec52d2a41bcf6",
+  "outputBytes": 2103645,
   "caseCount": 6,
   "variantCount": 10,
   "checks": [
@@ -437,5 +437,143 @@
       "sha256": "0dd7239397cfee83f418e2046a322d4e338d25ead16b3c066af689e040255e89"
     }
   ],
-  "generatorSha256": "8429a423f3bf02c5c9ffb49aecca2aaa248e8883b302dfa1ccb13aaae65ac596"
+  "generatorSha256": "2277570399f6a08a7e161110e72e4a3be88bbea72c9f3567d9d80167827f016f",
+  "spectrumChecks": [
+    {
+      "case": "polynomial_canonical",
+      "sourceVariant": "d65536-b16",
+      "builder": "spectral_loss_sgd.build_case",
+      "modeCount": 128,
+      "modeRange": [
+        1,
+        128
+      ],
+      "literalTargetCoefficientsMatch": true,
+      "literalEigenvaluesMatchExceptDeclaredGapPadding": true,
+      "targetZeroCount": 0,
+      "constructionEigenvalueZeroCount": 0,
+      "implementationEigenvalueZeroCount": 0,
+      "minimumPositiveEigenvalue": 0.02061731110582647,
+      "minimumPositiveTargetEnergy": 0.05440941020600777,
+      "normalization": {
+        "eigenvalue": 1.0,
+        "targetEnergy": 0.3251034976843027
+      },
+      "spectralArraysSha256": "6f17acb8eb9d9d2f5ca0d7a08441add2dc368ef8931b06b9ec9df1e07f8467ca"
+    },
+    {
+      "case": "polynomial_sparse_target",
+      "sourceVariant": "d65536-b16",
+      "builder": "spectral_loss_sgd.build_case",
+      "modeCount": 128,
+      "modeRange": [
+        1,
+        128
+      ],
+      "literalTargetCoefficientsMatch": true,
+      "literalEigenvaluesMatchExceptDeclaredGapPadding": true,
+      "targetZeroCount": 117,
+      "constructionEigenvalueZeroCount": 0,
+      "implementationEigenvalueZeroCount": 0,
+      "minimumPositiveEigenvalue": 0.02061731110582647,
+      "minimumPositiveTargetEnergy": 1.0,
+      "normalization": {
+        "eigenvalue": 1.0,
+        "targetEnergy": 0.4019460969367009
+      },
+      "spectralArraysSha256": "080d1e77e19c616a96143c92442f89e99ba37eade560d51608b9d7c800e7904d"
+    },
+    {
+      "case": "stretched_exponential",
+      "sourceVariant": "d2048-b16",
+      "builder": "spectral_loss_sgd.build_case",
+      "modeCount": 128,
+      "modeRange": [
+        1,
+        128
+      ],
+      "literalTargetCoefficientsMatch": true,
+      "literalEigenvaluesMatchExceptDeclaredGapPadding": true,
+      "targetZeroCount": 0,
+      "constructionEigenvalueZeroCount": 0,
+      "implementationEigenvalueZeroCount": 0,
+      "minimumPositiveEigenvalue": 3.31751817584021e-05,
+      "minimumPositiveTargetEnergy": 0.0006905339660024879,
+      "normalization": {
+        "eigenvalue": 1.0,
+        "targetEnergy": 0.6879537929119782
+      },
+      "spectralArraysSha256": "aadd151056d116c384c515c95879ffffd7f9065332d2688ea5810b7383d4ef88"
+    },
+    {
+      "case": "geometric_spectrum",
+      "sourceVariant": "d2048-b16",
+      "builder": "spectral_geometric_spacing_sweep.build_geometric_case(width, 1.4)",
+      "modeCount": 128,
+      "modeRange": [
+        1,
+        128
+      ],
+      "literalTargetCoefficientsMatch": true,
+      "literalEigenvaluesMatchExceptDeclaredGapPadding": true,
+      "targetZeroCount": 0,
+      "constructionEigenvalueZeroCount": 0,
+      "implementationEigenvalueZeroCount": 0,
+      "minimumPositiveEigenvalue": 6.059560383879914e-78,
+      "minimumPositiveTargetEnergy": 1.2213238503407805e-58,
+      "normalization": {
+        "eigenvalue": 1.0,
+        "targetEnergy": 0.9137064135006292
+      },
+      "spectralArraysSha256": "23b06e798e1afe4116066150c99814cc727a99f3ac491e1edff2fc9c78e616ff"
+    },
+    {
+      "case": "polynomial_rapid_target",
+      "sourceVariant": "d524288-b16",
+      "builder": "spectral_loss_sgd.build_case",
+      "modeCount": 128,
+      "modeRange": [
+        1,
+        128
+      ],
+      "literalTargetCoefficientsMatch": true,
+      "literalEigenvaluesMatchExceptDeclaredGapPadding": true,
+      "targetZeroCount": 0,
+      "constructionEigenvalueZeroCount": 0,
+      "implementationEigenvalueZeroCount": 0,
+      "minimumPositiveEigenvalue": 0.02061731110582647,
+      "minimumPositiveTargetEnergy": 6.991989996645917e-56,
+      "normalization": {
+        "eigenvalue": 1.0,
+        "targetEnergy": 0.7743798060614215
+      },
+      "spectralArraysSha256": "4a9ce1066e61d28de8580ad8f0b287219dd401fa79ee964684f20d398fef73e4"
+    },
+    {
+      "case": "spectral_gap",
+      "sourceVariant": "d65536-b16",
+      "builder": "spectral_loss_sgd.build_case",
+      "modeCount": 128,
+      "modeRange": [
+        1,
+        128
+      ],
+      "literalTargetCoefficientsMatch": true,
+      "literalEigenvaluesMatchExceptDeclaredGapPadding": true,
+      "targetZeroCount": 64,
+      "constructionEigenvalueZeroCount": 64,
+      "implementationEigenvalueZeroCount": 0,
+      "minimumPositiveEigenvalue": 0.1,
+      "minimumPositiveTargetEnergy": 0.015625,
+      "normalization": {
+        "eigenvalue": 1.0,
+        "targetEnergy": 0.2924007427452179
+      },
+      "spectralArraysSha256": "65a4a9cf6eda3207f1dcf1b882937639e33fb640092177222c2f4363edb20af7"
+    }
+  ],
+  "spectraOnlyUpdate": false,
+  "existingPayloadPreserved": true,
+  "existingPayloadBeforeSha256": "6a0bb47862e45d272f9e3df4e0d58862857ea9e4e09bbe2dc20f8cd3fb4b2e68",
+  "existingPayloadAfterSha256": "6a0bb47862e45d272f9e3df4e0d58862857ea9e4e09bbe2dc20f8cd3fb4b2e68"
 }

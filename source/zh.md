@@ -611,7 +611,7 @@ $$
 
 下面的六种构造对比幂律、对数修正、周期起伏和指数衰减，展示改变谱与目标会如何影响学习曲线。
 
-<figure id="spectral-examples-explorer" class="spectral-examples rapid-target research-interactive-figure" data-spectral-examples data-src="./assets/data/spectral-examples.json?v=20261127" data-lang="zh">
+<figure id="spectral-examples-explorer" class="spectral-examples rapid-target research-interactive-figure" data-spectral-examples data-src="./assets/data/spectral-examples.json?v=20261127-spectra" data-lang="zh">
   <div class="spectral-examples__fallback">
     <table aria-label="六种谱构造及其衰减规律">
       <thead><tr><th scope="col">构造</th><th scope="col">标度窗口内的表现</th></tr></thead>

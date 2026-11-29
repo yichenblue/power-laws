@@ -7,6 +7,10 @@ No training is performed. Loss arrays retain every original observation time.
 Forcing and one-injection memory are exact finite-spectrum sums, evaluated at
 those same times; neither is an approximation to accumulated memory. Spectral
 cutoff curves retain every visible jump, including the final finite-width zero.
+
+To append only the first-128-mode construction spectra while preserving every
+existing response, mass, and observed-loss value:
+  ./.venv/bin/python output/sites/power-laws-standalone/tools/generate_spectral_examples.py --spectra-only
 """
 from __future__ import annotations
 
@@ -34,6 +38,7 @@ ETA = 0.05
 BATCH = 16
 SOURCES: dict[str, dict] = {}
 CHECKS: list[dict] = []
+SPECTRUM_MODES = 128
 
 
 def sha256(path: Path) -> str:
@@ -44,6 +49,120 @@ def register(path: Path) -> str:
     name = str(path.relative_to(ROOT))
     SOURCES[name] = {"path": name, "sha256": sha256(path)}
     return name
+
+
+def canonical_sha256(value) -> str:
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest()
+
+
+def spectrum_payload(case: dict) -> tuple[dict, dict]:
+    """Literal first-mode-normalized coefficients for the default construction.
+
+    Only the gap has a distinction between the manuscript construction and its
+    floating-point implementation: its inactive eigenvalues are theoretically
+    zero but stored as float64-tiny padding in build_case. Both arrays are
+    retained and explicitly identified; positive geometric values are untouched.
+    """
+    variant = next(v for v in case["variants"] if v["id"] == case["defaultVariant"])
+    case_id, width = case["id"], variant["width"]
+    if case_id == "geometric_spectrum":
+        eigenvalues, target = build_geometric_case(width, 1.4)
+        builder = "spectral_geometric_spacing_sweep.build_geometric_case(width, 1.4)"
+    else:
+        eigenvalues, target = build_case(CASE_BY_ID[case_id], width)
+        builder = "spectral_loss_sgd.build_case"
+    count = min(SPECTRUM_MODES, width)
+    mode = np.arange(1, count + 1, dtype=np.int64)
+    target_squared = np.square(target[:count])
+    lambda1, theta1_squared = float(eigenvalues[0]), float(target_squared[0])
+    implementation = eigenvalues[:count] / lambda1
+    construction = implementation.copy()
+    target_energy = target_squared / theta1_squared
+    inactive_after = None
+    padding = None
+    if case_id == "spectral_gap":
+        inactive_after = 64
+        construction[mode > inactive_after] = 0
+        assert np.all(eigenvalues[64:] == np.finfo(np.float64).tiny)
+        assert np.all(target_squared[mode > inactive_after] == 0)
+        padding = {
+            "fromMode": 65, "constructionEigenvalue": 0.0,
+            "rawEigenvalue": float(np.finfo(np.float64).tiny),
+            "meaning": "The manuscript construction has exact zero eigenvalues after mode 64. The existing numerical implementation stores float64-tiny inactive padding instead; implementationEigenvalue preserves those positive values. Target coefficients are literal zeros there.",
+        }
+    assert np.all(np.isfinite(construction)) and np.all(construction >= 0)
+    assert np.all(np.isfinite(target_energy)) and np.all(target_energy >= 0)
+    assert construction[0] == target_energy[0] == 1.0
+    assert np.array_equal(target_energy, np.square(target[:count]) / np.square(target[0]))
+    if case_id != "spectral_gap":
+        assert np.array_equal(construction, eigenvalues[:count] / eigenvalues[0])
+        assert np.all(construction > 0)
+    if case_id == "polynomial_sparse_target":
+        assert np.array_equal(mode[target_energy > 0], np.arange(1, 12)**2)
+    elif case_id != "spectral_gap":
+        assert np.all(target_energy > 0)
+    result = {
+        "sourceVariant": variant["id"], "width": width,
+        "mode": mode.tolist(), "eigenvalue": construction.tolist(),
+        "targetEnergy": target_energy.tolist(),
+        "normalization": {"eigenvalue": lambda1, "targetEnergy": theta1_squared},
+        "inactiveAfter": inactive_after, "implementationPadding": padding,
+    }
+    if case_id == "spectral_gap":
+        result["implementationEigenvalue"] = implementation.tolist()
+    check = {
+        "case": case_id, "sourceVariant": variant["id"], "builder": builder,
+        "modeCount": count, "modeRange": [1, count],
+        "literalTargetCoefficientsMatch": True,
+        "literalEigenvaluesMatchExceptDeclaredGapPadding": True,
+        "targetZeroCount": int(np.count_nonzero(target_energy == 0)),
+        "constructionEigenvalueZeroCount": int(np.count_nonzero(construction == 0)),
+        "implementationEigenvalueZeroCount": int(np.count_nonzero(implementation == 0)),
+        "minimumPositiveEigenvalue": float(np.min(construction[construction > 0])),
+        "minimumPositiveTargetEnergy": float(np.min(target_energy[target_energy > 0])),
+        "normalization": result["normalization"],
+        "spectralArraysSha256": canonical_sha256(result),
+    }
+    return result, check
+
+
+def append_spectra(payload: dict) -> list[dict]:
+    checks = []
+    for case in payload["cases"]:
+        case["spectrum"], check = spectrum_payload(case)
+        checks.append(check)
+    return checks
+
+
+def legacy_payload(payload: dict) -> dict:
+    """Exclude only the new spectrum fields when checking old payload identity."""
+    return {**payload, "cases": [{key: value for key, value in case.items() if key != "spectrum"}
+                                 for case in payload["cases"]]}
+
+
+def append_spectra_only() -> None:
+    payload = json.loads(OUTPUT.read_text())
+    previous_hash = canonical_sha256(legacy_payload(payload))
+    checks = append_spectra(payload)
+    assert canonical_sha256(legacy_payload(payload)) == previous_hash
+    encoded = json.dumps(payload, separators=(",", ":"), allow_nan=False) + "\n"
+    decoded = json.loads(encoded)
+    assert canonical_sha256(legacy_payload(decoded)) == previous_hash
+    for case in decoded["cases"]:
+        expected, _ = spectrum_payload(case)
+        assert case["spectrum"] == expected
+    OUTPUT.write_text(encoded)
+    report = json.loads(REPORT.read_text())
+    report.update({
+        "outputSha256": sha256(OUTPUT), "outputBytes": OUTPUT.stat().st_size,
+        "generatorSha256": sha256(Path(__file__)), "spectrumChecks": checks,
+        "existingPayloadPreserved": True, "existingPayloadBeforeSha256": previous_hash,
+        "existingPayloadAfterSha256": canonical_sha256(legacy_payload(decoded)),
+        "spectraOnlyUpdate": True,
+    })
+    REPORT.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    print(json.dumps({"output": str(OUTPUT), "bytes": OUTPUT.stat().st_size,
+                      "spectrumCount": len(checks), "existingPayloadPreserved": True}))
 
 
 def observations(paths: list[Path], filters: dict[str, str], column: str):
@@ -206,6 +325,8 @@ def variant(case_id: str, width: int, paths: list[Path], filters: dict[str, str]
 
 
 def main() -> None:
+    previous_payload = json.loads(OUTPUT.read_text()) if OUTPUT.exists() else None
+    previous_hash = canonical_sha256(legacy_payload(previous_payload)) if previous_payload is not None else None
     metadata = [
         ("polynomial_canonical", "Polynomial baseline", "power", "Both spectral weights have power-law tails; forcing sets the loss exponent.", .5, 0, .75, 0),
         ("polynomial_sparse_target", "Sparse target", "power", "A sparse target keeps the same decay when its cumulative spectral weight is preserved.", .5, 0, .75, 0),
@@ -276,6 +397,10 @@ def main() -> None:
         "manuscript": str(manuscript.relative_to(ROOT)), "sources": list(SOURCES.values()),
     }
     payload = {"schemaVersion": "spectral-examples-v1", "provenance": provenance, "cases": cases}
+    spectrum_checks = append_spectra(payload)
+    regenerated_hash = canonical_sha256(legacy_payload(payload))
+    if previous_hash is not None:
+        assert regenerated_hash == previous_hash, "Existing response/loss/mass payload changed; no output written."
     assert len(cases) == 6 and len(CHECKS) == 10
     assert all(check["allStatisticsEqualRawSeedAggregates"] for check in CHECKS)
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
@@ -294,10 +419,19 @@ def main() -> None:
         "caseCount": len(cases), "variantCount": len(CHECKS),
         "checks": CHECKS, "sources": list(SOURCES.values()),
         "generatorSha256": sha256(Path(__file__)),
+        "spectrumChecks": spectrum_checks, "spectraOnlyUpdate": False,
+        "existingPayloadPreserved": previous_hash is not None and regenerated_hash == previous_hash,
+        "existingPayloadBeforeSha256": previous_hash,
+        "existingPayloadAfterSha256": regenerated_hash,
     }, indent=2, allow_nan=False) + "\n")
     print(json.dumps({"output": str(OUTPUT), "bytes": OUTPUT.stat().st_size,
                       "cases": len(cases), "variants": len(CHECKS), "verification": str(REPORT)}))
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--spectra-only"]:
+        append_spectra_only()
+    elif not sys.argv[1:]:
+        main()
+    else:
+        raise SystemExit("Usage: generate_spectral_examples.py [--spectra-only]")

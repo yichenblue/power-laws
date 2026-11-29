@@ -605,7 +605,7 @@ The loss panel shows how these two contributions shape actual SGD loss: the earl
 
 These six constructions compare power laws, logarithmic corrections, periodic modulation, and exponential decay, showing how the spectrum and target shape learning curves.
 
-<figure id="spectral-examples-explorer" class="spectral-examples rapid-target research-interactive-figure" data-spectral-examples data-src="./assets/data/spectral-examples.json?v=20261127" data-lang="en">
+<figure id="spectral-examples-explorer" class="spectral-examples rapid-target research-interactive-figure" data-spectral-examples data-src="./assets/data/spectral-examples.json?v=20261127-spectra" data-lang="en">
   <div class="spectral-examples__fallback">
     <table aria-label="Six spectral constructions and their decay behavior">
       <thead><tr><th scope="col">Construction</th><th scope="col">Behavior in the scaling window</th></tr></thead>

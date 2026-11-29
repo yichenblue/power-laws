@@ -419,9 +419,10 @@ abstracts, equations, scientific arrays, and figure positions were preserved.
 The closed `spectral-examples-details` disclosure in both source articles mounts
 `dist/assets/js/spectral-examples.js` only when opened. It reuses the rapid-target
 colors, axes, and three-panel layout, with local styles in `spectral-examples.css`.
-The six cases and ten width/configuration variants come from frozen observations
-in `dist/assets/data/spectral-examples.json`; the adjacent verification JSON records
-source hashes and numerical checks. Regenerate from the enclosing research root:
+The six cases use their existing default width/configuration variants from frozen
+observations in `dist/assets/data/spectral-examples.json`. The source JSON retains
+all ten variants unchanged; the adjacent verification JSON records source hashes
+and numerical checks. Regenerate from the enclosing research root:
 
 ```sh
 ./.venv/bin/python output/sites/power-laws-standalone/tools/generate_spectral_examples.py
@@ -434,10 +435,28 @@ mass use the same normalization; actual SGD loss is shown as a seed median with
 an interquartile band (five seeds, or twenty for the rapid-target case). The memory
 panel is the normalized single-injection response, not accumulated memory.
 
-The geometric case optionally plots T^(7/4)R on a linear vertical scale to expose
-log-periodic modulation; the stretched spectrum plots TR to expose the logarithmic
-correction; the gapped example can use linear time and log response. Other data
-remain unchanged by these coordinate transforms. No animation or time slider is
-added: hover, touch, and arrow keys inspect linked values. On narrow screens the
-three panels scroll horizontally. Failure to initialize preserves the accessible
-six-case table. The main rapid-target figure and its experimental data are unchanged.
+Each case always uses its original log-log axes. The width selector and the
+logarithmic-correction, power-trend-removal, and exponential-decay view buttons are
+removed; the six case switches and linked hover, touch, and arrow-key readouts
+remain. No animation or time slider is added. On narrow screens the three panels
+scroll horizontally. Failure to initialize preserves the accessible six-case table.
+The main rapid-target figure and its experimental data are unchanged.
+
+Each construction also shows its input spectra above the response triptych:
+data eigenvalues and squared target coefficients, sampled from the same model
+builder as the selected experiment. Both plots show modes 1–128 with a shared
+linear mode index and logarithmic positive-value axes. Each spectrum is divided
+by its own first entry; target energy is not the forcing weight (which also
+contains an eigenvalue factor). Hover or keyboard inspection links the same mode
+across both plots. Sparse target coefficients use stems; literal zeros occupy a
+separate zero row below an axis break. The spectral-gap construction marks its
+64-mode cutoff, with inactive eigenvalues displayed as construction zeros while
+the simulation's tiny numerical padding is retained separately in the export.
+The small plots stack on mobile and have no width or axis-transform controls.
+
+The case-level `spectrum` object records the normalized arrays, normalization
+constants, source variant, and inactive-mode metadata. The generator's
+`--spectra-only` option can add or refresh these arrays without recomputing any
+existing response, weighted-mass, or experimental loss payload. The verification
+report checks all 128 coordinates against the model builders and compares the
+canonical hashes of the pre-existing payload before and after export.

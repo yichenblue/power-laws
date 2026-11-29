@@ -4,11 +4,11 @@
   'use strict';
   const NS='http://www.w3.org/2000/svg';
   const C={
-    en:{choose:'Choose a construction',width:'Width',standard:'Original axes',semilog:'Show exponential decay',periodic:'Remove the power-law trend',correction:'Show the logarithmic correction',hint:'Hover over a curve to compare the same time. Arrow keys inspect values.',swipe:'Swipe to see all three panels. ',seeds:'SGD · median of',runs:'runs',band:'Shading: middle 50% of runs.',unit:'Each response and its weighted mass share one normalization. Loss uses the experiment’s initial-risk scale.',selected:'Selected construction',loss:'Loss',note:'Memory here is the response to one injection.',corrected:'Right: T R(T). A pure T⁻¹ law would be flat; the logarithmic correction keeps falling.',oscillating:'Right: T⁷⁄⁴ R(T). Persistent oscillations remain after removing the overall power-law trend.',exponential:'Linear time, logarithmic response: exponential decay becomes a straight tail.'},
-    zh:{choose:'选择构造',width:'宽度',standard:'恢复原坐标',semilog:'查看指数衰减',periodic:'除去幂律趋势',correction:'查看对数修正',hint:'悬停对照同一时刻的值，也可使用方向键。',swipe:'横向滑动查看三张图。',seeds:'SGD ·',runs:'次运行中位数',band:'阴影：中间 50% 的运行。',unit:'每对响应与 weighted mass 共用一个归一化；loss 沿用实验的初始风险尺度。',selected:'当前构造',loss:'Loss',note:'Memory 指单次注入的响应。',corrected:'右图：T R(T)。纯 T⁻¹ 幂律会成为水平线；对数修正使它继续下降。',oscillating:'右图：T⁷⁄⁴ R(T)。除去整体幂律趋势后，周期起伏仍然存在。',exponential:'时间轴改为线性、纵轴仍取对数，指数衰减的尾部成为直线。'}
+    en:{choose:'Choose a construction',hint:'Hover over a curve to compare the same time. Arrow keys inspect values.',swipe:'Swipe to see all three panels. ',seeds:'SGD · median of',runs:'runs',band:'Shading: middle 50% of runs.',note:'Memory here is the response to one injection.',dataSpectrum:'Data spectrum',targetSpectrum:'Target energy',mode:'Mode j',spectrumNote:'First 128 modes; each spectrum is normalized at j = 1. Logarithmic y-axes.',zeroNote:'Zeros are shown separately.',spectrumAria:'Use arrow keys to inspect the same mode in both spectra.'},
+    zh:{choose:'选择构造',hint:'悬停对照同一时刻的值，也可使用方向键。',swipe:'横向滑动查看三张图。',seeds:'SGD ·',runs:'次运行中位数',band:'阴影：中间 50% 的运行。',note:'Memory 指单次注入的响应。',dataSpectrum:'数据谱',targetSpectrum:'目标能量',mode:'方向 j',spectrumNote:'前 128 个方向，首项归一为 1；纵轴为对数。',zeroNote:'零值单独标出。',spectrumAria:'可用方向键对照两张谱图中的同一方向。'}
   };
   const CASES={
-    polynomial_canonical:{en:['Power-law baseline','Power-law spectrum and target give a loss close to T⁻¹⁄² before the finite-width cutoff. Change width to see where the curves separate.'],zh:['幂律基准','谱与目标都呈幂律，loss 在有限宽度截断前接近 T⁻¹⁄²。切换宽度，观察曲线何时开始偏离。'],formula:'λⱼ = j<sup>−0.8</sup> &nbsp; |θⱼ★|² ∝ j<sup>−0.6</sup>',q:[.5,.75,.5]},
+    polynomial_canonical:{en:['Power-law baseline','Power-law spectrum and target give a loss close to T⁻¹⁄² before the finite-width cutoff.'],zh:['幂律基准','谱与目标都呈幂律，loss 在有限宽度截断前接近 T⁻¹⁄²。'],formula:'λⱼ = j<sup>−0.8</sup> &nbsp; |θⱼ★|² ∝ j<sup>−0.6</sup>',q:[.5,.75,.5]},
     polynomial_sparse_target:{en:['Sparse target','The target is nonzero only at square-numbered coordinates, with compensating weights. Its cumulative mass keeps the baseline power law.'],zh:['稀疏目标','目标仅在平方数编号的方向上非零，并补偿相应权重。累计谱权重仍保留基准幂律。'],formula:'λⱼ = j<sup>−0.8</sup> &nbsp; |θⱼ★|² ∝ j<sup>−0.6</sup>cⱼ &nbsp; c<sub>k²</sub> = 2k−1; cⱼ = 0 otherwise',q:[.5,.75,.5]},
     stretched_exponential:{en:['Stretched spectrum','The spectrum is not a power law. Loss nevertheless follows a power law with a logarithmic correction: T⁻¹(log T)⁻².'],zh:['拉伸指数谱','特征值不呈幂律，但 loss 仍具有带对数修正的幂律形式：T⁻¹(log T)⁻²。'],formula:'λⱼ = e<sup>1−√j</sup> &nbsp; |θⱼ★|² ∝ j<sup>−3/2</sup>',q:[1,2,1]},
     geometric_spectrum:{en:['Geometric spectrum','Widely spaced eigenvalues produce an overall T⁻⁷⁄⁴ decay with repeating variation in log time, rather than a pure-power asymptotic.'],zh:['等比间隔谱','特征值按等比间隔排列，整体衰减约为 T⁻⁷⁄⁴，但叠加随对数时间重复的起伏，不能渐近为常数倍纯幂律。'],formula:'λⱼ = e<sup>−1.4(j−1)</sup> &nbsp; |θⱼ★|² ∝ λⱼ<sup>0.75</sup>',q:[1.75,2,1.75]},
@@ -27,62 +27,104 @@
   async function mount(root){
     const lang=root.dataset.lang==='zh'?'zh':'en',c=C[lang],host=root.querySelector('.spectral-examples__interactive'),id='se-'+(++serial);
     const response=await fetch(root.dataset.src);if(!response.ok)throw new Error('Spectral example data unavailable');
-    const d=await response.json();let chosen=d.cases[0],variant=chosen.variants.find(v=>v.id===chosen.defaultVariant)||chosen.variants.at(-1),special=false,hover=null,charts=[],frame=0;
-    host.innerHTML=`<div class="se-cases" role="group" aria-label="${c.choose}">${d.cases.map(v=>`<button class="se-case" type="button" data-case="${v.id}" aria-pressed="false">${CASES[v.id][lang][0]}</button>`).join('')}</div><div class="se-description" aria-live="polite"></div><div class="se-formula"></div><div class="se-toolbar"><label class="se-width">${c.width}<select aria-label="${c.width}"></select></label><span class="se-parameters"></span><button class="se-view" type="button" aria-pressed="false" hidden></button></div><div class="se-strip"><div class="rt-panels">${['Forcing','Memory','Loss'].map((title,i)=>`<section class="rt-panel"><div class="rt-heading"><h4>${title}</h4></div><svg class="rt-chart" data-panel="${i}" role="img" tabindex="0"></svg><div class="rt-legend">${i<2?`<span class="rt-key ${i?'rt-memory':'rt-forcing'}"><i></i><span>${i?'k(T)':'F(T)'}</span></span><span class="rt-key ${i?'rt-mass-memory':'rt-mass-forcing'}"><i></i><span>ν<sup>${i?'𝓚':'𝓕'}</sup>((0,T<sup>−1</sup>])</span></span>`:'<span class="rt-key rt-loss"><i></i><span class="se-loss-label"></span></span><span class="se-band-label"></span>'}</div></section>`).join('')}</div></div><div class="se-readout" aria-live="polite"></div><div class="se-note"></div>`;
-    const svgs=[...host.querySelectorAll('svg')],view=host.querySelector('.se-view'),select=host.querySelector('select'),read=host.querySelector('.se-readout');
+    const d=await response.json();let chosen=d.cases[0],variant=chosen.variants.find(v=>v.id===chosen.defaultVariant)||chosen.variants.at(-1),hover=null,charts=[],spectrumHover=null,spectrumCharts=[],frame=0;
+    host.innerHTML=`<div class="se-cases" role="group" aria-label="${c.choose}">${d.cases.map(v=>`<button class="se-case" type="button" data-case="${v.id}" aria-pressed="false">${CASES[v.id][lang][0]}</button>`).join('')}</div><div class="se-description" aria-live="polite"></div><div class="se-formula"></div><div class="se-parameters"></div><div class="se-spectra">${[c.dataSpectrum,c.targetSpectrum].map((title,i)=>`<section class="se-spectrum-panel"><div class="se-spectrum-heading"><h4>${title}</h4><span class="${i?'rt-forcing':'rt-memory'}">${i?'|θⱼ★|²':'λⱼ'}</span></div><svg class="rt-chart se-spectrum-chart" data-spectrum="${i}" role="img" tabindex="0"></svg></section>`).join('')}</div><div class="se-spectrum-readout" aria-live="polite"></div><div class="se-strip"><div class="rt-panels">${['Forcing','Memory','Loss'].map((title,i)=>`<section class="rt-panel"><div class="rt-heading"><h4>${title}</h4></div><svg class="rt-chart" data-panel="${i}" role="img" tabindex="0"></svg><div class="rt-legend">${i<2?`<span class="rt-key ${i?'rt-memory':'rt-forcing'}"><i></i><span>${i?'k(T)':'F(T)'}</span></span><span class="rt-key ${i?'rt-mass-memory':'rt-mass-forcing'}"><i></i><span>ν<sup>${i?'𝓚':'𝓕'}</sup>((0,T<sup>−1</sup>])</span></span>`:'<span class="rt-key rt-loss"><i></i><span class="se-loss-label"></span></span><span class="se-band-label"></span>'}</div></section>`).join('')}</div></div><div class="se-readout" aria-live="polite"></div><div class="se-note"></div>`;
+    const svgs=[...host.querySelectorAll('.se-strip svg')],spectrumSvgs=[...host.querySelectorAll('.se-spectrum-chart')],read=host.querySelector('.se-readout');
     host.hidden=false;root.classList.add('is-ready');
+    // Plot literal construction coordinates, separately from cumulative spectral mass.
+    function renderSpectra(){
+      const data=chosen.spectrum,modes=data.mode,zerosPresent=data.targetEnergy.includes(0)||data.eigenvalue.includes(0);
+      spectrumCharts=spectrumSvgs.map((svg,i)=>{
+        const values=i?data.targetEnergy:data.eigenvalue,positive=values.filter(v=>v>0),hasZeros=values.includes(0);
+        const w=Math.max(240,svg.clientWidth),h=188,l=44,r=w-10,top=14,b=hasZeros?132:150,zeroY=151,axisY=158;
+        const minimum=Math.min(...positive),maximum=Math.max(...positive),lo=Math.min(-1,Math.floor(log(minimum)+1e-10));
+        const step=Math.max(1,lo< -12?Math.ceil(-lo/15)*5:Math.ceil(-lo/3)),floor=Math.floor(lo/step)*step,ymin=10**floor,ymax=maximum>1+1e-10?2:1;
+        const x=j=>l+(r-l)*(j-1)/(modes.at(-1)-1),y=v=>v===0?zeroY:b-(b-top)*(log(v)-log(ymin))/(log(ymax)-log(ymin));
+        svg.replaceChildren();svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+        svg.setAttribute('aria-label',`${i?c.targetSpectrum:c.dataSpectrum}: ${c.spectrumNote} ${hasZeros?c.zeroNote:''} ${c.spectrumAria}`);
+        const clipId=id+'-spectrum-'+i,defs=make('defs'),clip=make('clipPath',{id:clipId});clip.append(make('rect',{x:l-3,y:top-4,width:r-l+6,height:axisY-top+4}));defs.append(clip);svg.append(defs);
+        const ticks=[];for(let p=0;p>=floor;p-=step)ticks.push(10**p);if(ymax>1)ticks.unshift(ymax);
+        ticks.forEach(v=>svg.append(make('line',{x1:l,x2:r,y1:y(v),y2:y(v),class:'rt-grid'}),make('text',{x:l-7,y:y(v)+4,'text-anchor':'end'},v===1?'1':v===2?'2':'10'+sup(Math.round(log(v))))));
+        if(hasZeros){
+          svg.append(make('line',{x1:l,x2:r,y1:zeroY,y2:zeroY,class:'se-zero-axis'}),make('text',{x:l-7,y:zeroY+4,'text-anchor':'end'},'0'));
+          svg.append(make('path',{d:`M${l-3},${b+5}l6,3M${l-3},${b+9}l6,3`,class:'rt-axis'}));
+        }
+        svg.append(make('line',{x1:l,x2:r,y1:axisY,y2:axisY,class:'rt-axis'}));
+        for(const j of [1,32,64,96,128])svg.append(make('line',{x1:x(j),x2:x(j),y1:axisY,y2:axisY+4,class:'rt-axis'}),make('text',{x:x(j),y:axisY+18,'text-anchor':j===1?'start':j===128?'end':'middle'},String(j)));
+        svg.append(make('text',{x:r,y:10,'text-anchor':'end',class:'se-mode-label'},c.mode));
+        const plot=make('g',{'clip-path':`url(#${clipId})`}),cursor=make('g'),color=i?'rt-forcing':'rt-memory';svg.append(plot,cursor);
+        const sparse=i===1&&chosen.id==='polynomial_sparse_target';
+        if(sparse){
+          values.forEach((v,j)=>{if(v>0)plot.append(make('line',{x1:x(modes[j]),x2:x(modes[j]),y1:zeroY,y2:y(v),class:'se-spectrum-stem '+color}));});
+        }else{
+          let p='',active=false;values.forEach((v,j)=>{if(v===0){active=false;return;}p+=(active?'L':'M')+x(modes[j])+','+y(v);active=true;});
+          plot.append(make('path',{d:p,class:'rt-line se-spectrum-line '+color}));
+        }
+        values.forEach((v,j)=>plot.append(make('circle',{cx:x(modes[j]),cy:y(v),r:v===0?1.1:sparse?2.8:1.15,class:(v===0?'se-spectrum-zero':'se-spectrum-dot '+color)})));
+        if(data.inactiveAfter){
+          const k=data.inactiveAfter;plot.append(make('line',{x1:x(k+.5),x2:x(k+.5),y1:top,y2:zeroY,class:'rt-cursor'}));
+          svg.append(make('text',{x:x(k)+7,y:top+13,class:'se-gap-label'},'j > '+k+': 0'));
+        }
+        return{svg,values,modes,w,l,r,top,b,x,y,cursor,zerosPresent,color};
+      });
+      renderSpectrumHover();
+    }
+    function renderSpectrumHover(){
+      for(const a of spectrumCharts){
+        a.cursor.replaceChildren();if(spectrumHover===null)continue;
+        const j=spectrumHover,x=a.x(a.modes[j]),y=a.y(a.values[j]);
+        a.cursor.append(make('line',{x1:x,x2:x,y1:a.top,y2:158,class:'rt-cursor'}),make('circle',{cx:x,cy:y,r:4,class:'rt-point '+a.color}));
+      }
+      const output=host.querySelector('.se-spectrum-readout');
+      if(spectrumHover===null){output.textContent=c.spectrumNote+(spectrumCharts.some(a=>a.zerosPresent)?' '+c.zeroNote:'');return;}
+      const data=chosen.spectrum,j=spectrumHover;
+      output.innerHTML=`<span>j = <strong>${data.mode[j]}</strong></span><span class="rt-memory">λⱼ / λ₁ = <strong>${fmt(data.eigenvalue[j])}</strong></span><span class="rt-forcing">|θⱼ★|² / |θ₁★|² = <strong>${fmt(data.targetEnergy[j])}</strong></span>`;
+    }
     function reference(i,t){let q=CASES[chosen.id].q[i];if(q===null)return null;if(chosen.id==='stretched_exponential')return t**(-q)*Math.log(Math.max(t,1.001))**(i===1?1:-2);return t**(-q);}
     function axes(svg,i,series){
       const w=Math.max(220,svg.clientWidth),h=250,l=43,r=w-11,top=15,b=h-43;
-      const xmin=special&&i===2&&chosen.id!=='spectral_gap'?2:Math.max(.05,variant.time.find(t=>t>0)||.05),xmax=variant.time.at(-1),linearX=special&&chosen.id==='spectral_gap',linearY=special&&i===2&&chosen.id==='geometric_spectrum';
+      const xmin=Math.max(.05,variant.time.find(t=>t>0)||.05),xmax=variant.time.at(-1);
       const vals=extent(series.flatMap(s=>s.time.flatMap((t,j)=>t>=xmin&&t<=xmax?[s.values[j]]:[])));
       let ymin=10**Math.max(-24,Math.floor(log(Math.min(...vals))+1e-10)),ymax=10**Math.ceil(log(Math.max(...vals))-1e-10);
-      if(linearY){let a=Math.min(...vals),z=Math.max(...vals),p=(z-a)*.15||z*.1;ymin=Math.max(0,a-p);ymax=z+p;}else if(ymax<=ymin)ymax=ymin*10;
-      const x=t=>l+(r-l)*(linearX?(t-xmin)/(xmax-xmin):(log(t)-log(xmin))/(log(xmax)-log(xmin))),y=v=>b-(b-top)*(linearY?(v-ymin)/(ymax-ymin):(log(v)-log(ymin))/(log(ymax)-log(ymin)));
+      if(ymax<=ymin)ymax=ymin*10;
+      const x=t=>l+(r-l)*((log(t)-log(xmin))/(log(xmax)-log(xmin))),y=v=>b-(b-top)*((log(v)-log(ymin))/(log(ymax)-log(ymin)));
       svg.replaceChildren();svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.setAttribute('aria-label',`${CASES[chosen.id][lang][0]}: ${['Forcing','Memory','Loss'][i]}. ${c.hint}`);
       const clipId=id+'-clip-'+i,defs=make('defs'),clip=make('clipPath',{id:clipId});clip.append(make('rect',{x:l,y:top,width:r-l,height:b-top}));defs.append(clip);svg.append(defs);
-      const ticks=[];if(linearY){for(let j=0;j<4;j++)ticks.push(ymin+(ymax-ymin)*j/3);}else{const lo=Math.round(log(ymin)),hi=Math.round(log(ymax)),step=Math.max(1,Math.ceil((hi-lo)/4));for(let p=hi;p>=lo;p-=step)ticks.push(10**p);}
-      ticks.forEach(v=>{svg.append(make('line',{x1:l,x2:r,y1:y(v),y2:y(v),class:'rt-grid'}),make('text',{x:l-7,y:y(v)+4,'text-anchor':'end'},linearY?Number(v.toPrecision(2)).toString():v===1?'1':'10'+sup(Math.round(log(v)))));});
+      const ticks=[];{const lo=Math.round(log(ymin)),hi=Math.round(log(ymax)),step=Math.max(1,Math.ceil((hi-lo)/4));for(let p=hi;p>=lo;p-=step)ticks.push(10**p);}
+      ticks.forEach(v=>{svg.append(make('line',{x1:l,x2:r,y1:y(v),y2:y(v),class:'rt-grid'}),make('text',{x:l-7,y:y(v)+4,'text-anchor':'end'},v===1?'1':'10'+sup(Math.round(log(v)))));});
       svg.append(make('line',{x1:l,x2:r,y1:b,y2:b,class:'rt-axis'}));
-      const xt=[];if(linearX){for(let j=0;j<4;j++)xt.push(xmin+(xmax-xmin)*j/3);}else{const lo=Math.ceil(log(xmin)),hi=Math.floor(log(xmax)),step=Math.max(1,Math.ceil((hi-lo)/4));for(let p=lo;p<=hi;p+=step)xt.push(10**p);}
-      xt.forEach(t=>svg.append(make('line',{x1:x(t),x2:x(t),y1:b,y2:b+4,class:'rt-axis'}),make('text',{x:x(t),y:b+20,'text-anchor':'middle'},linearX?Math.round(t).toString():t===1?'1':'10'+sup(Math.round(log(t))))));
+      const xt=[];{const lo=Math.ceil(log(xmin)),hi=Math.floor(log(xmax)),step=Math.max(1,Math.ceil((hi-lo)/4));for(let p=lo;p<=hi;p+=step)xt.push(10**p);}
+      xt.forEach(t=>svg.append(make('line',{x1:x(t),x2:x(t),y1:b,y2:b+4,class:'rt-axis'}),make('text',{x:x(t),y:b+20,'text-anchor':'middle'},t===1?'1':'10'+sup(Math.round(log(t))))));
       svg.append(make('text',{x:r,y:h-5,'text-anchor':'end'},'T = ηt'));
       let plot=make('g',{'clip-path':`url(#${clipId})`}),cursor=make('g',{'clip-path':`url(#${clipId})`});svg.append(plot,cursor);
-      return{svg,i,w,h,l,r,top,b,xmin,xmax,ymin,ymax,linearX,linearY,x,y,plot,cursor,series};
+      return{svg,i,w,h,l,r,top,b,xmin,xmax,ymin,ymax,x,y,plot,cursor,series};
     }
     function path(a,time,values,step=false){let p='',active=false;for(let j=0;j<time.length;j++){let t=time[j],v=values[j];if(t<a.xmin||t>a.xmax||!Number.isFinite(v)){active=false;continue;}let x=a.x(t),y=a.y(Math.max(v,a.ymin*1e-4));if(!active){p+=`M${x},${y}`;active=true;}else p+=step?`H${x}V${y}`:`L${x},${y}`;}return p;}
     function render(){
       const info=CASES[chosen.id];host.querySelectorAll('[data-case]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.case===chosen.id)));
       host.querySelector('.se-description').textContent=info[lang][1];host.querySelector('.se-formula').innerHTML=info.formula.replace('otherwise',lang==='zh'?'（其他方向）':'otherwise');
-      host.querySelector('.se-parameters').textContent=`η = ${variant.eta} · B = ${variant.batch}${chosen.variants.length===1?' · d = '+variant.width.toLocaleString():''}`;
+      host.querySelector('.se-parameters').textContent=`η = ${variant.eta} · B = ${variant.batch} · d = ${variant.width.toLocaleString()}`;
       host.querySelector('.se-loss-label').textContent=`${c.seeds} ${variant.seedCount} ${c.runs}`;
       host.querySelector('.se-band-label').textContent=c.band;
-      view.hidden=!['spectral_gap','geometric_spectrum','stretched_exponential'].includes(chosen.id);
-      view.textContent=special?c.standard:chosen.id==='spectral_gap'?c.semilog:chosen.id==='geometric_spectrum'?c.periodic:c.correction;view.setAttribute('aria-pressed',String(special));
-      const q=info.q[2],factor=t=>special&&chosen.id!=='spectral_gap'?t**q:1;
-      const loss=variant.loss,comp=loss.median.map((v,j)=>v*factor(loss.time[j]));
-      const sets=[[{time:variant.massTime,values:variant.massForcing,cls:'se-mass-forcing',step:true},{time:variant.time,values:variant.forcing,cls:'rt-forcing'}],[{time:variant.massTime,values:variant.massKernel,cls:'se-mass-memory',step:true},{time:variant.time,values:variant.kernel,cls:'rt-memory'}],[{time:loss.time,values:comp,cls:'rt-loss'}]];
+      renderSpectra();
+      const loss=variant.loss;
+      const sets=[[{time:variant.massTime,values:variant.massForcing,cls:'se-mass-forcing',step:true},{time:variant.time,values:variant.forcing,cls:'rt-forcing'}],[{time:variant.massTime,values:variant.massKernel,cls:'se-mass-memory',step:true},{time:variant.time,values:variant.kernel,cls:'rt-memory'}],[{time:loss.time,values:loss.median,cls:'rt-loss'}]];
       charts=svgs.map((s,i)=>axes(s,i,sets[i]));
       charts.forEach((a,i)=>{
-        if(i===2){let up=loss.q75.map((v,j)=>v*factor(loss.time[j])),down=loss.q25.map((v,j)=>v*factor(loss.time[j])),ind=loss.time.map((t,j)=>({t,j})).filter(v=>v.t>=a.xmin&&v.t<=a.xmax&&down[v.j]>0);if(ind.length){let points=ind.map(v=>`${a.x(v.t)},${a.y(up[v.j])}`).concat(ind.slice().reverse().map(v=>`${a.x(v.t)},${a.y(down[v.j])}`));a.plot.append(make('path',{d:'M'+points.join('L')+'Z',class:'se-band'}));}}
+        if(i===2){let up=loss.q75,down=loss.q25,ind=loss.time.map((t,j)=>({t,j})).filter(v=>v.t>=a.xmin&&v.t<=a.xmax&&down[v.j]>0);if(ind.length){let points=ind.map(v=>`${a.x(v.t)},${a.y(up[v.j])}`).concat(ind.slice().reverse().map(v=>`${a.x(v.t)},${a.y(down[v.j])}`));a.plot.append(make('path',{d:'M'+points.join('L')+'Z',class:'se-band'}));}}
         for(const s of sets[i])a.plot.append(make('path',{d:path(a,s.time,s.values,s.step),class:'rt-line '+s.cls}));
-        if(i===2){let last=-Infinity;loss.time.forEach((t,j)=>{let x=a.x(t),y=a.y(comp[j]);if(t>=a.xmin&&t<=a.xmax&&x-last>28&&y>=a.top&&y<=a.b){a.plot.append(make('circle',{cx:x,cy:y,r:1.6,class:'rt-observed'}));last=x;}});}
+        if(i===2){let last=-Infinity;loss.time.forEach((t,j)=>{let x=a.x(t),y=a.y(loss.median[j]);if(t>=a.xmin&&t<=a.xmax&&x-last>28&&y>=a.top&&y<=a.b){a.plot.append(make('circle',{cx:x,cy:y,r:1.6,class:'rt-observed'}));last=x;}});}
         if(info.q[i]!==null){
-          if(special&&i===2&&chosen.id==='geometric_spectrum'){
-            const tail=comp.filter((v,j)=>loss.time[j]>10),v=tail.reduce((x,y)=>x+y,0)/tail.length;
-            a.plot.append(make('path',{d:`M${a.l},${a.y(v)}H${a.r}`,class:'rt-guide'}));a.svg.append(make('text',{x:a.l+5,y:a.top+14,class:'se-reference'},'T⁷⁄⁴ R(T)'));
-          }else{
-            const base=sets[i].at(-1),start=Math.max(chosen.id==='stretched_exponential'?100:4,a.xmax/50),end=Math.min(a.xmax*.8,start*8),anchor=Math.sqrt(start*end),j=near(base.time,anchor),amp=base.values[j]*2/reference(i,base.time[j])/(i===2?factor(base.time[j]):1);
-            const ts=Array.from({length:50},(_,j)=>start*(end/start)**(j/49)),ys=ts.map(t=>amp*reference(i,t)*(i===2?factor(t):1));
+            const base=sets[i].at(-1),start=Math.max(chosen.id==='stretched_exponential'?100:4,a.xmax/50),end=Math.min(a.xmax*.8,start*8),anchor=Math.sqrt(start*end),j=near(base.time,anchor),amp=base.values[j]*2/reference(i,base.time[j]);
+            const ts=Array.from({length:50},(_,j)=>start*(end/start)**(j/49)),ys=ts.map(t=>amp*reference(i,t));
             a.plot.append(make('path',{d:path(a,ts,ys),class:'rt-guide'}));
-            let label=chosen.id==='stretched_exponential'?(i===1?'T⁻² log T':special&&i===2?'(log T)⁻²':'T⁻¹(log T)⁻²'):powLabel(info.q[i]);
-            let lx=a.x(Math.sqrt(start*end)),ly=a.y(amp*reference(i,Math.sqrt(start*end))*(i===2?factor(Math.sqrt(start*end)):1))-11;
+            let label=chosen.id==='stretched_exponential'?(i===1?'T⁻² log T':'T⁻¹(log T)⁻²'):powLabel(info.q[i]);
+            let lx=a.x(Math.sqrt(start*end)),ly=a.y(amp*reference(i,Math.sqrt(start*end)))-11;
             a.svg.append(make('text',{x:Math.min(a.r-3,Math.max(a.l+65,lx+35)),y:Math.max(a.top+14,Math.min(a.b-12,ly)),'text-anchor':'end',class:'se-reference'},label));
-          }
         }
       });
-      host.querySelector('.se-note').textContent=special?(chosen.id==='spectral_gap'?c.exponential:chosen.id==='geometric_spectrum'?c.oscillating:c.corrected):c.note;
-      root.dataset.case=chosen.id;root.dataset.variant=variant.id;root.dataset.view=special?'diagnostic':'original';renderHover();
+      host.querySelector('.se-note').textContent=c.note;
+      root.dataset.case=chosen.id;root.dataset.variant=variant.id;root.dataset.view='original';renderHover();
     }
     function renderHover(){
       for(let a of charts){a.cursor.replaceChildren();if(hover===null||hover<a.xmin||hover>a.xmax)continue;let x=a.x(hover);a.cursor.append(make('line',{x1:x,x2:x,y1:a.top,y2:a.b,class:'rt-cursor'}));for(let s of a.series){let j=s.step?before(s.time,hover):near(s.time,hover),v=s.values[j];if(v>=a.ymin&&v<=a.ymax)a.cursor.append(make('circle',{cx:x,cy:a.y(v),r:3.3,class:'se-marker'}));}}
@@ -90,17 +132,20 @@
       const j=near(variant.time,hover),r=near(variant.loss.time,hover),m=before(variant.massTime,hover);
       read.innerHTML=`<span><strong>T ${fmt(hover)}</strong></span><span>F ${fmt(variant.forcing[j])} · ν<sup>𝓕</sup> ${fmt(variant.massForcing[m])}</span><span>k ${fmt(variant.kernel[j])} · ν<sup>𝓚</sup> ${fmt(variant.massKernel[m])}</span><span>R ${fmt(variant.loss.median[r])}</span>`;
     }
-    function variants(){select.replaceChildren();for(let v of chosen.variants){let o=document.createElement('option');o.value=v.id;o.textContent=v.width.toLocaleString();o.selected=v.id===variant.id;select.append(o);}host.querySelector('.se-width').hidden=chosen.variants.length<2;}
-    host.querySelectorAll('[data-case]').forEach(b=>b.addEventListener('click',()=>{chosen=d.cases.find(v=>v.id===b.dataset.case);variant=chosen.variants.find(v=>v.id===chosen.defaultVariant)||chosen.variants.at(-1);special=false;hover=null;variants();render();}));
-    select.addEventListener('change',()=>{variant=chosen.variants.find(v=>v.id===select.value);hover=null;render();});
-    view.addEventListener('click',()=>{special=!special;hover=null;render();});
+    host.querySelectorAll('[data-case]').forEach(b=>b.addEventListener('click',()=>{chosen=d.cases.find(v=>v.id===b.dataset.case);variant=chosen.variants.find(v=>v.id===chosen.defaultVariant)||chosen.variants.at(-1);hover=null;spectrumHover=null;render();}));
     svgs.forEach((svg,i)=>{
-      function point(e){let a=charts[i],box=svg.getBoundingClientRect(),x=(e.clientX-box.left)*a.w/box.width;if(x<a.l||x>a.r){hover=null;renderHover();return;}let t=a.linearX?a.xmin+(x-a.l)/(a.r-a.l)*(a.xmax-a.xmin):10**(log(a.xmin)+(x-a.l)/(a.r-a.l)*(log(a.xmax)-log(a.xmin)));hover=variant.time[near(variant.time,t)];renderHover();}
+      function point(e){let a=charts[i],box=svg.getBoundingClientRect(),x=(e.clientX-box.left)*a.w/box.width;if(x<a.l||x>a.r){hover=null;renderHover();return;}let t=10**(log(a.xmin)+(x-a.l)/(a.r-a.l)*(log(a.xmax)-log(a.xmin)));hover=variant.time[near(variant.time,t)];renderHover();}
       svg.addEventListener('pointermove',point);svg.addEventListener('pointerdown',point);svg.addEventListener('pointerleave',()=>{hover=null;renderHover();});svg.addEventListener('blur',()=>{hover=null;renderHover();});
       svg.addEventListener('keydown',e=>{if(e.key==='Escape'){hover=null;renderHover();return;}if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();let a=charts[i],min=near(variant.time,a.xmin),j=hover===null?min:near(variant.time,hover);j=e.key==='Home'?min:e.key==='End'?variant.time.length-1:Math.max(min,Math.min(variant.time.length-1,j+(e.key==='ArrowRight'?1:-1)));hover=variant.time[j];renderHover();});
     });
+    spectrumSvgs.forEach((svg,i)=>{
+      function inspect(e){const a=spectrumCharts[i],rect=svg.getBoundingClientRect(),px=(e.clientX-rect.left)*a.w/rect.width;spectrumHover=px<a.l||px>a.r?null:Math.max(0,Math.min(a.modes.length-1,Math.round((px-a.l)/(a.r-a.l)*(a.modes.length-1))));renderSpectrumHover();}
+      svg.addEventListener('pointermove',inspect);svg.addEventListener('pointerdown',inspect);
+      for(const event of ['pointerleave','blur'])svg.addEventListener(event,()=>{spectrumHover=null;renderSpectrumHover();});
+      svg.addEventListener('keydown',e=>{if(e.key==='Escape'){spectrumHover=null;renderSpectrumHover();return;}if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const last=chosen.spectrum.mode.length-1;spectrumHover=e.key==='Home'?0:e.key==='End'?last:Math.max(0,Math.min(last,(spectrumHover??0)+(e.key==='ArrowRight'?1:-1)));renderSpectrumHover();});
+    });
     new ResizeObserver(()=>{if(frame)cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{frame=0;if(root.clientWidth)render();});}).observe(root);
-    variants();render();document.dispatchEvent(new Event('research-figure-ready'));
+    render();document.dispatchEvent(new Event('research-figure-ready'));
   }
   document.querySelectorAll('[data-spectral-examples]').forEach(root=>{
     let started=false;const details=root.closest('details');
