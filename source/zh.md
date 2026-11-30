@@ -21,8 +21,8 @@ read_time: true
 reading_guide:
   # Approximate prose-reading time: 300 Chinese characters/minute plus
   # 160 non-Chinese words/minute, excluding math; optional details counted separately.
-  main_minutes: 25
-  optional_minutes: 9
+  main_minutes: 24
+  optional_minutes: 14
   navigation_label: 文章导航
   sections_label: 文章章节
   title: 本文目录
@@ -142,8 +142,6 @@ $$
   <figcaption><strong>不同任务与训练方案下的幂律拟合。</strong>(a) 合成 MLP 回归；虚线为最佳幂律拟合。裁剪自 <a href="https://www.opt-ml.org/papers/2024/paper78.pdf#page=6">Qiu et al. (2024), Figure 3(c)</a>。(b–c) 语言模型的估计最优 loss 与计算量的关系；空心标记为最优 loss 估计，虚线为外推结果。裁剪自 <a href="https://arxiv.org/pdf/2406.19146v4#page=28">Porian et al. (2024), Figure 19</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）。</figcaption>
 </figure>
 
-</details>
-
 对于单个模型，在某个训练阶段，loss 可以拟合为
 
 $$
@@ -178,7 +176,9 @@ $$
 
 比较两个面板中的 144M 模型：cosine decay 将训练后期的拟合指数从 **0.023 提高到 0.036**。拟合斜率不仅取决于模型和数据，也取决于训练 schedule。
 
-这些例子把几个问题连在了一起：loss 何时呈幂律下降，幂律为什么会出现（[Liu and Gore (2026)](https://arxiv.org/abs/2606.25008)），以及数据与任务结构和训练 schedule 如何共同影响它的指数（[Maloney et al. (2022)](https://arxiv.org/abs/2210.16859)）。要回答这些问题，我们从随机梯度下降（SGD）的更新过程看起。
+</details>
+
+我们要回答的问题是：loss 何时呈幂律下降，幂律为什么会出现（[Liu and Gore (2026)](https://arxiv.org/abs/2606.25008)），以及数据与任务结构和训练 schedule 如何共同影响它的指数（[Maloney et al. (2022)](https://arxiv.org/abs/2210.16859)）。要回答这些问题，我们从随机梯度下降（SGD）的更新过程看起。
 
 ## 1. 幂律衰减的来源
 {: #where-power-law-decay-comes-from}
@@ -910,7 +910,7 @@ $$
 ### 拟合出的 memory exponent 接近 1
 {: #why-does-the-memory-exponent-keep-landing-near-one}
 
-上一节比较了不同 memory exponent 下的 WSD 预测表现。这里换一种检查方式：只使用 8-1-1 曲线，让全部七个参数自由参与拟合，不预先指定 \\(q_{\mathcal K}\\)。在不同数据集和模型大小下，拟合得到的值仍然接近 1：
+只使用 8-1-1 曲线、让全部七个参数自由参与拟合时，原先在不同数据集和模型大小下得到的 memory exponent 都接近 1：
 
 | 数据集与设置 | \\(q_{\mathcal K}\\) | \\(q_{\mathcal F}\\) |
 |---|---:|---:|
@@ -918,6 +918,28 @@ $$
 | FineWeb sample-10BT subset, 124M, 2.5B tokens | 0.952 | 0.405 |
 | peS2o V2 s2orc full text, 124M, 2.5B tokens | 0.995 | 0.365 |
 | OpenWebText, 300M, 6.5B tokens | 0.989 | 0.291 |
+
+接下来，对三个 124M 数据集重复固定指数扫描：在每个 \\(q_{\mathcal K}\\) 下，只用 8-1-1 重新拟合其余六个参数，再冻结它们，预测两种 WSD 实现。
+
+<figure class="qk-profile research-interactive-figure" id="qk-profile-explorer" data-qk-profile data-lang="zh" data-src="./assets/data/qk-profiles-124m.json">
+  <div class="qk-profile__mount"></div>
+  <figcaption><strong>指定不同的指数，拟合与预测会怎样变化？</strong>橙色为 8-1-1，蓝色为两种 WSD 实现。误差为共同 checkpoint 之后 log validation CE 残差的平均 Huber loss，每条曲线除以自身在所测试指数中的最小值。</figcaption>
+</figure>
+
+WSD 预测误差在 \\(q_{\mathcal K}=0.875\\)–\\(0.925\\) 时最低，略小于 1。部分最优点的 \\(A_1\\) 达到了允许的上界 \\(10^5\\)，因此这些最优点的位置也取决于拟合参数的取值范围。
+
+<details markdown="1">
+<summary><strong>拟合目标、尾部误差与扫描最优点</strong></summary>
+
+扫描将 \\(q_{\mathcal K}\\) 从 0.4 到 1.6 按 0.025 的间隔取值。对每个值，我们在原来的 8-1-1 拟合窗口内，最小化 log validation CE 残差的 Huber loss，Huber 阈值为 \\(10^{-3}\\)，每个记录的 evaluation 等权。WSD 观测值不参与参数拟合或选择。
+
+图中评估的是共同 checkpoint 之后的尾部，包含 checkpoint 本身。由于这只是 8-1-1 拟合窗口的一部分，橙色曲线的最低点可以与完整拟合目标的最低点不同。按 OpenWebText、FineWeb、peS2o 的顺序，完整窗口的网格最优点分别为 \\(1.025,\,0.950,\,1.000\\)，橙色尾部误差的最优点则为 \\(1.025,\,0.925,\,0.975\\)。
+
+每条误差曲线都除以自身在所测试网格上的最小值，因此图中比较的是误差对指数的敏感性，而不是不同数据集之间的绝对误差。
+
+前一张表保留的是原先七个参数的自由拟合结果。其中，原来的三个 124M 拟合在经 Huber 优化的多个初值结果中，选择 log 残差平方和最小的一组；新的固定指数扫描则按 Huber loss 选择，因此将网格最优点单独列出。这些是有限训练窗口内的 surrogate 比较，并不是对物理 kernel 指数的独立测量。
+
+</details>
 
 当 \\(q_{\mathcal K}=1\\) 时，surrogate 中的 kernel 在足够长的时间间隔下按 \\(1/(T-u)\\) 消退。这正好对应前文累积响应从有限值转向持续增长的边界；在边界上，等强度注入的累积响应按对数增长。因此，这些拟合得到的响应指数都接近理论中的 LM/IM 边界。
 

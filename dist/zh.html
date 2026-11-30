@@ -28,6 +28,8 @@
   <link rel="stylesheet" href="./assets/css/spectral-examples.css?v=20261127-spectra">
   <link rel="stylesheet" href="./assets/css/checkpoint-decay.css?v=20261126">
   <link rel="stylesheet" href="./assets/css/schedule-explorer.css?v=20261129-sliders">
+  <link rel="stylesheet" href="./assets/css/qk-profile.css?v=20261129">
+  <script src="./assets/js/qk-profile.js?v=20261129" defer></script>
   <script src="./assets/js/rapid-target.js?v=20261127-guides" defer></script>
   <script src="./assets/js/spectral-examples.js?v=20261129-loglog" defer></script>
   <script src="./assets/js/checkpoint-decay.js?v=20261126" defer></script>
@@ -49,7 +51,7 @@
       <div class="page__inner-wrap">
         <header id="article-start" tabindex="-1">
           <h1 class="page__title">学习曲线何时遵循幂律？</h1>
-          <p class="reading-guide-note">正文约 25 分钟；可选内容约 9 分钟</p>
+          <p class="reading-guide-note">正文约 24 分钟；可选内容约 14 分钟</p>
         </header>
         <aside class="reading-guide" aria-label="文章导航">
           <details class="reading-guide__disclosure" open>
@@ -188,17 +190,15 @@
   <figcaption><strong>不同任务与训练方案下的幂律拟合。</strong>(a) 合成 MLP 回归；虚线为最佳幂律拟合。裁剪自 <a href="https://www.opt-ml.org/papers/2024/paper78.pdf#page=6">Qiu et al. (2024), Figure 3(c)</a>。(b–c) 语言模型的估计最优 loss 与计算量的关系；空心标记为最优 loss 估计，虚线为外推结果。裁剪自 <a href="https://arxiv.org/pdf/2406.19146v4#page=28">Porian et al. (2024), Figure 19</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）。</figcaption>
 </figure>
 
-</details>
-
-<p>对于单个模型，在某个训练阶段，loss 可以拟合为</p>
+  <p>对于单个模型，在某个训练阶段，loss 可以拟合为</p>
 
 \[L(t)\approx a\,t^{-p},\]
 
-<p>其中，\(t\) 是训练步数，\(a\) 是拟合幅度，\(p\) 是这一阶段的下降指数。比较不同 learning-rate schedule 下的训练，就能看到训练方式如何影响 \(p\)。</p>
+  <p>其中，\(t\) 是训练步数，\(a\) 是拟合幅度，\(p\) 是这一阶段的下降指数。比较不同 learning-rate schedule 下的训练，就能看到训练方式如何影响 \(p\)。</p>
 
-<p><a href="https://arxiv.org/html/2506.05447v1#A3.SS3">Mircea et al. (2025)</a> 比较了架构、数据和其他设置相同的两组独立训练：一组在 warmup 后使用 constant learning rate，另一组在 warmup 后使用 cosine decay。</p>
+  <p><a href="https://arxiv.org/html/2506.05447v1#A3.SS3">Mircea et al. (2025)</a> 比较了架构、数据和其他设置相同的两组独立训练：一组在 warmup 后使用 constant learning rate，另一组在 warmup 后使用 cosine decay。</p>
 
-<figure id="learning-rate-scaling-exponents" style="display:block;max-width:620px;margin:1.4em auto;">
+  <figure id="learning-rate-scaling-exponents" style="display:block;max-width:620px;margin:1.4em auto;">
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;background:#fff;padding:8px;border-radius:4px;">
     <div style="min-width:0;text-align:center;">
       <p style="margin:0 0 8px;font-size:0.85em;font-weight:600;">warmup + constant learning rate</p>
@@ -220,9 +220,11 @@
   <figcaption><strong>schedule 改变，拟合指数也会改变。</strong><a href="https://arxiv.org/html/2506.05447v1#A3.SS3">Mircea et al. (2025), Figures 2 and 29</a>。</figcaption>
 </figure>
 
-<p>比较两个面板中的 144M 模型：cosine decay 将训练后期的拟合指数从 <strong>0.023 提高到 0.036</strong>。拟合斜率不仅取决于模型和数据，也取决于训练 schedule。</p>
+  <p>比较两个面板中的 144M 模型：cosine decay 将训练后期的拟合指数从 <strong>0.023 提高到 0.036</strong>。拟合斜率不仅取决于模型和数据，也取决于训练 schedule。</p>
 
-<p>这些例子把几个问题连在了一起：loss 何时呈幂律下降，幂律为什么会出现（<a href="https://arxiv.org/abs/2606.25008">Liu and Gore (2026)</a>），以及数据与任务结构和训练 schedule 如何共同影响它的指数（<a href="https://arxiv.org/abs/2210.16859">Maloney et al. (2022)</a>）。要回答这些问题，我们从随机梯度下降（SGD）的更新过程看起。</p>
+</details>
+
+<p>我们要回答的问题是：loss 何时呈幂律下降，幂律为什么会出现（<a href="https://arxiv.org/abs/2606.25008">Liu and Gore (2026)</a>），以及数据与任务结构和训练 schedule 如何共同影响它的指数（<a href="https://arxiv.org/abs/2210.16859">Maloney et al. (2022)</a>）。要回答这些问题，我们从随机梯度下降（SGD）的更新过程看起。</p>
 
 <h2 id="where-power-law-decay-comes-from">1. 幂律衰减的来源</h2>
 
@@ -863,7 +865,7 @@ aT^{-q_{\mathcal K}}\!\left[1+q_{\mathcal K}\displaystyle\int_1^T u^{-\vartheta}
 
 <h3 id="why-does-the-memory-exponent-keep-landing-near-one">拟合出的 memory exponent 接近 1</h3>
 
-<p>上一节比较了不同 memory exponent 下的 WSD 预测表现。这里换一种检查方式：只使用 8-1-1 曲线，让全部七个参数自由参与拟合，不预先指定 \(q_{\mathcal K}\)。在不同数据集和模型大小下，拟合得到的值仍然接近 1：</p>
+<p>只使用 8-1-1 曲线、让全部七个参数自由参与拟合时，原先在不同数据集和模型大小下得到的 memory exponent 都接近 1：</p>
 
 <table>
   <thead>
@@ -896,6 +898,28 @@ aT^{-q_{\mathcal K}}\!\left[1+q_{\mathcal K}\displaystyle\int_1^T u^{-\vartheta}
     </tr>
   </tbody>
 </table>
+
+<p>接下来，对三个 124M 数据集重复固定指数扫描：在每个 \(q_{\mathcal K}\) 下，只用 8-1-1 重新拟合其余六个参数，再冻结它们，预测两种 WSD 实现。</p>
+
+<figure class="qk-profile research-interactive-figure" id="qk-profile-explorer" data-qk-profile="" data-lang="zh" data-src="./assets/data/qk-profiles-124m.json">
+  <div class="qk-profile__mount"></div>
+  <figcaption><strong>指定不同的指数，拟合与预测会怎样变化？</strong>橙色为 8-1-1，蓝色为两种 WSD 实现。误差为共同 checkpoint 之后 log validation CE 残差的平均 Huber loss，每条曲线除以自身在所测试指数中的最小值。</figcaption>
+</figure>
+
+<p>WSD 预测误差在 \(q_{\mathcal K}=0.875\)–\(0.925\) 时最低，略小于 1。部分最优点的 \(A_1\) 达到了允许的上界 \(10^5\)，因此这些最优点的位置也取决于拟合参数的取值范围。</p>
+
+<details>
+  <summary><strong>拟合目标、尾部误差与扫描最优点</strong></summary>
+
+  <p>扫描将 \(q_{\mathcal K}\) 从 0.4 到 1.6 按 0.025 的间隔取值。对每个值，我们在原来的 8-1-1 拟合窗口内，最小化 log validation CE 残差的 Huber loss，Huber 阈值为 \(10^{-3}\)，每个记录的 evaluation 等权。WSD 观测值不参与参数拟合或选择。</p>
+
+  <p>图中评估的是共同 checkpoint 之后的尾部，包含 checkpoint 本身。由于这只是 8-1-1 拟合窗口的一部分，橙色曲线的最低点可以与完整拟合目标的最低点不同。按 OpenWebText、FineWeb、peS2o 的顺序，完整窗口的网格最优点分别为 \(1.025,\,0.950,\,1.000\)，橙色尾部误差的最优点则为 \(1.025,\,0.925,\,0.975\)。</p>
+
+  <p>每条误差曲线都除以自身在所测试网格上的最小值，因此图中比较的是误差对指数的敏感性，而不是不同数据集之间的绝对误差。</p>
+
+  <p>前一张表保留的是原先七个参数的自由拟合结果。其中，原来的三个 124M 拟合在经 Huber 优化的多个初值结果中，选择 log 残差平方和最小的一组；新的固定指数扫描则按 Huber loss 选择，因此将网格最优点单独列出。这些是有限训练窗口内的 surrogate 比较，并不是对物理 kernel 指数的独立测量。</p>
+
+</details>
 
 <p>当 \(q_{\mathcal K}=1\) 时，surrogate 中的 kernel 在足够长的时间间隔下按 \(1/(T-u)\) 消退。这正好对应前文累积响应从有限值转向持续增长的边界；在边界上，等强度注入的累积响应按对数增长。因此，这些拟合得到的响应指数都接近理论中的 LM/IM 边界。</p>
 

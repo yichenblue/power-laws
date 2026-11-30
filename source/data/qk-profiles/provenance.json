@@ -1,0 +1,749 @@
+{
+  "schema": "qk-profiles-124m-source-v1",
+  "analysis": "qk-profile-124m-three-datasets-20261129",
+  "source_hashes": {
+    "results_summary.json": "753f5c39025e60ad0502f3c95d059949eb8fdcc5dd62334e644e6921559b6061",
+    "result_audit.json": "90f5f5e35786ef0d500efc1f382ddbf93e480adad1e3a98078891553f2642605",
+    "data_inventory.json": "14775a4a098d7dd359ff5f01ed54c2a82ecf5d84f5919e27591d13dc05ed8351"
+  },
+  "audit_source_sha256": "b39e29a29ebebdec92e241ec0401ec8777fd2cdb529c5f0345fd983bf240e6ac",
+  "audit_tolerance": 1e-05,
+  "scope": "Post-hoc single-seed finite-window effective surrogate profiles, not confidence intervals or independent stationary-kernel measurements. WSD is excluded from fitting, with shared anchor acknowledged.",
+  "model": "124M nanoGPT; plain SGD; approximately 2.5B tokens per trajectory",
+  "single_seed": true,
+  "matched_initialization_seed": 2026090803,
+  "dataset_specific_validation": true,
+  "fit_window": {
+    "T_start": 1022.52,
+    "T_end": 10273.7,
+    "rows": 9919
+  },
+  "tail_windows": {
+    "fit": {
+      "T_start": 9765.6,
+      "T_end": 10273.7,
+      "rows": 4130
+    },
+    "wsd_lr": {
+      "T_start": 9765.6,
+      "T_end": 10719.86,
+      "rows": 7755
+    },
+    "wsd_batch": {
+      "T_start": 9765.6,
+      "T_end": 10719.86,
+      "rows": 7755
+    }
+  },
+  "datasets": {
+    "owt": {
+      "title": "OpenWebText",
+      "subtitle": "OpenWebText",
+      "profile_sha256": "e4a17f30e28dc50d6045af25ed9ec9feb14dc5bfc448ff9c5a051879e49d4aaf",
+      "contract_sha256": "6127c2ff79acd24ca5f470ec0e97b47028d590a1e9b6e5e1920379862290335c",
+      "contract_canonical_sha256": "0012db784c57114a279313ce7a045133e688f9ca3d23e8890c8804a4246607b7",
+      "freefitq": 1.0170727555666113,
+      "free_fit_summary_source": "output/spectra-to-schedules-code-release-20261123/data/language_model/nanogpt124m_surrogate/summary.json",
+      "free_fit_summary_sha256": "a12ad663ad0525320f719c5ba0e3ccd997af375ba74e799d7662a3afee0e721d",
+      "reference_minima": {
+        "811_tail_mean_huber_log_ce": {
+          "q_K": 1.025,
+          "absolute_mean_huber": 1.822640581707136e-08,
+          "q_K_1_relative_error": 1.0086397629758328,
+          "within_5_percent_grid": [
+            1.0,
+            1.025,
+            1.05
+          ],
+          "boundary_minimum": false
+        },
+        "wsd_batch_tail_mean_huber_log_ce": {
+          "q_K": 0.9,
+          "absolute_mean_huber": 3.327764476210414e-08,
+          "q_K_1_relative_error": 1.1013974383420282,
+          "within_5_percent_grid": [
+            0.9
+          ],
+          "boundary_minimum": false
+        },
+        "wsd_lr_tail_mean_huber_log_ce": {
+          "q_K": 0.9,
+          "absolute_mean_huber": 3.178195038837176e-08,
+          "q_K_1_relative_error": 1.0722095873605775,
+          "within_5_percent_grid": [
+            0.9
+          ],
+          "boundary_minimum": false
+        }
+      },
+      "fit_full_bestq": 1.025,
+      "active_bounds": {
+        "1.000": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "0.925": [
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.900": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.875": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.850": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.825": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.800": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.775": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.750": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.725": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.700": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.675": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.650": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.625": [
+          "noise_floor_amplitude lower"
+        ],
+        "0.600": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.575": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.550": [
+          "noise_floor_amplitude lower",
+          "kernel_scale upper"
+        ],
+        "0.525": [
+          "noise_floor_amplitude lower",
+          "kernel_scale upper"
+        ],
+        "0.500": [
+          "noise_floor_amplitude lower",
+          "kernel_scale upper"
+        ],
+        "0.475": [
+          "noise_floor_amplitude lower",
+          "kernel_scale upper"
+        ],
+        "0.450": [
+          "noise_floor_amplitude lower",
+          "kernel_scale upper"
+        ],
+        "0.425": [
+          "noise_floor_amplitude lower",
+          "kernel_scale upper"
+        ],
+        "0.400": [
+          "L_inf lower",
+          "noise_floor_amplitude lower",
+          "kernel_scale upper"
+        ],
+        "1.100": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.125": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.150": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.200": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.225": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.275": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.325": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.350": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.375": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.400": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.425": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.450": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.475": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.500": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.525": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.550": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.575": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.600": [
+          "fit_dependent_noise_amplitude lower"
+        ]
+      },
+      "audit": {
+        "status": "passed",
+        "grid_points": 49,
+        "stored_candidates_checked": 146,
+        "all_selected_converged": true,
+        "all_selected_original_fft_objectives_recomputed": true,
+        "all_reported_metrics_recomputed": true,
+        "maximum_relative_cost_error": 7.110296231861136e-10,
+        "source_identity_checked": true
+      },
+      "observation_hashes": {
+        "output/spectra-to-schedules-code-release-20261123/data/language_model/nanogpt124m_surrogate/summary.json": "a12ad663ad0525320f719c5ba0e3ccd997af375ba74e799d7662a3afee0e721d",
+        "output/spectra-to-schedules-code-release-20261123/data/language_model/nanogpt124m_surrogate/predictions.csv": "465ab50f9a0e7a0a90c37ae3304a27cedcae475b55ca70b3b046eddf86b03de0",
+        "output/spectra-to-schedules-code-release-20261123/data/language_model/nanogpt124m_surrogate/wsd_zero_refit_predictions.csv": "71385e0b961979b9f11fe7167e8c41872f0108ec8e6decca0eed68fe6d5799fd",
+        "output/spectra-to-schedules-code-release-20261123/data/language_model/llm_transfer/cross_dataset/eight_one_one_schedule.npz": "d5aa86f739328f19552dd9c610a4f0c473e61e6d5326de0e9c546b54e154d227",
+        "output/spectra-to-schedules-code-release-20261123/data/language_model/llm_transfer/cross_dataset/wsd_exp_80_20_schedule.npz": "25d16e214294106248f3f2118c9a15e6a240c02bcc51a8b1178772e86ef9aa58"
+      },
+      "raw_npz_hashes": {
+        "prefix": "2476ea7ef558762c03bfb480fcb98a15105d12f3a53d201eb8d1f0342dba8645",
+        "eight_one_one__fixed_batch_lr": "d8c0bbe533bd0d5f54aa23ea0f9887a97a7ed177dc3f8bb603bd18d15b45d20a",
+        "eight_one_one__fixed_lr_batch": "aa3028fe73b60876bdef3fc5bd4cf2e6a9cc0c2da94e28b6bc6389a380d51636",
+        "wsd_exp_80_20__fixed_batch_lr": "650321ac1580194ec372fb12d81c4678ee10ffadcf90c4d9feeab75d6c9b981c",
+        "wsd_exp_80_20__fixed_lr_batch": "a361b56527e9ca764b52c0d64371736f8f2da55befb505c35ea6b818e6186212"
+      },
+      "validation_sha256": "52085210f2da47797efd93401d8b890c6efdb41055c266d499649e1d82ee20be",
+      "selection": "minimum Huber cost across starts; WSD never used"
+    },
+    "fineweb": {
+      "title": "FineWeb",
+      "subtitle": "FineWeb (sample-10BT)",
+      "profile_sha256": "f2160d6e77636e55058059a05e86e23b22e019bae3e564ee5d4a34f2e0b65956",
+      "contract_sha256": "9ea3c97f31d85fe81652b76f8ff1a8d979e075df47c1cd2ab8534769496d86fd",
+      "contract_canonical_sha256": "99fbd90a2cbe92217af3b15930aa1840d44c11b539af39cce1ac6b2b10343b99",
+      "freefitq": 0.9515101580237498,
+      "free_fit_summary_source": "output/spectra-to-schedules-code-release-20261123/data/language_model/llm_transfer/cross_dataset/fineweb/summary.json",
+      "free_fit_summary_sha256": "8756182f3b404ad5e7c131fe55a6a3a8ecdbe429b65cd1272fb01f7a82fca48a",
+      "reference_minima": {
+        "811_tail_mean_huber_log_ce": {
+          "q_K": 0.925,
+          "absolute_mean_huber": 1.83340292274681e-08,
+          "q_K_1_relative_error": 1.1300878868888982,
+          "within_5_percent_grid": [
+            0.925,
+            0.95,
+            0.975
+          ],
+          "boundary_minimum": false
+        },
+        "wsd_batch_tail_mean_huber_log_ce": {
+          "q_K": 0.875,
+          "absolute_mean_huber": 2.2292412905261778e-08,
+          "q_K_1_relative_error": 1.141227904628628,
+          "within_5_percent_grid": [
+            0.85,
+            0.875
+          ],
+          "boundary_minimum": false
+        },
+        "wsd_lr_tail_mean_huber_log_ce": {
+          "q_K": 0.875,
+          "absolute_mean_huber": 2.148803555576927e-08,
+          "q_K_1_relative_error": 1.1147119108018648,
+          "within_5_percent_grid": [
+            0.85,
+            0.875
+          ],
+          "boundary_minimum": false
+        }
+      },
+      "fit_full_bestq": 0.95,
+      "active_bounds": {
+        "1.000": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "0.975": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "0.950": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "0.900": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.875": [
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.850": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.825": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.800": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.775": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.750": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.725": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.700": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.675": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.650": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.625": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.600": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.575": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.550": [
+          "noise_floor_amplitude lower"
+        ],
+        "0.525": [
+          "noise_floor_amplitude lower",
+          "kernel_scale upper"
+        ],
+        "0.500": [
+          "noise_floor_amplitude lower",
+          "kernel_scale upper"
+        ],
+        "0.475": [
+          "noise_floor_amplitude lower",
+          "kernel_scale upper"
+        ],
+        "0.450": [
+          "noise_floor_amplitude lower",
+          "kernel_scale upper"
+        ],
+        "0.425": [
+          "noise_floor_amplitude lower",
+          "kernel_scale upper"
+        ],
+        "0.400": [
+          "L_inf lower",
+          "noise_floor_amplitude lower",
+          "kernel_scale upper"
+        ],
+        "1.025": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.050": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.075": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.100": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.125": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.150": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.175": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.200": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.225": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.250": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.275": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.300": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.325": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.350": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.375": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.400": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.425": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.450": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.475": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.500": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.525": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.550": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.575": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.600": [
+          "fit_dependent_noise_amplitude lower"
+        ]
+      },
+      "audit": {
+        "status": "passed",
+        "grid_points": 49,
+        "stored_candidates_checked": 146,
+        "all_selected_converged": true,
+        "all_selected_original_fft_objectives_recomputed": true,
+        "all_reported_metrics_recomputed": true,
+        "maximum_relative_cost_error": 5.281341894259119e-10,
+        "source_identity_checked": true
+      },
+      "observation_hashes": {
+        "output/spectra-to-schedules-code-release-20261123/data/language_model/llm_transfer/cross_dataset/fineweb/summary.json": "8756182f3b404ad5e7c131fe55a6a3a8ecdbe429b65cd1272fb01f7a82fca48a",
+        "output/spectra-to-schedules-code-release-20261123/data/language_model/llm_transfer/cross_dataset/fineweb/predictions.csv": "4dbd6a7dd1c7f384c7d1766204623dcb190f1f5a05b6f047882e7021e86e233f",
+        "output/spectra-to-schedules-code-release-20261123/data/language_model/llm_transfer/cross_dataset/eight_one_one_schedule.npz": "d5aa86f739328f19552dd9c610a4f0c473e61e6d5326de0e9c546b54e154d227",
+        "output/spectra-to-schedules-code-release-20261123/data/language_model/llm_transfer/cross_dataset/wsd_exp_80_20_schedule.npz": "25d16e214294106248f3f2118c9a15e6a240c02bcc51a8b1178772e86ef9aa58"
+      },
+      "raw_npz_hashes": {
+        "prefix": "d10552fcb420a9a938baecb3e9b9d0c6d76e917a70f1b512c3f2b53671f41ac7",
+        "eight_one_one__fixed_batch_lr": "b947669b8fbadcd14076aaef0b603107fe506d3f3b79172892c8c6eb3e8b53f7",
+        "eight_one_one__fixed_lr_batch": "1be78ad252ffa26bf79a255054e9d24494a5e11e8e23a29ea3ecba863bc0adc1",
+        "wsd_exp_80_20__fixed_batch_lr": "6fbd9f98f790aaebeef9ffdab3c6d177a7c8c42f8e09bc4bc43ebcdac580cdda",
+        "wsd_exp_80_20__fixed_lr_batch": "b961009d3b56964f367f16d18282be7d3d617e1014bff1a8b4a60efa935822a3"
+      },
+      "validation_sha256": "981f6dbf6fed1c262eba7fac52b7c61dfcda49620591ca43e93c89ee6c1c4a4e",
+      "selection": "minimum Huber cost across starts; WSD never used"
+    },
+    "pes2o": {
+      "title": "peS2o",
+      "subtitle": "peS2o V2 (S2ORC full text)",
+      "profile_sha256": "aa9bae4b2bf67db15d9dd6bf2c69f46fe46d90b3129a862f9f934a0e105dd306",
+      "contract_sha256": "c23010077210f0d9a422f9192f376a84d5966a6c7e2ade863e089af7ebb3df54",
+      "contract_canonical_sha256": "edc473f680736eca036df4d24f24ad59f15b10f6cbc71937879e6933487f4f21",
+      "freefitq": 0.9945926514398256,
+      "free_fit_summary_source": "output/spectra-to-schedules-code-release-20261123/data/language_model/llm_transfer/cross_dataset/pes2o/summary.json",
+      "free_fit_summary_sha256": "94cfded7e5173c37e111730e59cc3d9046f736b4de31adacf0731f8cccf38a4e",
+      "reference_minima": {
+        "811_tail_mean_huber_log_ce": {
+          "q_K": 0.975,
+          "absolute_mean_huber": 1.5823813892217185e-08,
+          "q_K_1_relative_error": 1.0090696559704073,
+          "within_5_percent_grid": [
+            0.975,
+            1.0
+          ],
+          "boundary_minimum": false
+        },
+        "wsd_batch_tail_mean_huber_log_ce": {
+          "q_K": 0.925,
+          "absolute_mean_huber": 3.166694324664996e-08,
+          "q_K_1_relative_error": 1.2762957942397433,
+          "within_5_percent_grid": [
+            0.9,
+            0.925
+          ],
+          "boundary_minimum": false
+        },
+        "wsd_lr_tail_mean_huber_log_ce": {
+          "q_K": 0.9,
+          "absolute_mean_huber": 2.8615896820880232e-08,
+          "q_K_1_relative_error": 1.252098820534904,
+          "within_5_percent_grid": [
+            0.9,
+            0.925
+          ],
+          "boundary_minimum": false
+        }
+      },
+      "fit_full_bestq": 1.0,
+      "active_bounds": {
+        "1.000": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "0.975": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "0.925": [
+          "noise_floor_amplitude lower"
+        ],
+        "0.900": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.875": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.850": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.825": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.800": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.775": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.750": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.725": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.700": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.675": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.650": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.625": [
+          "noise_floor_amplitude lower",
+          "fit_dependent_noise_amplitude upper"
+        ],
+        "0.600": [
+          "noise_floor_amplitude lower"
+        ],
+        "0.575": [
+          "noise_floor_amplitude lower"
+        ],
+        "0.550": [
+          "noise_floor_amplitude lower",
+          "kernel_scale upper"
+        ],
+        "0.525": [
+          "noise_floor_amplitude lower",
+          "kernel_scale upper"
+        ],
+        "0.500": [
+          "noise_floor_amplitude lower",
+          "kernel_scale upper"
+        ],
+        "0.475": [
+          "noise_floor_amplitude lower",
+          "kernel_scale upper"
+        ],
+        "0.450": [
+          "noise_floor_amplitude lower"
+        ],
+        "0.425": [
+          "L_inf lower",
+          "noise_floor_amplitude lower",
+          "kernel_scale upper"
+        ],
+        "0.400": [
+          "L_inf lower",
+          "noise_floor_amplitude lower",
+          "kernel_scale upper"
+        ],
+        "1.025": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.050": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.075": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.100": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.125": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.150": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.175": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.200": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.225": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.250": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.275": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.300": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.325": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.350": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.375": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.400": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.425": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.450": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.475": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.500": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.525": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.550": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.575": [
+          "fit_dependent_noise_amplitude lower"
+        ],
+        "1.600": [
+          "fit_dependent_noise_amplitude lower"
+        ]
+      },
+      "audit": {
+        "status": "passed",
+        "grid_points": 49,
+        "stored_candidates_checked": 146,
+        "all_selected_converged": true,
+        "all_selected_original_fft_objectives_recomputed": true,
+        "all_reported_metrics_recomputed": true,
+        "maximum_relative_cost_error": 5.075779840677793e-10,
+        "source_identity_checked": true
+      },
+      "observation_hashes": {
+        "output/spectra-to-schedules-code-release-20261123/data/language_model/llm_transfer/cross_dataset/pes2o/summary.json": "94cfded7e5173c37e111730e59cc3d9046f736b4de31adacf0731f8cccf38a4e",
+        "output/spectra-to-schedules-code-release-20261123/data/language_model/llm_transfer/cross_dataset/pes2o/predictions.csv": "634d76a557998ef3c0ab369c132f3b2721c5f75e8428f0fa207eb3e99aa4f1c2",
+        "output/spectra-to-schedules-code-release-20261123/data/language_model/llm_transfer/cross_dataset/eight_one_one_schedule.npz": "d5aa86f739328f19552dd9c610a4f0c473e61e6d5326de0e9c546b54e154d227",
+        "output/spectra-to-schedules-code-release-20261123/data/language_model/llm_transfer/cross_dataset/wsd_exp_80_20_schedule.npz": "25d16e214294106248f3f2118c9a15e6a240c02bcc51a8b1178772e86ef9aa58"
+      },
+      "raw_npz_hashes": {
+        "prefix": "b650118e104fe812feba7c51055318477220dd7ed7698866f262e7ca006f87da",
+        "eight_one_one__fixed_batch_lr": "9d2ef22f5dbca64db73e8054baf243c93fb31adff7587737e0c3e15693eb66a8",
+        "eight_one_one__fixed_lr_batch": "ef378c2096d4edb5e31e680498ffc23166cb884d5822e5b0df08eced34d58bbf",
+        "wsd_exp_80_20__fixed_batch_lr": "3710cdd3a6f413db035d7d359ff9977297c324b4a490dc366ded285eaa52ab89",
+        "wsd_exp_80_20__fixed_lr_batch": "9c74ed9360f997eee3829e39aaf5d3748d55b0d8252a8378b83ee7511f7804d7"
+      },
+      "validation_sha256": "33714065729b08f5d62f007911a07a035add2246f114023934326dc254cc0738",
+      "selection": "minimum Huber cost across starts; WSD never used"
+    }
+  },
+  "parameter_bounds": {
+    "order": [
+      "L_inf",
+      "clean_amplitude",
+      "noise_floor_amplitude",
+      "fit_dependent_noise_amplitude",
+      "log_kernel_scale",
+      "q_F"
+    ],
+    "lower": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -14.0,
+      0.02
+    ],
+    "upper": [
+      12.0,
+      80.0,
+      100000.0,
+      100000.0,
+      14.0,
+      8.0
+    ]
+  }
+}

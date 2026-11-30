@@ -19,8 +19,8 @@ read_time: true
 reading_guide:
   # Approximate prose-reading times at the site's 160 words/minute.
   # Excludes mathematical source; optional details are counted separately.
-  main_minutes: 27
-  optional_minutes: 9
+  main_minutes: 26
+  optional_minutes: 15
   sections:
     - title: "1. Where power-law decay comes from"
       id: where-power-law-decay-comes-from
@@ -136,8 +136,6 @@ In the synthetic regression experiment of [Qiu et al. (2024)](https://www.opt-ml
   <figcaption><strong>Power-law fits across tasks and training recipes.</strong> (a) Synthetic MLP regression; dashed line: best power-law fit. Cropped from <a href="https://www.opt-ml.org/papers/2024/paper78.pdf#page=6">Qiu et al. (2024), Figure 3(c)</a>. (b–c) Estimated optimal language-model loss versus compute; open markers: optimal-loss estimates; dashed lines: extrapolation. Cropped from <a href="https://arxiv.org/pdf/2406.19146v4#page=28">Porian et al. (2024), Figure 19</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</figcaption>
 </figure>
 
-</details>
-
 For a single model, loss within a given training phase can be fitted as
 
 $$
@@ -172,7 +170,9 @@ where \\(t\\) counts training steps, \\(a\\) is the fitted amplitude, and \\(p\\
 
 Compare the 144M model across the two panels: cosine decay raises its fitted late-training exponent from **0.023 to 0.036**. The fitted slope depends on the training schedule, not just the model and dataset.
 
-These examples connect several questions: when loss follows a power law, why power laws arise ([Liu and Gore (2026)](https://arxiv.org/abs/2606.25008)), and how data and task structure interact with the training schedule to determine the exponent ([Maloney et al. (2022)](https://arxiv.org/abs/2210.16859)). To answer them, we start with the updates of stochastic gradient descent (SGD).
+</details>
+
+We ask when loss follows a power law, why power laws arise ([Liu and Gore (2026)](https://arxiv.org/abs/2606.25008)), and how data and task structure interact with the training schedule to determine the exponent ([Maloney et al. (2022)](https://arxiv.org/abs/2210.16859)). To answer these questions, we start with the updates of stochastic gradient descent (SGD).
 
 ## 1. Where power-law decay comes from
 {: #where-power-law-decay-comes-from}
@@ -904,7 +904,7 @@ With \\(q_{\mathcal K}=1\\), the other six parameters are fitted only to origina
 ### The fitted memory exponent is near one
 {: #why-does-the-memory-exponent-keep-landing-near-one}
 
-The previous section compared WSD predictions at different memory exponents. Here we make a different check: using only the 8-1-1 curves, let all seven parameters vary without specifying \\(q_{\mathcal K}\\) in advance. Across datasets and model sizes, the fitted values remain close to one:
+With all seven parameters fitted using only the 8-1-1 curves, the original fits across datasets and model sizes give memory exponents close to one:
 
 | Dataset and setting | \\(q_{\mathcal K}\\) | \\(q_{\mathcal F}\\) |
 |---|---:|---:|
@@ -912,6 +912,28 @@ The previous section compared WSD predictions at different memory exponents. Her
 | FineWeb sample-10BT subset, 124M, 2.5B tokens | 0.952 | 0.405 |
 | peS2o V2 s2orc full text, 124M, 2.5B tokens | 0.995 | 0.365 |
 | OpenWebText, 300M, 6.5B tokens | 0.989 | 0.291 |
+
+We now repeat the fixed-exponent scan for the three 124M datasets: refit six parameters on 8-1-1 at each \\(q_{\mathcal K}\\), then freeze them to predict both WSD implementations.
+
+<figure class="qk-profile research-interactive-figure" id="qk-profile-explorer" data-qk-profile data-lang="en" data-src="./assets/data/qk-profiles-124m.json">
+  <div class="qk-profile__mount"></div>
+  <figcaption><strong>How the assumed exponent affects fitting and prediction.</strong> Orange: 8-1-1; blue: the two WSD implementations. Errors are mean Huber losses on log validation-CE residuals after the shared checkpoint, normalized by each curve's own minimum over the tested exponents.</figcaption>
+</figure>
+
+WSD prediction is best at \\(q_{\mathcal K}=0.875\\)–\\(0.925\\), slightly below one. Some minima occur where \\(A_1\\) reaches its allowed upper bound of \\(10^5\\), so their locations are conditional on the fitting range.
+
+<details markdown="1">
+<summary><strong>Fitting objective, tail errors, and scan minima</strong></summary>
+
+The scan fixes \\(q_{\mathcal K}\\) from 0.4 to 1.6 in increments of 0.025. At each value, we minimize Huber loss on log validation-CE residuals over the original 8-1-1 fitting window, using a Huber threshold of \\(10^{-3}\\) and equal weight for each recorded evaluation. WSD observations do not enter parameter fitting or selection.
+
+The plot evaluates the post-checkpoint tails, including the shared checkpoint. Because this is only part of the 8-1-1 fitting window, the minimum of the orange curve can differ from the minimum of the full fitting objective. For OpenWebText, FineWeb, and peS2o respectively, the full-window grid minima are \\(1.025,\,0.950,\,1.000\\); the orange tail-error minima are \\(1.025,\,0.925,\,0.975\\).
+
+Each plotted error curve is divided by its own minimum over the tested grid, so the figure compares sensitivity to the exponent rather than absolute error across datasets.
+
+The earlier table retains the original seven-parameter free fits. The three original 124M fits selected the smallest log-residual sum of squares among Huber-optimized starts; the new fixed-exponent scan selects starts by Huber cost. Its grid minima are therefore reported separately. These are finite-window surrogate comparisons, not independent measurements of a physical kernel exponent.
+
+</details>
 
 When \\(q_{\mathcal K}=1\\), the surrogate's kernel decays as \\(1/(T-u)\\) over sufficiently long time intervals. This is the boundary described earlier between a finite cumulative response and one that keeps growing; at the boundary, the accumulated response to equal-strength injections grows logarithmically. These fitted response exponents therefore sit close to the theoretical LM/IM boundary.
 

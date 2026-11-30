@@ -59,6 +59,70 @@ the same observations. Reproduce them from the enclosing research repository:
 ./.venv/bin/python output/sites/power-laws-standalone/tools/render_clock_static.py output/sites/power-laws-standalone/dist/assets/data/training-clock.json
 ```
 
+## Memory-exponent scans across three 124M datasets
+
+`dist/assets/data/qk-profiles-124m.json` packages the audited OpenWebText,
+FineWeb sample-10BT, and peS2o V2 s2orc full-text scans. Each experiment uses a
+124M nanoGPT model, plain SGD, and approximately 2.5B tokens per trajectory.
+There is one matched initialization seed; validation observations are specific
+to each dataset. The bundled input is three complete `profile.csv` snapshots,
+named `owt.csv`, `fineweb.csv`, and `pes2o.csv`, plus `provenance.json` in
+`source/data/qk-profiles/`. It records source hashes, parameter bounds, the
+original free-fit estimates, scan minima, and independent numerical checks.
+
+The 49 fixed values of `q_K` range from 0.4 to 1.6 in increments of 0.025.
+At each value, six nuisance parameters are fitted only to the original
+9,919-point 8-1-1 fitting window, minimizing Huber loss of log validation-CE
+residuals with threshold 0.001 and equal observation weights. The complete
+schedule history from `T=0` is retained. The same fitted parameters then predict
+WSD with either learning-rate decay or batch-size growth. Neither WSD curve
+participates in fitting or candidate selection.
+
+The displayed errors evaluate the post-fork tails, including their shared
+checkpoint: 4,130 evaluations for 8-1-1 and 7,755 for each WSD implementation.
+Each curve is divided by its own minimum mean Huber loss over all 49 computed
+exponents. Raw errors and the full-window fitting objective remain available in
+the bundled inputs; no smoothing or new optimization occurs during export.
+The orange tail-error minimum need not equal the full-window fitting minimum.
+These grid profiles also remain distinct from the article's original
+seven-parameter free-fit table, whose three 124M results selected starts by
+log-residual sum of squares after Huber optimization.
+
+`dist/assets/js/qk-profile.js` and `dist/assets/css/qk-profile.css` render three
+aligned panels with a shared legend and common logarithmic error scale.
+`Full range` shows 0.4–1.6; `Near one` shows 0.85–1.15 and adjusts the shared
+vertical display range. Zoom never recalculates any curve's normalization.
+Legend buttons emphasize a series without removing the others. Pointer hover,
+tap/click, or arrow keys inspect the nearest computed exponent simultaneously
+in all three datasets; click pins or unpins a point, and Escape clears it.
+The default has no cursor or numerical overlay. There is no slider or playback.
+English and Chinese use the same data and interaction, with system-theme colors.
+
+WSD minima lie at 0.875–0.925 on this grid. Some occur at the allowed `A1=1e5`
+upper bound, so the minima describe this bounded, finite-window surrogate
+comparison rather than an independently measured physical kernel exponent.
+The independent audit recomputed all 147 selected original-FFT objectives and
+reported metrics; its largest relative objective discrepancy was below
+`7.12e-10`.
+
+Reproduce the export from its bundled inputs, from the enclosing repository root:
+
+```sh
+./.venv/bin/python output/sites/power-laws-standalone/tools/generate_qk_profiles.py
+./.venv/bin/python output/sites/power-laws-standalone/tools/generate_qk_profiles.py --verify
+```
+
+Refreshing the bundled inputs additionally requires the completed research
+analysis directory and its source identities:
+
+```sh
+./.venv/bin/python output/sites/power-laws-standalone/tools/generate_qk_profiles.py --refresh-inputs output/analysis/qk-profile-124m-three-datasets-20261129
+```
+
+The exporter validates the frozen CSV hashes, shared grid, metric populations,
+minima, selected-fit convergence, and audit provenance before writing the JSON.
+It reproduces the visualization payload, not the original optimization or audit.
+
 ## Multi-checkpoint 8-1-1 decay
 
 `dist/assets/data/checkpoint-decay.json` contains the authors’ 124M nanoGPT
