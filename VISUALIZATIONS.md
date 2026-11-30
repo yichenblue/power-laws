@@ -39,8 +39,9 @@ adjusted to make them coincide.
   metadata records point selection and hashes.
 - Surrogate: the saved seven-parameter 8-1-1 fit, including freely fitted
   `q_K = 0.9890456795873844`; all parameters are frozen for WSD prediction.
-  This is distinct from the later static panels' fixed-`q_K=1` comparison and
-  its reported RMSE. No new fit or experiment was performed for the animation.
+  This is distinct from the fixed-`q_K=1` comparison and its RMSE, retained
+  in the experimental-details disclosure. No new fit or experiment was
+  performed for the animation.
 - Original renderer/data loader:
   `iclr2027/experiments/experiments/nanogpt_local/plot_e2e_sgd_b16_free_q_figure1_panels_300m_v001.py`
   in the enclosing research repository.
@@ -52,8 +53,10 @@ not another measured variable. Reduced-motion preference replaces animated
 transitions with direct stage changes. Hover/keyboard inspection identifies
 nearest plotted points rather than inventing interpolated measurements.
 
-The later two-clock static comparison and the no-JavaScript fallback use exactly
-the same observations. Reproduce them from the enclosing research repository:
+The no-JavaScript fallback and the archived two-clock static comparison use
+exactly the same observations. The latter is no longer embedded in the article;
+the fixed-exponent fit/transfer/profile triptych is also no longer embedded.
+Reproduce the clock assets from the enclosing research repository:
 
 ```sh
 ./.venv/bin/python output/sites/power-laws-standalone/tools/render_clock_static.py output/sites/power-laws-standalone/dist/assets/data/training-clock.json
@@ -74,33 +77,36 @@ The 49 fixed values of `q_K` range from 0.4 to 1.6 in increments of 0.025.
 At each value, six nuisance parameters are fitted only to the original
 9,919-point 8-1-1 fitting window, minimizing Huber loss of log validation-CE
 residuals with threshold 0.001 and equal observation weights. The complete
-schedule history from `T=0` is retained. The same fitted parameters then predict
-WSD with either learning-rate decay or batch-size growth. Neither WSD curve
-participates in fitting or candidate selection.
+schedule history from `T=0` is retained. The original WSD transfer metrics
+remain in the bundled CSV and JSON for provenance, but the interface displays
+only the 8-1-1 curve. WSD observations do not participate in fitting or candidate
+selection.
 
-The displayed errors evaluate the post-fork tails, including their shared
-checkpoint: 4,130 evaluations for 8-1-1 and 7,755 for each WSD implementation.
+The displayed errors evaluate the 8-1-1 post-fork tail, including its checkpoint:
+4,130 evaluations per dataset.
 Each curve is divided by its own minimum mean Huber loss over all 49 computed
 exponents. Raw errors and the full-window fitting objective remain available in
 the bundled inputs; no smoothing or new optimization occurs during export.
-The orange tail-error minimum need not equal the full-window fitting minimum.
+The orange tail-error minima are 1.025, 0.925, and 0.975 for OpenWebText, FineWeb,
+and peS2o respectively. They need not equal the full-window fitting minima,
+which are 1.025, 0.950, and 1.000.
 These grid profiles also remain distinct from the article's original
 seven-parameter free-fit table, whose three 124M results selected starts by
 log-residual sum of squares after Huber optimization.
 
 `dist/assets/js/qk-profile.js` and `dist/assets/css/qk-profile.css` render three
-aligned panels with a shared legend and common logarithmic error scale.
+aligned panels, each containing one orange 8-1-1 curve, with a shared static
+legend and common logarithmic error scale.
 `Full range` shows 0.4–1.6; `Near one` shows 0.85–1.15 and adjusts the shared
 vertical display range. Zoom never recalculates any curve's normalization.
-Legend buttons emphasize a series without removing the others. Pointer hover,
-tap/click, or arrow keys inspect the nearest computed exponent simultaneously
+There are no series-selection buttons. Pointer hover, tap/click, or arrow keys
+inspect the nearest computed exponent simultaneously
 in all three datasets; click pins or unpins a point, and Escape clears it.
 The default has no cursor or numerical overlay. There is no slider or playback.
 English and Chinese use the same data and interaction, with system-theme colors.
 
-WSD minima lie at 0.875–0.925 on this grid. Some occur at the allowed `A1=1e5`
-upper bound, so the minima describe this bounded, finite-window surrogate
-comparison rather than an independently measured physical kernel exponent.
+The displayed minima describe a bounded, finite-window surrogate comparison
+rather than an independently measured physical kernel exponent.
 The independent audit recomputed all 147 selected original-FFT objectives and
 reported metrics; its largest relative objective discrepancy was below
 `7.12e-10`.
@@ -122,6 +128,48 @@ analysis directory and its source identities:
 The exporter validates the frozen CSV hashes, shared grid, metric populations,
 minima, selected-fit convergence, and audit provenance before writing the JSON.
 It reproduces the visualization payload, not the original optimization or audit.
+
+## Token rank-frequency curves in the training corpora
+
+`dist/assets/data/corpus-zipf.json` contains exact GPT-2 token counts from the
+complete frozen OpenWebText, FineWeb sample-10BT, and peS2o V2 s2orc training
+streams used for the 124M experiments. Each stream contains 2,500,000,256 token
+positions. These are the experiment's frozen training corpora, not the full
+public datasets or the sequence of contexts sampled by the training tape.
+End-of-text token ID 50256 is included in the counts and denominator.
+
+`source/data/corpus-zipf/{owt,fineweb,pes2o}.npz` stores the complete 50,257-entry
+token-ID count vectors. `provenance.json` records source revisions, corpus and
+count-file SHA256 hashes, and count-total checks. The complete input byte streams
+were hashed during counting and matched their frozen identities. The observed
+type counts are 50,138, 50,068, and 49,949 respectively; zero-count types are
+omitted from the logarithmic plot. Frequencies are counts divided by the complete
+stream length, sorted by descending count with token ID breaking ties.
+
+`dist/assets/js/corpus-zipf.js` and `dist/assets/css/corpus-zipf.css` render three
+panels with shared log–log axes and a static legend. The dashed reference is
+`p(r)=1/(H_V*r)`, with `H_V=sum(1/j, j=1..V)` and `V=50257`; its normalization
+does not depend on the observed curve. No Zipf exponent is fitted, and these
+token frequencies do not identify the surrogate memory exponent.
+
+Hovering, tapping/clicking, or using Left/Right inspects the same integer rank
+across all three corpora. A click pins or unpins the rank; Escape or the clear
+button resets it. Home/End select the first/last rank, and Shift+Arrow moves by
+approximately 10% of the current rank. Narrow screens allow horizontal scrolling.
+The plot has no zoom, slider, or playback. The drawn path samples ranks according
+to screen resolution, while readouts use the exact count at every integer rank;
+no frequency smoothing or interpolation is used for the values.
+
+Rebuild or verify the JSON from the bundled counts, without rereading the large
+training streams:
+
+```sh
+./.venv/bin/python output/sites/power-laws-standalone/tools/generate_corpus_zipf.py
+./.venv/bin/python output/sites/power-laws-standalone/tools/generate_corpus_zipf.py --verify
+```
+
+`--refresh` additionally recounts and verifies the original frozen local training
+bins; it does not download data or run training.
 
 ## Multi-checkpoint 8-1-1 decay
 

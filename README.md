@@ -50,7 +50,7 @@ Deploy standalone article 工作流。页面已设置独立地址的 canonical �
 ## 保留功能
 
 中英文切换、响应式目录与当前章节提示、折叠推导、数学公式、
-论文链接悬停与复制、随系统自动切换的深浅主题、可选阶段的训练时钟动画、可旋转的曲率与梯度更新图、谱权重联动图、forcing／单次 memory response／SGD loss 实验联动图、可点击的 forcing–memory 相图，多 checkpoint 8-1-1 实测 loss／learning rate 联动图，按区域或边界选择代表例的 preserve／change／destroy schedule 相图，以及三个 124M 数据集的 memory exponent 扫描三联图。
+论文链接悬停与复制、随系统自动切换的深浅主题、可选阶段的训练时钟动画、可旋转的曲率与梯度更新图、谱权重联动图、forcing／单次 memory response／SGD loss 实验联动图、可点击的 forcing–memory 相图，多 checkpoint 8-1-1 实测 loss／learning rate 联动图，按区域或边界选择代表例的 preserve／change／destroy schedule 相图，以及三个 124M 数据集的 memory exponent 扫描与训练语料 token 频率三联图。
 动画默认暂停，支持播放／暂停、重播和进度拖动；减少动画偏好下按阶段直接切换。
 互动图的数据、脚本和静态替代图均随页面打包，原 GIF 保留存档。
 页面不提供手动主题按钮，也不会读取之前保存的手动主题偏好。
@@ -59,7 +59,8 @@ Deploy standalone article 工作流。页面已设置独立地址的 canonical �
 多 checkpoint 图支持选择训练分叉点、放大、读取实测点和重播；loss 未作平滑，
 learning rate 显示实际 schedule 的分段平均值。可复现的精简输入随 source/data/checkpoint-decay/ 打包。
 Schedule 相图沿用论文原始矢量图，固定显示 IM 的 qK=1.45，默认选择 preserved 代表点。点击六个区域或边界可载入代表参数；始终可见的 theta 与 q0 两个滑条可继续调整参数，并联动点位、区域状态及 clean excess loss、label-noise gap、总 excess loss 渐近示意。支持键盘操作，不提供 Memory 下拉框或固定指数开关。
-Memory exponent 扫描图支持统一放大到 1 附近、突出显示指定误差曲线，以及在三个数据集中同步读取同一个扫描点；没有时间滑条或自动播放。每条曲线始终除以自身在全部 49 个扫描点上的最小误差，缩放不改变归一化。原始扫描 CSV 与来源记录保存在 source/data/qk-profiles/，由 tools/generate_qk_profiles.py 导出 dist/assets/data/qk-profiles-124m.json；导出不重新拟合或平滑。
+Memory exponent 扫描图的每个面板仅显示橙色 8-1-1 尾部误差曲线，使用静态图例；支持统一放大到 1 附近，以及在三个数据集中同步读取同一个扫描点，没有曲线选择按钮、时间滑条或自动播放。每条曲线始终除以自身在全部 49 个扫描点上的最小误差，缩放不改变归一化。原始扫描 CSV 与来源记录保存在 source/data/qk-profiles/，由 tools/generate_qk_profiles.py 导出 dist/assets/data/qk-profiles-124m.json；导出不重新拟合或平滑。CSV 和 JSON 中的 WSD 结果保留供追溯，不在此图显示。
+Token 频率图使用三个冻结的 2.5B-token 训练语料的完整 GPT-2 计数，包含文档结束 token；双对数坐标中显示实际频率与归一化的 1/r 参照，不拟合 Zipf 指数。支持悬停、点选和键盘同步读取同一排名，点选可固定或取消固定，Escape 或清除按钮取消选点；移动端可横向滑动。精简计数与来源记录保存在 source/data/corpus-zipf/，由 tools/generate_corpus_zipf.py 导出 dist/assets/data/corpus-zipf.json。
 互动图的模型、数据来源和复现命令见 VISUALIZATIONS.md。
 
 ## 来源与许可

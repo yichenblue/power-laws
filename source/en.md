@@ -19,8 +19,8 @@ read_time: true
 reading_guide:
   # Approximate prose-reading times at the site's 160 words/minute.
   # Excludes mathematical source; optional details are counted separately.
-  main_minutes: 26
-  optional_minutes: 15
+  main_minutes: 25
+  optional_minutes: 16
   sections:
     - title: "1. Where power-law decay comes from"
       id: where-power-law-decay-comes-from
@@ -831,16 +831,7 @@ We first compare two implementations of the same ratio path: we lower the learni
 
 We made this comparison with a 300M LLM trained using plain SGD on 6.5B OpenWebText tokens. All runs share the first 80% of the token budget, then branch from the same checkpoint for the remaining 20%. In the fixed-batch runs, WSD lowers the learning rate gradually over that tail, while 8-1-1 uses two lower-rate stages of 10% each. If intrinsic time and the ratio path capture the main schedule effects, each learning-rate/batch-size pair should follow nearly the same loss curve.
 
-<figure id="training-clock-comparison" class="research-clock-comparison">
-  <div class="research-clock-comparison__legend" aria-label="Curve legend"><span style="--curve:#2166AC">WSD · LR</span><span style="--curve:#8DB9D8">WSD · Batch</span><span style="--curve:#D66A00">8-1-1 · LR</span><span style="--curve:#F2B678">8-1-1 · Batch</span></div>
-  <div class="research-clock-comparison__panels">
-    <a href="./assets/images/training-clock-step.svg" aria-label="Enlarge optimizer-step comparison"><img src="./assets/images/training-clock-step.svg" alt="Each learning-rate/batch-size pair separates when compared by optimizer step." loading="lazy" decoding="async"></a>
-    <a href="./assets/images/training-clock-intrinsic.svg" aria-label="Enlarge intrinsic-time comparison"><img src="./assets/images/training-clock-intrinsic.svg" alt="Each blue WSD pair and orange 8-1-1 pair nearly overlaps in intrinsic time." loading="lazy" decoding="async"></a>
-  </div>
-  <figcaption>The same validation measurements on two clocks. Dotted lines mark the shared checkpoint; gray shows the common training prefix.</figcaption>
-</figure>
-
-In the left panel, the two blue WSD curves are separated when plotted against optimizer step; in the right panel, they nearly coincide in intrinsic time. The two orange 8-1-1 curves show the same change. The two implementations need different numbers of updates to process the same data, so comparing them directly by step misaligns their training progress.
+The opening interactive figure shows the result: each WSD pair and each 8-1-1 pair separates when plotted against optimizer step, but nearly coincides in intrinsic time. The two implementations need different numbers of updates to process the same data, so comparing them directly by step misaligns their training progress.
 
 Blue and orange do not collapse onto a single curve because WSD and 8-1-1 follow different \\(r(T)\\) paths. In these runs, the comparison shows that changing either learning rate or batch size can implement the same path and produce very similar loss responses.
 
@@ -868,22 +859,9 @@ The formula follows the earlier structure, adding a baseline to the surviving ef
 
 These components are fitted from loss curves. The baseline is not a separately measured noise-free trajectory, and the source amplitudes \\(A_0,A_1\\) are not fixed by \\(L_\infty,A_{\mathcal F}\\).
 
-The opening animation uses a freely fitted \\(q_{\mathcal K}\\). For the comparison below, we set \\(q_{\mathcal K}=1\\) as a simplification because the free fits shown below give memory exponents close to one across datasets and model sizes. We fit the other six parameters to measured validation loss from the fixed-batch 8-1-1 run. Then we freeze every parameter and replace only the ratio path with WSD's. No WSD loss after the branch point enters the fit.
+For the opening interactive figure, we fit all seven parameters, including \\(q_{\mathcal K}\\), to validation loss from the fixed-batch 8-1-1 run. We then freeze every parameter and replace only the ratio path with WSD's. No WSD loss after the branch point enters the fit.
 
-In the left panel below, the surrogate fits the two stepwise drops of 8-1-1. Replacing the ratio path with WSD's produces the gradually accelerating decline in the middle panel, following the measured loss. Before the dotted line, the runs share the same training history; the WSD tail after that line is the test of prediction across schedules.
-
-The RMSE is \\(1.31\times10^{-3}\\) nats/token for the 8-1-1 fit. With all parameters fixed, the prediction RMSE on the WSD tail after the branch point is \\(1.58\times10^{-3}\\).
-
-<figure>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;align-items:end;">
-    <img src="./assets/images/main-fig5-fit.png" alt="Forcing–memory surrogate fitted to the 8-1-1 validation loss trajectory.">
-    <img src="./assets/images/main-fig5-transfer.png" alt="The surrogate with all parameters fixed predicts the held-out WSD validation loss trajectory without refitting.">
-    <img src="./assets/images/main-fig5-profile.png" alt="Held-out WSD prediction error as a function of the fixed memory exponent.">
-  </div>
-  <figcaption><strong>8-1-1 fit (left), WSD prediction without refitting (middle).</strong> In these two panels, the vertical dotted lines mark the shared checkpoint. Right: repeat the procedure for different fixed \(q_{\mathcal K}\), fitting the other parameters only on 8-1-1. Each error curve is divided by its own minimum across the tested exponents, so its best value is 1. WSD prediction is most accurate for exponents near one.</figcaption>
-</figure>
-
-The right panel further checks how sensitive this prediction is to the choice of memory exponent. The normalized prediction error is smallest when \\(q_{\mathcal K}\\) is close to one. This compares predictive performance across exponents; it does not independently measure the true memory exponent.
+The surrogate captures the two stepwise drops of 8-1-1. With WSD's ratio path, it predicts the gradually accelerating decline in the measured loss. The runs share a training prefix, so the test of prediction across schedules is the WSD tail after the branch point.
 
 A learning-curve model should earn our confidence by predicting what happens when training changes.
 {: .research-takeaway #prediction-takeaway}
@@ -895,7 +873,7 @@ A learning-curve model should earn our confidence by predicting what happens whe
 
 **Surrogate parameters.** The seven parameters are the loss floor \\(L_\infty\\), forcing amplitude \\(A_{\mathcal F}\\), source amplitudes \\(A_0,A_1\\), memory time-scale parameter \\(c_{\mathcal K}\\), and exponents \\(q_{\mathcal F},q_{\mathcal K}\\). The approximation separates the effective response as \\(K(n,s)\approx J(T_s)k(T_n-T_s)\\), where \\(J\\) is the source amplitude and \\(k\\) the propagation kernel.
 
-With \\(q_{\mathcal K}=1\\), the other six parameters are fitted only to original, unsmoothed 8-1-1 measurements; no WSD loss after the branch point enters the fit. The exponent scan repeats this procedure for each fixed exponent and evaluates the resulting WSD prediction error.
+**Fixed-exponent check.** We also fix \\(q_{\mathcal K}=1\\) in the 300M experiment, motivated by the near-one free fits across datasets and model sizes reported in the next section. Fitting the other six parameters to the original, unsmoothed 8-1-1 measurements gives an RMSE of \\(1.31\times10^{-3}\\) nats/token. Freezing all parameters and replacing only the ratio path with WSD's gives a prediction RMSE of \\(1.58\times10^{-3}\\) nats/token on its post-branch tail, which does not enter the fit. These errors belong to the fixed-exponent check; the opening interactive figure uses the free fit.
 
 **Hybrid Muon.** A short calibration selected a different clock and ratio for those runs: \\(\widetilde T=\sum_t\eta_t^2\\) and \\(\widetilde r=B/\eta^2\\). Those calibrated quantities brought its paired curves together as well.
 
@@ -913,21 +891,21 @@ With all seven parameters fitted using only the 8-1-1 curves, the original fits 
 | peS2o V2 s2orc full text, 124M, 2.5B tokens | 0.995 | 0.365 |
 | OpenWebText, 300M, 6.5B tokens | 0.989 | 0.291 |
 
-We now repeat the fixed-exponent scan for the three 124M datasets: refit six parameters on 8-1-1 at each \\(q_{\mathcal K}\\), then freeze them to predict both WSD implementations.
+We next perform a fixed-exponent scan for the three 124M datasets, refitting the other six parameters on 8-1-1 at each \\(q_{\mathcal K}\\). The curves below show how the 8-1-1 tail error changes with the assumed exponent.
 
 <figure class="qk-profile research-interactive-figure" id="qk-profile-explorer" data-qk-profile data-lang="en" data-src="./assets/data/qk-profiles-124m.json">
   <div class="qk-profile__mount"></div>
-  <figcaption><strong>How the assumed exponent affects fitting and prediction.</strong> Orange: 8-1-1; blue: the two WSD implementations. Errors are mean Huber losses on log validation-CE residuals after the shared checkpoint, normalized by each curve's own minimum over the tested exponents.</figcaption>
+  <figcaption><strong>Sensitivity of the 8-1-1 fit to the memory exponent.</strong> Each orange curve shows the mean Huber loss on log validation-CE residuals in the 8-1-1 tail, including the checkpoint, divided by its own minimum over the tested exponents.</figcaption>
 </figure>
 
-WSD prediction is best at \\(q_{\mathcal K}=0.875\\)–\\(0.925\\), slightly below one. Some minima occur where \\(A_1\\) reaches its allowed upper bound of \\(10^5\\), so their locations are conditional on the fitting range.
+The 8-1-1 tail-error minima occur at \\(q_{\mathcal K}=1.025,\,0.925,\,0.975\\) for OpenWebText, FineWeb, and peS2o, respectively. All three lie close to one.
 
 <details markdown="1">
 <summary><strong>Fitting objective, tail errors, and scan minima</strong></summary>
 
-The scan fixes \\(q_{\mathcal K}\\) from 0.4 to 1.6 in increments of 0.025. At each value, we minimize Huber loss on log validation-CE residuals over the original 8-1-1 fitting window, using a Huber threshold of \\(10^{-3}\\) and equal weight for each recorded evaluation. WSD observations do not enter parameter fitting or selection.
+The scan fixes \\(q_{\mathcal K}\\) from 0.4 to 1.6 in increments of 0.025. At each value, we minimize Huber loss on log validation-CE residuals over the original 8-1-1 fitting window, using a Huber threshold of \\(10^{-3}\\) and equal weight for each recorded evaluation.
 
-The plot evaluates the post-checkpoint tails, including the shared checkpoint. Because this is only part of the 8-1-1 fitting window, the minimum of the orange curve can differ from the minimum of the full fitting objective. For OpenWebText, FineWeb, and peS2o respectively, the full-window grid minima are \\(1.025,\,0.950,\,1.000\\); the orange tail-error minima are \\(1.025,\,0.925,\,0.975\\).
+The plot evaluates the 8-1-1 tail after the checkpoint, including the checkpoint itself. Because this is only part of the fitting window, the minimum of the orange curve can differ from the minimum of the full fitting objective. For OpenWebText, FineWeb, and peS2o respectively, the full-window grid minima are \\(1.025,\,0.950,\,1.000\\); the orange tail-error minima are \\(1.025,\,0.925,\,0.975\\).
 
 Each plotted error curve is divided by its own minimum over the tested grid, so the figure compares sensitivity to the exponent rather than absolute error across datasets.
 
@@ -936,6 +914,22 @@ The earlier table retains the original seven-parameter free fits. The three orig
 </details>
 
 When \\(q_{\mathcal K}=1\\), the surrogate's kernel decays as \\(1/(T-u)\\) over sufficiently long time intervals. This is the boundary described earlier between a finite cumulative response and one that keeps growing; at the boundary, the accumulated response to equal-strength injections grows logarithmically. These fitted response exponents therefore sit close to the theoretical LM/IM boundary.
+
+The following plot compares token frequencies in those same three training corpora.
+
+<figure class="corpus-zipf research-interactive-figure" id="corpus-zipf-explorer" data-corpus-zipf data-lang="en" data-src="./assets/data/corpus-zipf.json">
+  <div class="corpus-zipf__mount"></div>
+  <figcaption><strong>Token frequency versus rank on log–log axes:</strong> exact GPT-2 counts from each frozen 2.5B-token training corpus, including end-of-text markers. The dashed line is a normalized 1/r reference, not a fitted curve.</figcaption>
+</figure>
+
+<details markdown="1">
+<summary><strong>Token counts and the Zipf reference</strong></summary>
+
+We count all 2,500,000,256 token positions in each frozen OpenWebText, FineWeb sample-10BT, and peS2o V2 s2orc training corpus. Frequency is count divided by this total, including end-of-text tokens; ranks sort counts from largest to smallest. Unobserved token types are omitted from the logarithmic plot.
+
+The reference is \\(p(r)=1/(H_V r)\\), where \\(H_V=\sum_{j=1}^{V}1/j\\) and the GPT-2 vocabulary size is \\(V=50{,}257\\). The [count data and source hashes](./assets/data/corpus-zipf.json) preserve the corpus identities. This comparison does not determine the memory exponent \\(q_{\mathcal K}\\).
+
+</details>
 
 One possible explanation is that different text corpora share statistical structure, giving the model's noise responses similar decay patterns. Another is that representation learning and optimization gradually shape similar effective spectra, bringing the memory exponent close to one. In future work, we will test these conjectures and study how data and training dynamics together affect \\(q_{\mathcal K}\\) in LLMs, and why it is close to one in these experiments.
 

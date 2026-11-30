@@ -28,8 +28,10 @@
   <link rel="stylesheet" href="./assets/css/spectral-examples.css?v=20261127-spectra">
   <link rel="stylesheet" href="./assets/css/checkpoint-decay.css?v=20261126">
   <link rel="stylesheet" href="./assets/css/schedule-explorer.css?v=20261129-sliders">
-  <link rel="stylesheet" href="./assets/css/qk-profile.css?v=20261129">
-  <script src="./assets/js/qk-profile.js?v=20261129" defer></script>
+  <link rel="stylesheet" href="./assets/css/qk-profile.css?v=20261130-811">
+  <script src="./assets/js/qk-profile.js?v=20261130-811" defer></script>
+  <link rel="stylesheet" href="./assets/css/corpus-zipf.css?v=20261130">
+  <script src="./assets/js/corpus-zipf.js?v=20261130" defer></script>
   <script src="./assets/js/rapid-target.js?v=20261127-guides" defer></script>
   <script src="./assets/js/spectral-examples.js?v=20261129-loglog" defer></script>
   <script src="./assets/js/checkpoint-decay.js?v=20261126" defer></script>
@@ -51,7 +53,7 @@
       <div class="page__inner-wrap">
         <header id="article-start" tabindex="-1">
           <h1 class="page__title">学习曲线何时遵循幂律？</h1>
-          <p class="reading-guide-note">正文约 24 分钟；可选内容约 14 分钟</p>
+          <p class="reading-guide-note">正文约 23 分钟；可选内容约 15 分钟</p>
         </header>
         <aside class="reading-guide" aria-label="文章导航">
           <details class="reading-guide__disclosure" open>
@@ -795,16 +797,7 @@ aT^{-q_{\mathcal K}}\!\left[1+q_{\mathcal K}\displaystyle\int_1^T u^{-\vartheta}
 
 <p>我们用普通 SGD，在 6.5B 个 OpenWebText token 上训练了一个 300M 的 LLM，进行了这一比较。所有运行共享前 80% 的 token 预算，然后从同一个 checkpoint 分支，使用剩下的 20%。在固定 batch size 的运行中，WSD 在最后这段训练中逐渐降低 learning rate，而 8-1-1 则分为两个 learning rate 更低的阶段，每个阶段占 10%。如果 intrinsic time 和比值路径捕捉到了 schedule 的主要影响，那么每组 learning rate／batch size 配对的运行都应沿着近乎相同的 loss 曲线前进。</p>
 
-<figure id="training-clock-comparison" class="research-clock-comparison">
-  <div class="research-clock-comparison__legend" aria-label="曲线图例"><span style="--curve:#2166AC">WSD · LR</span><span style="--curve:#8DB9D8">WSD · Batch</span><span style="--curve:#D66A00">8-1-1 · LR</span><span style="--curve:#F2B678">8-1-1 · Batch</span></div>
-  <div class="research-clock-comparison__panels">
-    <a href="./assets/images/training-clock-step.svg" aria-label="放大 optimizer step 对照图"><img src="./assets/images/training-clock-step.svg" alt="以 optimizer step 比较时，每组 learning rate／batch size 配对的曲线相互分离。" loading="lazy" decoding="async" /></a>
-    <a href="./assets/images/training-clock-intrinsic.svg" aria-label="放大 intrinsic time 对照图"><img src="./assets/images/training-clock-intrinsic.svg" alt="换成 intrinsic time 后，蓝色 WSD 与橙色 8-1-1 各自成对接近重合。" loading="lazy" decoding="async" /></a>
-  </div>
-  <figcaption>同一组 validation loss，采用两种时钟。虚线标记共享 checkpoint，灰色曲线表示共同的训练前缀。</figcaption>
-</figure>
-
-<p>先看蓝色的两条 WSD 曲线：左图以 optimizer step 为横轴时，它们相互分离；右图换成 intrinsic time 后，它们便近乎重合。橙色的两条 8-1-1 曲线也出现了同样的变化。两种实现处理相同数据所需的更新次数不同，因此直接比较 step 会错开它们的训练进程。</p>
+<p>开头的互动图展示了这一结果：以 optimizer step 为横轴时，WSD 和 8-1-1 各自的两种实现相互分离；换成 intrinsic time 后，每组配对曲线便近乎重合。两种实现处理相同数据所需的更新次数不同，因此直接比较 step 会错开它们的训练进程。</p>
 
 <p>蓝色与橙色并没有合成同一条曲线，因为 WSD 与 8-1-1 采用了不同的 \(r(T)\) 路径。这个比较说明，在这些运行中，同一条路径可以通过改变 learning rate 或 batch size 来实现，并产生非常相近的 loss 响应。</p>
 
@@ -831,22 +824,9 @@ aT^{-q_{\mathcal K}}\!\left[1+q_{\mathcal K}\displaystyle\int_1^T u^{-\vartheta}
 
 <p>这些分量由 loss 曲线拟合得到；baseline 并不是单独测出的无噪声轨迹，噪声源幅度 \(A_0,A_1\) 也不由 \(L_\infty,A_{\mathcal F}\) 固定。</p>
 
-<p>开头动图中的 \(q_{\mathcal K}\) 自由参与拟合。下面的比较取 \(q_{\mathcal K}=1\) 作为简化，因为后文展示的自由拟合在不同数据集和模型大小下，都给出了接近 1 的 memory exponent。我们用固定 batch size 的 8-1-1 运行所测得的 validation loss 拟合其余六个参数，随后固定所有参数，仅将比值路径替换为 WSD 的路径。拟合过程中没有使用 WSD 分叉后的 loss。</p>
+<p>开头互动图中的全部七个参数，包括 \(q_{\mathcal K}\)，都由固定 batch size 的 8-1-1 运行所测得的 validation loss 拟合。随后固定所有参数，仅将比值路径替换为 WSD 的路径。拟合过程中没有使用 WSD 分叉后的 loss。</p>
 
-<p>下面左图中，surrogate 拟合了 8-1-1 的两次阶梯式下降。换入 WSD 的比值路径后，中图的预测就变成了逐渐加快下降的曲线，并跟随了实测 loss。点线之前，两次运行共享同一段训练历史；真正检验跨 schedule 预测的是点线之后的 WSD 尾段。</p>
-
-<p>8-1-1 拟合的 RMSE 为 \(1.31\times10^{-3}\) nats/token。固定所有参数后，对 WSD 分叉后尾段的预测 RMSE 为 \(1.58\times10^{-3}\)。</p>
-
-<figure>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;align-items:end;">
-    <img src="./assets/images/main-fig5-fit.png" alt="对 8-1-1 validation loss 轨迹拟合 forcing–memory surrogate。" />
-    <img src="./assets/images/main-fig5-transfer.png" alt="固定所有参数后的 surrogate 在不重新拟合的情况下，预测留出的 WSD validation loss 轨迹。" />
-    <img src="./assets/images/main-fig5-profile.png" alt="WSD 留出预测误差随所固定的 memory exponent 变化。" />
-  </div>
-  <figcaption><strong>8-1-1 拟合（左），不重新拟合的 WSD 预测（中）。</strong> 这两幅图中的竖直点线标记共同的 checkpoint。右：固定不同的 \(q_{\mathcal K}\)，重复上述过程，其余参数仅用 8-1-1 拟合。每条误差曲线都除以自身在所测试指数中的最小值，因此其最佳值为 1。WSD 预测在指数接近 1 时最准确。</figcaption>
-</figure>
-
-<p>右图进一步检查这一预测对 memory exponent 的选择有多敏感。归一化预测误差在 \(q_{\mathcal K}\) 接近 1 时最小。这里比较的是不同 exponent 的预测表现，并不是独立测出了真实的 memory exponent。</p>
+<p>Surrogate 拟合了 8-1-1 的两次阶梯式下降。换入 WSD 的比值路径后，它预测出逐渐加快的下降，并跟随了实测 loss。两次运行共享同一段训练前缀，因此真正检验跨 schedule 预测的是分叉后的 WSD 尾段。</p>
 
 <p class="research-takeaway" id="prediction-takeaway">一个学习曲线模型，应当通过预测训练发生变化后的结果来赢得我们的信任。</p>
 
@@ -857,7 +837,7 @@ aT^{-q_{\mathcal K}}\!\left[1+q_{\mathcal K}\displaystyle\int_1^T u^{-\vartheta}
 
   <p><strong>Surrogate 参数。</strong>七个参数分别是 loss floor \(L_\infty\)、forcing 项幅度 \(A_{\mathcal F}\)、噪声源幅度 \(A_0,A_1\)、memory 项的时间尺度参数 \(c_{\mathcal K}\)，以及指数 \(q_{\mathcal F},q_{\mathcal K}\)。这一近似将有效响应分离为 \(K(n,s)\approx J(T_s)k(T_n-T_s)\)，其中 \(J\) 是噪声源幅度，\(k\) 是传播 kernel。</p>
 
-  <p>当 \(q_{\mathcal K}=1\) 时，其余六个参数只用原始、未平滑的 8-1-1 测量值拟合；拟合中没有使用 WSD 分叉后的 loss。指数扫描图对每个固定指数重复这一过程，并评估由此得到的 WSD 预测误差。</p>
+  <p><strong>固定指数的补充检验。</strong>在 300M 实验中，我们也将 \(q_{\mathcal K}=1\) 固定，依据是下一节报告的跨数据集、模型大小的自由拟合结果都接近 1。其余六个参数只用原始、未平滑的 8-1-1 测量值拟合，RMSE 为 \(1.31\times10^{-3}\) nats/token。随后冻结所有参数，仅将比值路径替换为 WSD 的路径，在未参与拟合的分叉后尾段上，预测 RMSE 为 \(1.58\times10^{-3}\) nats/token。这两项误差属于固定指数的检验；开头互动图使用的是自由拟合结果。</p>
 
   <p><strong>Hybrid Muon。</strong>一次简短的校准为这些运行选出了不同的时钟和比值：\(\widetilde T=\sum_t\eta_t^2\) 和 \(\widetilde r=B/\eta^2\)。这些经校准的量同样使其配对曲线靠拢。</p>
 
@@ -899,21 +879,21 @@ aT^{-q_{\mathcal K}}\!\left[1+q_{\mathcal K}\displaystyle\int_1^T u^{-\vartheta}
   </tbody>
 </table>
 
-<p>接下来，对三个 124M 数据集重复固定指数扫描：在每个 \(q_{\mathcal K}\) 下，只用 8-1-1 重新拟合其余六个参数，再冻结它们，预测两种 WSD 实现。</p>
+<p>接下来，对三个 124M 数据集进行固定指数扫描：在每个 \(q_{\mathcal K}\) 下，用 8-1-1 重新拟合其余六个参数，观察 8-1-1 尾部误差如何随指定的指数变化。</p>
 
 <figure class="qk-profile research-interactive-figure" id="qk-profile-explorer" data-qk-profile="" data-lang="zh" data-src="./assets/data/qk-profiles-124m.json">
   <div class="qk-profile__mount"></div>
-  <figcaption><strong>指定不同的指数，拟合与预测会怎样变化？</strong>橙色为 8-1-1，蓝色为两种 WSD 实现。误差为共同 checkpoint 之后 log validation CE 残差的平均 Huber loss，每条曲线除以自身在所测试指数中的最小值。</figcaption>
+  <figcaption><strong>8-1-1 拟合对 memory exponent 的敏感性。</strong>每条橙色曲线显示 8-1-1 尾部（包含 checkpoint）log validation CE 残差的平均 Huber loss，并除以自身在所测试指数中的最小值。</figcaption>
 </figure>
 
-<p>WSD 预测误差在 \(q_{\mathcal K}=0.875\)–\(0.925\) 时最低，略小于 1。部分最优点的 \(A_1\) 达到了允许的上界 \(10^5\)，因此这些最优点的位置也取决于拟合参数的取值范围。</p>
+<p>OpenWebText、FineWeb 和 peS2o 的 8-1-1 尾部误差分别在 \(q_{\mathcal K}=1.025,\,0.925,\,0.975\) 时最低，三个最优点都接近 1。</p>
 
 <details>
   <summary><strong>拟合目标、尾部误差与扫描最优点</strong></summary>
 
-  <p>扫描将 \(q_{\mathcal K}\) 从 0.4 到 1.6 按 0.025 的间隔取值。对每个值，我们在原来的 8-1-1 拟合窗口内，最小化 log validation CE 残差的 Huber loss，Huber 阈值为 \(10^{-3}\)，每个记录的 evaluation 等权。WSD 观测值不参与参数拟合或选择。</p>
+  <p>扫描将 \(q_{\mathcal K}\) 从 0.4 到 1.6 按 0.025 的间隔取值。对每个值，我们在原来的 8-1-1 拟合窗口内，最小化 log validation CE 残差的 Huber loss，Huber 阈值为 \(10^{-3}\)，每个记录的 evaluation 等权。</p>
 
-  <p>图中评估的是共同 checkpoint 之后的尾部，包含 checkpoint 本身。由于这只是 8-1-1 拟合窗口的一部分，橙色曲线的最低点可以与完整拟合目标的最低点不同。按 OpenWebText、FineWeb、peS2o 的顺序，完整窗口的网格最优点分别为 \(1.025,\,0.950,\,1.000\)，橙色尾部误差的最优点则为 \(1.025,\,0.925,\,0.975\)。</p>
+  <p>图中评估的是 8-1-1 在 checkpoint 之后的尾部，包含 checkpoint 本身。由于这只是拟合窗口的一部分，橙色曲线的最低点可以与完整拟合目标的最低点不同。按 OpenWebText、FineWeb、peS2o 的顺序，完整窗口的网格最优点分别为 \(1.025,\,0.950,\,1.000\)，橙色尾部误差的最优点则为 \(1.025,\,0.925,\,0.975\)。</p>
 
   <p>每条误差曲线都除以自身在所测试网格上的最小值，因此图中比较的是误差对指数的敏感性，而不是不同数据集之间的绝对误差。</p>
 
@@ -922,6 +902,22 @@ aT^{-q_{\mathcal K}}\!\left[1+q_{\mathcal K}\displaystyle\int_1^T u^{-\vartheta}
 </details>
 
 <p>当 \(q_{\mathcal K}=1\) 时，surrogate 中的 kernel 在足够长的时间间隔下按 \(1/(T-u)\) 消退。这正好对应前文累积响应从有限值转向持续增长的边界；在边界上，等强度注入的累积响应按对数增长。因此，这些拟合得到的响应指数都接近理论中的 LM/IM 边界。</p>
+
+<p>下图比较这三个训练语料中的 token 频率。</p>
+
+<figure class="corpus-zipf research-interactive-figure" id="corpus-zipf-explorer" data-corpus-zipf="" data-lang="zh" data-src="./assets/data/corpus-zipf.json">
+  <div class="corpus-zipf__mount"></div>
+  <figcaption><strong>双对数坐标下的 token 频率与排名：</strong>对每个冻结的 2.5B-token 训练语料完整统计 GPT-2 token，包含文档结束标记。虚线是归一化的 1/r 参照，并非拟合曲线。</figcaption>
+</figure>
+
+<details>
+  <summary><strong>Token 计数与 Zipf 参照</strong></summary>
+
+  <p>我们完整统计冻结的 OpenWebText、FineWeb sample-10BT 和 peS2o V2 s2orc 训练语料，每份包含 2,500,000,256 个 token 位置。频率是出现次数除以该总数，包含文档结束 token；排名按出现次数从高到低排列。未出现的 token 类型不进入对数图。</p>
+
+  <p>参照曲线为 \(p(r)=1/(H_V r)\)，其中 \(H_V=\sum_{j=1}^{V}1/j\)，GPT-2 词表大小为 \(V=50{,}257\)。<a href="./assets/data/corpus-zipf.json">计数数据与来源哈希</a>保留了语料的身份信息。这一比较并不能确定 memory exponent \(q_{\mathcal K}\)。</p>
+
+</details>
 
 <p>一个可能的解释是，不同文本语料共享某些统计结构，使模型中的噪声响应具有相近的衰减规律。另一种可能是，表示学习与优化过程会逐渐塑造相似的有效谱结构，使 memory exponent 靠近 1。我们将在未来的工作中检验这些猜测，研究数据与训练动力学如何共同影响 LLM 中的 \(q_{\mathcal K}\)，以及为什么它在这些实验中接近 1。</p>
 

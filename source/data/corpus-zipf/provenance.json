@@ -1,0 +1,82 @@
+{
+  "schema": "corpus-zipf-counts-v1",
+  "date": "2026-11-30",
+  "tokenizer": "GPT-2",
+  "vocabularySize": 50257,
+  "eotIncluded": true,
+  "eotTokenId": 50256,
+  "population": "Complete frozen 2.5B-token training corpus for each 124M experiment, not the entire public dataset and not a new sample.",
+  "encoding": "little-endian uint16 token IDs; encode_ordinary(text) followed by one EOT per complete document",
+  "method": "Exact chunked token-ID census; SHA256 computed over the same complete byte stream. Frequency is count divided by all tokens including EOT. Rank is descending count, with token ID as tie-breaker; zero-count types are omitted from the log-log plot.",
+  "claim": "Empirical token rank-frequency distribution; neither a fitted power-law exponent nor a measurement of q_K.",
+  "sources": [
+    {
+      "id": "owt",
+      "title": "OpenWebText",
+      "bin": ".worktrees/nanogpt30m-e2e-sgd-rpath-factorization-v001/data/openwebtext-cooldown-2p5b-v001/pretrain_train.bin",
+      "manifest": ".worktrees/nanogpt30m-e2e-sgd-rpath-factorization-v001/data/openwebtext-cooldown-2p5b-v001/metadata.json",
+      "sha256": "d718aa14fa180720cf27afe9457b9c2c0b9cc4bed3fbe4839de98b167dc61668",
+      "dataset": "Skylion007/openwebtext",
+      "revision": "79d93d786212f7344586290adb811d4ae6a1762c",
+      "bytes": 5000000512,
+      "tokenCount": 2500000256,
+      "observedTypes": 50138,
+      "eotCount": 2213962,
+      "manifest_sha256": "f8a3e1c1c1c2182d29200329c585a66bce4dfd62408ed06a79726d80e0155aa6",
+      "count_file": "owt.npz",
+      "count_file_sha256": "b8b58990a2f39edfd04bea3426a6d1b435017efbc75561351801f9be21d3c9a7",
+      "checks": {
+        "source_sha256_verified": true,
+        "count_sum_matches_source": true,
+        "token_ids_in_gpt2_vocabulary": true
+      }
+    },
+    {
+      "id": "fineweb",
+      "title": "FineWeb",
+      "bin": "iclr2027/experiments/data/fineweb-sample-10bt-2p5b-v001/pretrain_train.bin",
+      "manifest": "iclr2027/experiments/data/fineweb-sample-10bt-2p5b-v001/frozen_data_manifest.json",
+      "sha256": "57047cafb45ef6c8016a2bdc9878b9f13eef472437dbbcb77cb993d64266b620",
+      "dataset": "HuggingFaceFW/fineweb",
+      "subset": "sample-10BT",
+      "revision": "9bb295ddab0e05d785b879661af7260fed5140fc",
+      "bytes": 5000000512,
+      "tokenCount": 2500000256,
+      "observedTypes": 50068,
+      "eotCount": 3612043,
+      "manifest_sha256": "49af39248f5d8d517c4e44dce73038406b853919dede68ea7799c2f36d9dfaa3",
+      "count_file": "fineweb.npz",
+      "count_file_sha256": "27d9fa1c0d39449dfe0ce787a76f23681403dbe56f5e47e295e96fb677ea6eb4",
+      "checks": {
+        "source_sha256_verified": true,
+        "count_sum_matches_source": true,
+        "token_ids_in_gpt2_vocabulary": true,
+        "independent_fineweb_census_exact_match": true,
+        "independent_fineweb_census_source": "iclr2027/experiments/experiments/results/fineweb-real-zipf-pilot-v001/token_counts.npz",
+        "independent_fineweb_census_sha256": "69dd7226916caf323f4ee77be39aec976ba62405c33916f53f979c2ed398c944"
+      }
+    },
+    {
+      "id": "pes2o",
+      "title": "peS2o",
+      "bin": "iclr2027/experiments/data/pes2o-v2-s2orc-2p5b-v001/pretrain_train.bin",
+      "manifest": "iclr2027/experiments/data/pes2o-v2-s2orc-2p5b-v001/frozen_data_manifest.json",
+      "sha256": "52fdf59181ba94e920e297e17389fab14cdf1844402b9deece9e2a3ef7c8de4a",
+      "dataset": "allenai/peS2o",
+      "subset": "v2/s2orc",
+      "revision": "636a503e44a3ca1b58e01fb61eab0825cd574de0",
+      "bytes": 5000000512,
+      "tokenCount": 2500000256,
+      "observedTypes": 49949,
+      "eotCount": 406142,
+      "manifest_sha256": "60f1292ff1f5ef377be6559ed66d91ba1f701c926aff59a8cd4995d77f812a82",
+      "count_file": "pes2o.npz",
+      "count_file_sha256": "fad56321c9aa0c252478e733c44dfb2f4d893881123ac8f106439bec7dd85d48",
+      "checks": {
+        "source_sha256_verified": true,
+        "count_sum_matches_source": true,
+        "token_ids_in_gpt2_vocabulary": true
+      }
+    }
+  ]
+}
