@@ -58,7 +58,7 @@ Deploy standalone article 工作流。页面已设置独立地址的 canonical �
 
 多 checkpoint 图支持选择训练分叉点、放大、读取实测点和重播；loss 未作平滑，
 learning rate 显示实际 schedule 的分段平均值。可复现的精简输入随 source/data/checkpoint-decay/ 打包。
-Schedule 相图沿用论文原始矢量图，点击区域或边界即可查看对应代表点的 clean excess loss、label-noise gap 和总 excess loss 渐近示意。LM／IM 各有六个代表例，支持键盘切换；不再提供参数拖动、连续滑条或固定指数开关。
+Schedule 相图沿用论文原始矢量图，固定显示 IM 的 qK=1.45，默认选择 preserved 代表点。点击六个区域或边界可载入代表参数；始终可见的 theta 与 q0 两个滑条可继续调整参数，并联动点位、区域状态及 clean excess loss、label-noise gap、总 excess loss 渐近示意。支持键盘操作，不提供 Memory 下拉框或固定指数开关。
 互动图的模型、数据来源和复现命令见 VISUALIZATIONS.md。
 
 ## 来源与许可

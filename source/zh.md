@@ -792,7 +792,7 @@ $$
 <figure class="schedule-explorer research-interactive-figure" id="schedule-explorer" data-schedule-explorer data-map-source="./assets/images/schedule-map-paper.svg" data-lang="zh">
   <div class="schedule-explorer__fallback"><img src="./assets/images/main-fig4-schedule-map.png" alt="相图展示了 schedule 何时保持、改变或破坏 clean-label SGD 的幂律。" style="display:block;width:min(100%,570px);height:auto;margin-inline:auto;"></div>
   <div class="schedule-explorer__interactive" hidden></div>
-  <figcaption><strong>保持、改变或破坏。</strong> 点击区域或边界，查看一组代表性参数及对应的 loss 尾部。右侧曲线为渐近示意。</figcaption>
+  <figcaption><strong>保持、改变或破坏。</strong> 点击区域或边界选择示例，也可拖动滑条调整参数。右侧曲线为渐近示意。</figcaption>
 </figure>
 
 <details markdown="1">

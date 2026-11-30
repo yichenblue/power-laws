@@ -4,8 +4,8 @@
   'use strict';
   const NS='http://www.w3.org/2000/svg';
   const C={
-    en:{choose:'Choose a construction',hint:'Hover over a curve to compare the same time. Arrow keys inspect values.',swipe:'Swipe to see all three panels. ',seeds:'SGD · median of',runs:'runs',band:'Shading: middle 50% of runs.',note:'Memory here is the response to one injection.',dataSpectrum:'Data spectrum',targetSpectrum:'Target energy',mode:'Mode j',spectrumNote:'First 128 modes; each spectrum is normalized at j = 1. Logarithmic y-axes.',zeroNote:'Zeros are shown separately.',spectrumAria:'Use arrow keys to inspect the same mode in both spectra.'},
-    zh:{choose:'选择构造',hint:'悬停对照同一时刻的值，也可使用方向键。',swipe:'横向滑动查看三张图。',seeds:'SGD ·',runs:'次运行中位数',band:'阴影：中间 50% 的运行。',note:'Memory 指单次注入的响应。',dataSpectrum:'数据谱',targetSpectrum:'目标能量',mode:'方向 j',spectrumNote:'前 128 个方向，首项归一为 1；纵轴为对数。',zeroNote:'零值单独标出。',spectrumAria:'可用方向键对照两张谱图中的同一方向。'}
+    en:{choose:'Choose a construction',hint:'Hover over a curve to compare the same time. Arrow keys inspect values.',swipe:'Swipe to see all three panels. ',seeds:'SGD · median of',runs:'runs',band:'Shading: middle 50% of runs.',note:'Memory here is the response to one injection.',dataSpectrum:'Data spectrum',targetSpectrum:'Target energy',mode:'Mode j',spectrumNote:'First 128 modes; each spectrum is normalized at j = 1. Log–log axes.',zeroNote:'Zeros are shown separately.',spectrumAria:'Use arrow keys to inspect the same mode in both spectra.'},
+    zh:{choose:'选择构造',hint:'悬停对照同一时刻的值，也可使用方向键。',swipe:'横向滑动查看三张图。',seeds:'SGD ·',runs:'次运行中位数',band:'阴影：中间 50% 的运行。',note:'Memory 指单次注入的响应。',dataSpectrum:'数据谱',targetSpectrum:'目标能量',mode:'方向 j',spectrumNote:'前 128 个方向，首项归一为 1；双对数坐标。',zeroNote:'零值单独标出。',spectrumAria:'可用方向键对照两张谱图中的同一方向。'}
   };
   const CASES={
     polynomial_canonical:{en:['Power-law baseline','Power-law spectrum and target give a loss close to T⁻¹⁄² before the finite-width cutoff.'],zh:['幂律基准','谱与目标都呈幂律，loss 在有限宽度截断前接近 T⁻¹⁄²。'],formula:'λⱼ = j<sup>−0.8</sup> &nbsp; |θⱼ★|² ∝ j<sup>−0.6</sup>',q:[.5,.75,.5]},
@@ -39,7 +39,8 @@
         const w=Math.max(240,svg.clientWidth),h=188,l=44,r=w-10,top=14,b=hasZeros?132:150,zeroY=151,axisY=158;
         const minimum=Math.min(...positive),maximum=Math.max(...positive),lo=Math.min(-1,Math.floor(log(minimum)+1e-10));
         const step=Math.max(1,lo< -12?Math.ceil(-lo/15)*5:Math.ceil(-lo/3)),floor=Math.floor(lo/step)*step,ymin=10**floor,ymax=maximum>1+1e-10?2:1;
-        const x=j=>l+(r-l)*(j-1)/(modes.at(-1)-1),y=v=>v===0?zeroY:b-(b-top)*(log(v)-log(ymin))/(log(ymax)-log(ymin));
+        const xMin=log(modes[0]),xSpan=log(modes.at(-1))-xMin;
+        const x=j=>l+(r-l)*(log(j)-xMin)/xSpan,y=v=>v===0?zeroY:b-(b-top)*(log(v)-log(ymin))/(log(ymax)-log(ymin));
         svg.replaceChildren();svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
         svg.setAttribute('aria-label',`${i?c.targetSpectrum:c.dataSpectrum}: ${c.spectrumNote} ${hasZeros?c.zeroNote:''} ${c.spectrumAria}`);
         const clipId=id+'-spectrum-'+i,defs=make('defs'),clip=make('clipPath',{id:clipId});clip.append(make('rect',{x:l-3,y:top-4,width:r-l+6,height:axisY-top+4}));defs.append(clip);svg.append(defs);
@@ -50,7 +51,8 @@
           svg.append(make('path',{d:`M${l-3},${b+5}l6,3M${l-3},${b+9}l6,3`,class:'rt-axis'}));
         }
         svg.append(make('line',{x1:l,x2:r,y1:axisY,y2:axisY,class:'rt-axis'}));
-        for(const j of [1,32,64,96,128])svg.append(make('line',{x1:x(j),x2:x(j),y1:axisY,y2:axisY+4,class:'rt-axis'}),make('text',{x:x(j),y:axisY+18,'text-anchor':j===1?'start':j===128?'end':'middle'},String(j)));
+        for(const j of [2,5,20,50])svg.append(make('line',{x1:x(j),x2:x(j),y1:axisY,y2:axisY+3,class:'rt-axis'}));
+        for(const j of [1,10,100])svg.append(make('line',{x1:x(j),x2:x(j),y1:axisY,y2:axisY+5,class:'rt-axis'}),make('text',{x:x(j),y:axisY+18,'text-anchor':j===1?'start':'middle'},String(j)));
         svg.append(make('text',{x:r,y:10,'text-anchor':'end',class:'se-mode-label'},c.mode));
         const plot=make('g',{'clip-path':`url(#${clipId})`}),cursor=make('g'),color=i?'rt-forcing':'rt-memory';svg.append(plot,cursor);
         const sparse=i===1&&chosen.id==='polynomial_sparse_target';
@@ -63,9 +65,9 @@
         values.forEach((v,j)=>plot.append(make('circle',{cx:x(modes[j]),cy:y(v),r:v===0?1.1:sparse?2.8:1.15,class:(v===0?'se-spectrum-zero':'se-spectrum-dot '+color)})));
         if(data.inactiveAfter){
           const k=data.inactiveAfter;plot.append(make('line',{x1:x(k+.5),x2:x(k+.5),y1:top,y2:zeroY,class:'rt-cursor'}));
-          svg.append(make('text',{x:x(k)+7,y:top+13,class:'se-gap-label'},'j > '+k+': 0'));
+          svg.append(make('text',{x:x(k)-7,y:top+13,'text-anchor':'end',class:'se-gap-label'},'j > '+k+': 0'));
         }
-        return{svg,values,modes,w,l,r,top,b,x,y,cursor,zerosPresent,color};
+        return{svg,values,modes,w,l,r,top,b,x,y,xMin,xSpan,cursor,zerosPresent,color};
       });
       renderSpectrumHover();
     }
@@ -139,7 +141,7 @@
       svg.addEventListener('keydown',e=>{if(e.key==='Escape'){hover=null;renderHover();return;}if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();let a=charts[i],min=near(variant.time,a.xmin),j=hover===null?min:near(variant.time,hover);j=e.key==='Home'?min:e.key==='End'?variant.time.length-1:Math.max(min,Math.min(variant.time.length-1,j+(e.key==='ArrowRight'?1:-1)));hover=variant.time[j];renderHover();});
     });
     spectrumSvgs.forEach((svg,i)=>{
-      function inspect(e){const a=spectrumCharts[i],rect=svg.getBoundingClientRect(),px=(e.clientX-rect.left)*a.w/rect.width;spectrumHover=px<a.l||px>a.r?null:Math.max(0,Math.min(a.modes.length-1,Math.round((px-a.l)/(a.r-a.l)*(a.modes.length-1))));renderSpectrumHover();}
+      function inspect(e){const a=spectrumCharts[i],rect=svg.getBoundingClientRect(),px=(e.clientX-rect.left)*a.w/rect.width;spectrumHover=px<a.l||px>a.r?null:near(a.modes,10**(a.xMin+(px-a.l)/(a.r-a.l)*a.xSpan));renderSpectrumHover();}
       svg.addEventListener('pointermove',inspect);svg.addEventListener('pointerdown',inspect);
       for(const event of ['pointerleave','blur'])svg.addEventListener(event,()=>{spectrumHover=null;renderSpectrumHover();});
       svg.addEventListener('keydown',e=>{if(e.key==='Escape'){spectrumHover=null;renderSpectrumHover();return;}if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const last=chosen.spectrum.mode.length-1;spectrumHover=e.key==='Home'?0:e.key==='End'?last:Math.max(0,Math.min(last,(spectrumHover??0)+(e.key==='ArrowRight'?1:-1)));renderSpectrumHover();});

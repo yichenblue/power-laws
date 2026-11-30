@@ -324,8 +324,10 @@ The clean curve includes clean-label SGD sampling effects; the gap is the
 label-noise contribution, not the entire memory term. All examples share
 `clean(1)=1` and `gap(1)=0.35`. The curves preserve the stated asymptotic powers,
 with a continuous logarithmic limit at `theta=1` in LM. `expm1` evaluates the
-integral without cancellation near that limit. The two memory presets use
-`qK=0.65` and `1.45`, avoiding the separate `qK=1` boundary.
+integral without cancellation near that limit. The shared mathematical model
+supports `qK=0.65` (LM) and `1.45` (IM), avoiding the separate `qK=1` boundary.
+The current article interface fixes and displays `qK=1.45`; it has no memory
+selector. The LM formula remains part of the model and its numerical checks.
 
 On stable decaying branches the map uses
 `qNoise=min(qK,theta+min(qK,1)-1)` and `qTotal=min(q0,qNoise)`.
@@ -347,43 +349,50 @@ dark article background; the region fills and internal diagram remain unchanged.
 `dist/assets/data/schedule-map-paper.json` records the source crop, coordinate
 transform, exact SVG anchors, and region geometry used by the overlays.
 
-Transparent filled-region and boundary hit areas select six representative
-examples in each memory regime. Selection adds a white point and projections
-to the axes without moving the underlying diagram. The initial selection is
-the LM changed example. The fixed representative parameters are:
+Transparent filled-region and boundary hit areas select six IM representative
+examples. Selection adds a white point and projections to the axes without
+moving the underlying diagram. The default is the preserved example with
+`theta=0.45`, `q0=0.35`, and fixed `qK=1.45`. The region shortcuts use:
 
-| Selected region or boundary | LM: theta, q0 (`qK=0.65`) | IM: theta, q0 (`qK=1.45`) |
+| Selected region or boundary | theta | q0 |
 | --- | --- | --- |
-| Unstable | 0.20, 0.35 | -0.15, 0.35 |
-| No positive-power decay (red edge) | 0.35, 0.35 | 0.00, 0.35 |
-| Changed | 0.50, 0.35 | 0.15, 0.35 |
-| Equal exponents (sloping boundary) | 0.70, 0.35 | 0.35, 0.35 |
-| Preserved | 0.80, 0.35 | 0.45, 0.35 |
-| Memory ceiling (horizontal boundary) | 1.70, 0.65 | 1.70, 1.45 |
+| Unstable | -0.15 | 0.35 |
+| No positive-power decay (red edge) | 0.00 | 0.35 |
+| Changed | 0.15 | 0.35 |
+| Equal exponents (sloping boundary) | 0.35 | 0.35 |
+| Preserved | 0.45 | 0.35 |
+| Memory ceiling (horizontal boundary) | 1.70 | 1.45 |
 
-The first five choices share `q0=0.35`. The ceiling examples lie on the
-horizontal equality boundary: they are critical with `qNoise=q0=qK`, not a
-separate sixth loss classification. Changing the LM/IM selector retains the
-selected region and loads its corresponding representative parameters. Holding
-q0 fixed is a conditional comparison; actual schedule changes need not leave
-it unchanged. Pointer and touch input select the whole region or boundary;
-there is no projection of an arbitrary click onto a fixed-q0 line. Keyboard
-Enter/Space selects a focused example, arrow keys select the adjacent example,
-and Home/End select the first/last example. Parameter dragging, continuous
-sliders, and the former fixed-exponent switch are removed.
+The first five choices share `q0=0.35`. The ceiling example lies on the
+horizontal equality boundary: it is critical with `qNoise=q0=qK`, not a
+separate sixth loss classification. Two sliders are always visible:
+`theta` ranges from `-0.25` to `2.2`, and `q0` from `0.1` to `1.7`.
+A region or boundary click loads its representative parameters into both
+sliders. Adjusting either slider continuously updates the parameters, point,
+curves, and region classification. There is no fixed-clean-exponent checkbox
+and no direct point dragging. Holding q0 fixed remains a conditional comparison;
+actual schedule changes need not leave it unchanged.
 
-The paper axes are symbolic. To place each representative point, theta is
+Pointer and touch input on the diagram select the whole region or boundary;
+there is no projection of an arbitrary click onto a fixed-q0 line. With a map
+example focused, Enter/Space selects it, arrow keys select the adjacent example,
+and Home/End select the first/last example. The two native range controls also
+support keyboard adjustment of their respective parameters.
+
+The paper axes are symbolic. To place the selected point, theta is
 mapped piecewise through the original TikZ x anchors `0.08, 0.35, 1.05, 1.85`,
 which correspond to `edge-0.30, edge, max(qK,1), 2.2`, respectively, with
 `edge=1-min(qK,1)`. The q0 anchors `0` and `qK` map to TikZ y coordinates
 `0.08` and `0.78`. The source affine transform then places the point and its
-projections in the SVG. This keeps every example on the correct colored region
-or boundary for either memory preset without changing the paper artwork or
-adding equally spaced numeric ticks to its symbolic axes.
+projections in the SVG. The mapping is unchanged; in the current IM view,
+`edge=0` and the bend is at `theta=qK=1.45`. Both representative and
+slider-selected parameters therefore remain on the corresponding colored
+region or boundary without changing the paper artwork or adding equally
+spaced numeric ticks to its symbolic axes.
 
 The model functions and normalization above are unchanged. The graph plots
 241 log-spaced points from T=1 to 10^4; its vertical range is shared by all six
-choices within a memory preset. There is no autoplay or autonomous motion.
+region shortcuts. There is no autoplay or autonomous motion.
 The two panels stack on narrow screens. Without JavaScript, on initialization
 failure, and in print, the original `main-fig4-schedule-map.png` remains the fallback.
 
@@ -445,7 +454,7 @@ The main rapid-target figure and its experimental data are unchanged.
 Each construction also shows its input spectra above the response triptych:
 data eigenvalues and squared target coefficients, sampled from the same model
 builder as the selected experiment. Both plots show modes 1–128 with a shared
-linear mode index and logarithmic positive-value axes. Each spectrum is divided
+logarithmic mode index and logarithmic positive-value axes. Each spectrum is divided
 by its own first entry; target energy is not the forcing weight (which also
 contains an eigenvalue factor). Hover or keyboard inspection links the same mode
 across both plots. Sparse target coefficients use stems; literal zeros occupy a

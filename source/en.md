@@ -786,7 +786,7 @@ The diagram compares the clean-label SGD excess-loss exponent \\(q_0\\), describ
 <figure class="schedule-explorer research-interactive-figure" id="schedule-explorer" data-schedule-explorer data-map-source="./assets/images/schedule-map-paper.svg" data-lang="en">
   <div class="schedule-explorer__fallback"><img src="./assets/images/main-fig4-schedule-map.png" alt="Phase diagram showing when a schedule preserves, changes, or destroys the power law of clean-label SGD." style="display:block;width:min(100%,570px);height:auto;margin-inline:auto;"></div>
   <div class="schedule-explorer__interactive" hidden></div>
-  <figcaption><strong>Preserve, change, or destroy.</strong> Select a region or boundary to compare representative schedules. The loss curves are asymptotic illustrations.</figcaption>
+  <figcaption><strong>Preserve, change, or destroy.</strong> Select a region or boundary for an example, or adjust the sliders. The loss curves are asymptotic illustrations.</figcaption>
 </figure>
 
 <details markdown="1">
