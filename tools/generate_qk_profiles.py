@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Package audited 124M q_K profiles without fitting or smoothing.
 
-Default generation uses only the four small files in source/data/qk-profiles.
+Default generation uses only the bundled files in source/data/qk-profiles.
 Refresh them with --refresh-inputs pointing to the completed analysis directory.
 From the enclosing research repository, run with ./.venv/bin/python.
 This reproduces the visualization data, not the original optimization audit.
@@ -121,6 +121,67 @@ def refresh_inputs(analysis):
     (INPUT / "provenance.json").write_text(json.dumps(source, indent=2, ensure_ascii=False) + "\n")
 
 
+FIT_GRID = sorted(set(GRID) | {i / 1000 for i in range(850, 1151, 5)})
+REFINEMENT = INPUT / "near-one-fit.json"
+
+
+def refresh_near_one(analysis):
+    audit = read_json(analysis / "result_audit.json")
+    assert audit["status"] == "passed"
+    added = {"qgrid": sorted(set(FIT_GRID) - set(GRID)), "datasets": {},
+             "audit_sha256": sha(analysis / "result_audit.json")}
+    for check in audit["datasets"]:
+        ident = check["dataset"]
+        assert ident in IDS and check["status"] == "passed" and check["grid_points"] == len(FIT_GRID)
+        assert check["all_selected_converged"] and check["all_selected_original_fft_objectives_recomputed"]
+        assert check["all_reported_metrics_recomputed"] and check["source_identity_checked"]
+        contract = read_json(analysis / ident / "contract.json")
+        identity = hashlib.sha256(json.dumps(contract, sort_keys=True).encode()).hexdigest()
+        assert identity == check["contract_sha256"] and contract["grid"] == FIT_GRID
+        coarse_hash = sha(INPUT / f"{ident}.csv")
+        assert coarse_hash == contract["refinement"]["coarse_profile_sha256"]
+        with (analysis / ident / "profile.csv").open(newline="") as f:
+            rows = {float(r["q_K"]): r for r in csv.DictReader(f)}
+        assert sorted(rows) == FIT_GRID
+        added["datasets"][ident] = {
+            "tail_error": [float(rows[q][COLUMNS["fit"]]) for q in added["qgrid"]],
+            "full_cost": [float(rows[q]["fit_full_huber_cost"]) for q in added["qgrid"]],
+            "tail_bestq": min(rows, key=lambda q: float(rows[q][COLUMNS["fit"]])),
+            "full_bestq": check["full_window_fit_minimum_q_K"],
+            "max_relative_cost_error": check["maximum_relative_cost_error"],
+            "coarse_profile_sha256": coarse_hash,
+        }
+    assert set(added["datasets"]) == set(IDS)
+    REFINEMENT.write_text(json.dumps(added, indent=2, allow_nan=False) + "\n")
+
+
+def dense_fit_scan(coarse):
+    extra = read_json(REFINEMENT)
+    assert extra["qgrid"] == sorted(set(FIT_GRID) - set(GRID))
+    datasets = []
+    for ds in coarse:
+        ident = ds["id"]
+        added = extra["datasets"][ident]
+        path = INPUT / f"{ident}.csv"
+        assert added["coarse_profile_sha256"] == sha(path) and added["max_relative_cost_error"] <= 1e-5
+        with path.open(newline="") as f:
+            full = {float(r["q_K"]): float(r["fit_full_huber_cost"]) for r in csv.DictReader(f)}
+        full.update(zip(extra["qgrid"], added["full_cost"], strict=True))
+        tail = dict(zip(GRID, ds["curves"]["fit"]["raw"], strict=True))
+        tail.update(zip(extra["qgrid"], added["tail_error"], strict=True))
+        assert all(math.isfinite(x) and x > 0 for values in (full, tail) for x in values.values())
+        bestq = min(FIT_GRID, key=tail.get)
+        assert bestq == added["tail_bestq"] and min(FIT_GRID, key=full.get) == added["full_bestq"]
+        raw = [tail[q] for q in FIT_GRID]
+        curve = {"raw": raw, "normalized": [v/tail[bestq] for v in raw], "bestq": bestq}
+        datasets.append({"id": ident, "title": ds["title"], "curves": {"fit": curve},
+                         "fit_full_bestq": added["full_bestq"]})
+    return {"schema": "qk-fit-scan-v1", "qgrid": FIT_GRID, "datasets": datasets,
+            "normalization": "Each 8-1-1 tail error divided by the minimum for its dataset over the complete refined grid.",
+            "meta": {"auditpassed": True, "audit_sha256": extra["audit_sha256"],
+                     "source_sha256": sha(REFINEMENT)}}
+
+
 def generate():
     source = read_json(INPUT / "provenance.json")
     assert source["schema"] == "qk-profiles-124m-source-v1"
@@ -188,7 +249,8 @@ def generate():
         "audit_maximum_relative_cost_error": max(item["audit"]["maximum_relative_cost_error"] for item in source["datasets"].values()),
         "hashes": hashes, "analysis_hashes": source["source_hashes"],
     }
-    payload = {"schema": "qk-profiles-124m-v1", "qgrid": GRID, "datasets": datasets, "meta": meta}
+    payload = {"schema": "qk-profiles-124m-v1", "qgrid": GRID, "datasets": datasets, "meta": meta,
+               "fit_scan": dense_fit_scan(datasets)}
     assert "/Users/" not in json.dumps(payload) and "file://" not in json.dumps(payload)
     return payload
 
@@ -196,17 +258,20 @@ def generate():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--refresh-inputs", type=Path)
+    parser.add_argument("--refresh-near-one", type=Path)
     parser.add_argument("--verify", action="store_true")
     args = parser.parse_args()
     if args.refresh_inputs:
         refresh_inputs(args.refresh_inputs)
+    if args.refresh_near_one:
+        refresh_near_one(args.refresh_near_one)
     encoded = json.dumps(generate(), separators=(",", ":"), ensure_ascii=False, allow_nan=False) + "\n"
     if args.verify:
         assert OUTPUT.read_text() == encoded, "Generated export differs from shipped JSON"
     else:
         OUTPUT.parent.mkdir(parents=True, exist_ok=True)
         OUTPUT.write_text(encoded)
-    print(f"{'Verified' if args.verify else 'Generated'} {OUTPUT.name}: 3 datasets, 49 q values, {len(encoded.encode())} bytes")
+    print(f"{'Verified' if args.verify else 'Generated'} {OUTPUT.name}: 3 datasets, {len(FIT_GRID)} displayed 8-1-1 fits per dataset, {len(encoded.encode())} bytes")
 
 
 if __name__ == "__main__":

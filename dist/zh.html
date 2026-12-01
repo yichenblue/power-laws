@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="./assets/css/research-article.css">
   <link rel="stylesheet" href="./assets/css/standalone.css?v=20261124-interactives">
   <link rel="stylesheet" href="./assets/css/training-clock.css?v=20261125-integrated">
-  <link rel="stylesheet" href="./assets/css/spectral-response.css?v=20261127-sum">
+  <link rel="stylesheet" href="./assets/css/spectral-response.css?v=response-hues">
   <link rel="stylesheet" href="./assets/css/phase-explorer.css?v=20261127-hover">
   <link rel="stylesheet" href="./assets/css/interactive-figures.css?v=20261127-sum">
   <link rel="stylesheet" href="./assets/css/curvature-landscape.css?v=20261125-trails">
@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="./assets/css/checkpoint-decay.css?v=20261201">
   <link rel="stylesheet" href="./assets/css/schedule-explorer.css?v=20261129-sliders">
   <link rel="stylesheet" href="./assets/css/qk-profile.css?v=20261130-811">
-  <script src="./assets/js/qk-profile.js?v=20261130-811" defer></script>
+  <script src="./assets/js/qk-profile.js?v=near-one-005" defer></script>
   <link rel="stylesheet" href="./assets/css/corpus-zipf.css?v=20261130">
   <script src="./assets/js/corpus-zipf.js?v=20261130" defer></script>
   <link rel="stylesheet" href="./assets/css/imagenet-evidence.css?v=20261130-paper">
@@ -46,7 +46,7 @@
   <script src="./assets/js/research-article.js" defer></script>
   <script src="./assets/js/interactive-figures.js" defer></script>
   <script src="./assets/js/training-clock.js?v=20261125-integrated" defer></script>
-  <script src="./assets/js/spectral-response.js?v=20261127-sum" defer></script>
+  <script src="./assets/js/spectral-response.js?v=response-hues" defer></script>
   <script src="./assets/js/phase-explorer.js?v=20261127-hover" defer></script>
   <script src="./assets/js/curvature-landscape.js?v=20261125-trails" defer></script>
   <script src="./assets/vendor/mathjax/es5/tex-mml-chtml.js" defer></script>
@@ -569,8 +569,8 @@ F_{W,&gt;0}(T)\propto T^{-q_{\mathcal F}},\\
 
 <p>下图展示各方向的指数衰减如何相加，形成 forcing 或单次 memory response。</p>
 
-<figure id="spectral-response-explorer" class="spectral-response research-interactive-figure" data-spectral-response="" data-src="./assets/data/spectral-response.json?v=20261125-blue-slate" data-lang="zh">
-  <img class="spectral-response__fallback" src="./assets/images/spectral-response-static.svg?v=20261125-blue-slate" alt="32 组谱贡献按特征值大小着色，相加得到单次 memory response，并展示 T = 10 时各组的剩余权重。" loading="lazy" decoding="async" />
+<figure id="spectral-response-explorer" class="spectral-response research-interactive-figure" data-spectral-response="" data-src="./assets/data/spectral-response.json?v=response-hues" data-lang="zh">
+  <img class="spectral-response__fallback" src="./assets/images/spectral-response-static.svg?v=response-hues" alt="32 组谱贡献按特征值大小着色，相加得到单次 memory response，并展示 T = 10 时各组的剩余权重。" loading="lazy" decoding="async" />
   <div class="spectral-response__interactive" hidden=""></div>
   <figcaption class="spectral-response__fallback-note">小步长极限下的对角模型示例：\(W=I\)，\(\lambda_j=j^{-0.8}\)，\(\theta_j^\star=j^{-0.7}\)，共 262,144 个方向。两种响应均归一化为从 1 开始；memory 指单次注入的响应。</figcaption>
 </figure>
@@ -895,19 +895,19 @@ aT^{-q_{\mathcal K}}\!\left[1+q_{\mathcal K}\displaystyle\int_1^T u^{-\vartheta}
 
 <p>接下来，对三个 124M 数据集进行固定指数扫描：在每个 \(q_{\mathcal K}\) 下，用 8-1-1 重新拟合其余六个参数，观察 8-1-1 尾部误差如何随指定的指数变化。</p>
 
-<figure class="qk-profile research-interactive-figure" id="qk-profile-explorer" data-qk-profile="" data-lang="zh" data-src="./assets/data/qk-profiles-124m.json">
+<figure class="qk-profile research-interactive-figure" id="qk-profile-explorer" data-qk-profile="" data-lang="zh" data-src="./assets/data/qk-profiles-124m.json?v=near-one-005">
   <div class="qk-profile__mount"></div>
   <figcaption><strong>8-1-1 拟合对 memory exponent 的敏感性。</strong>每条橙色曲线显示 8-1-1 尾部（包含 checkpoint）log validation CE 残差的平均 Huber loss，并除以自身在所测试指数中的最小值。</figcaption>
 </figure>
 
-<p>OpenWebText、FineWeb 和 peS2o 的 8-1-1 尾部误差分别在 \(q_{\mathcal K}=1.025,\,0.925,\,0.975\) 时最低，三个最优点都接近 1。</p>
+<p>OpenWebText、FineWeb 和 peS2o 的 8-1-1 尾部误差分别在 \(q_{\mathcal K}=1.020,\,0.935,\,0.985\) 时最低，三个最优点都接近 1。</p>
 
 <details>
   <summary><strong>拟合目标、尾部误差与扫描最优点</strong></summary>
 
-  <p>扫描将 \(q_{\mathcal K}\) 从 0.4 到 1.6 按 0.025 的间隔取值。对每个值，我们在原来的 8-1-1 拟合窗口内，最小化 log validation CE 残差的 Huber loss，Huber 阈值为 \(10^{-3}\)，每个记录的 evaluation 等权。</p>
+  <p>扫描将 \(q_{\mathcal K}\) 在 0.4 到 1.6 之间取值，其中 0.85 到 1.15 的间隔为 0.005，其余区间为 0.025。对每个值，我们在原来的 8-1-1 拟合窗口内，最小化 log validation CE 残差的 Huber loss，Huber 阈值为 \(10^{-3}\)，每个记录的 evaluation 等权。</p>
 
-  <p>图中评估的是 8-1-1 在 checkpoint 之后的尾部，包含 checkpoint 本身。由于这只是拟合窗口的一部分，橙色曲线的最低点可以与完整拟合目标的最低点不同。按 OpenWebText、FineWeb、peS2o 的顺序，完整窗口的网格最优点分别为 \(1.025,\,0.950,\,1.000\)，橙色尾部误差的最优点则为 \(1.025,\,0.925,\,0.975\)。</p>
+  <p>图中评估的是 8-1-1 在 checkpoint 之后的尾部，包含 checkpoint 本身。由于这只是拟合窗口的一部分，橙色曲线的最低点可以与完整拟合目标的最低点不同。按 OpenWebText、FineWeb、peS2o 的顺序，完整窗口的网格最优点分别为 \(1.015,\,0.950,\,0.995\)，橙色尾部误差的最优点则为 \(1.020,\,0.935,\,0.985\)。</p>
 
   <p>每条误差曲线都除以自身在所测试网格上的最小值，因此图中比较的是误差对指数的敏感性，而不是不同数据集之间的绝对误差。</p>
 

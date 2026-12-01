@@ -576,8 +576,8 @@ The intuition is that cumulative weight varies as a power of the threshold, whil
 
 The figure below shows how exponential decays across directions add up to forcing or a single-injection memory response.
 
-<figure id="spectral-response-explorer" class="spectral-response research-interactive-figure" data-spectral-response data-src="./assets/data/spectral-response.json?v=20261125-blue-slate" data-lang="en">
-  <img class="spectral-response__fallback" src="./assets/images/spectral-response-static.svg?v=20261125-blue-slate" alt="32 color-coded groups of spectral contributions add up to the single-injection memory response, with their remaining weights shown at T = 10." loading="lazy" decoding="async">
+<figure id="spectral-response-explorer" class="spectral-response research-interactive-figure" data-spectral-response data-src="./assets/data/spectral-response.json?v=response-hues" data-lang="en">
+  <img class="spectral-response__fallback" src="./assets/images/spectral-response-static.svg?v=response-hues" alt="32 color-coded groups of spectral contributions add up to the single-injection memory response, with their remaining weights shown at T = 10." loading="lazy" decoding="async">
   <div class="spectral-response__interactive" hidden></div>
   <figcaption class="spectral-response__fallback-note">Diagonal theoretical example with \(W=I\), \(\lambda_j=j^{-0.8}\), \(\theta_j^\star=j^{-0.7}\), and 262,144 directions, in the small-step limit. Both responses are normalized to start at one; memory is the response to a single injection.</figcaption>
 </figure>
@@ -902,19 +902,19 @@ With all seven parameters fitted using only the 8-1-1 curves, the original fits 
 
 We next perform a fixed-exponent scan for the three 124M datasets, refitting the other six parameters on 8-1-1 at each \\(q_{\mathcal K}\\). The curves below show how the 8-1-1 tail error changes with the assumed exponent.
 
-<figure class="qk-profile research-interactive-figure" id="qk-profile-explorer" data-qk-profile data-lang="en" data-src="./assets/data/qk-profiles-124m.json">
+<figure class="qk-profile research-interactive-figure" id="qk-profile-explorer" data-qk-profile data-lang="en" data-src="./assets/data/qk-profiles-124m.json?v=near-one-005">
   <div class="qk-profile__mount"></div>
   <figcaption><strong>Sensitivity of the 8-1-1 fit to the memory exponent.</strong> Each orange curve shows the mean Huber loss on log validation-CE residuals in the 8-1-1 tail, including the checkpoint, divided by its own minimum over the tested exponents.</figcaption>
 </figure>
 
-The 8-1-1 tail-error minima occur at \\(q_{\mathcal K}=1.025,\,0.925,\,0.975\\) for OpenWebText, FineWeb, and peS2o, respectively. All three lie close to one.
+The 8-1-1 tail-error minima occur at \\(q_{\mathcal K}=1.020,\,0.935,\,0.985\\) for OpenWebText, FineWeb, and peS2o, respectively. All three lie close to one.
 
 <details markdown="1">
 <summary><strong>Fitting objective, tail errors, and scan minima</strong></summary>
 
-The scan fixes \\(q_{\mathcal K}\\) from 0.4 to 1.6 in increments of 0.025. At each value, we minimize Huber loss on log validation-CE residuals over the original 8-1-1 fitting window, using a Huber threshold of \\(10^{-3}\\) and equal weight for each recorded evaluation.
+The scan fixes \\(q_{\mathcal K}\\) on a grid from 0.4 to 1.6, with spacing 0.005 from 0.85 to 1.15 and 0.025 elsewhere. At each value, we minimize Huber loss on log validation-CE residuals over the original 8-1-1 fitting window, using a Huber threshold of \\(10^{-3}\\) and equal weight for each recorded evaluation.
 
-The plot evaluates the 8-1-1 tail after the checkpoint, including the checkpoint itself. Because this is only part of the fitting window, the minimum of the orange curve can differ from the minimum of the full fitting objective. For OpenWebText, FineWeb, and peS2o respectively, the full-window grid minima are \\(1.025,\,0.950,\,1.000\\); the orange tail-error minima are \\(1.025,\,0.925,\,0.975\\).
+The plot evaluates the 8-1-1 tail after the checkpoint, including the checkpoint itself. Because this is only part of the fitting window, the minimum of the orange curve can differ from the minimum of the full fitting objective. For OpenWebText, FineWeb, and peS2o respectively, the full-window grid minima are \\(1.015,\,0.950,\,0.995\\); the orange tail-error minima are \\(1.020,\,0.935,\,0.985\\).
 
 Each plotted error curve is divided by its own minimum over the tested grid, so the figure compares sensitivity to the exponent rather than absolute error across datasets.
 

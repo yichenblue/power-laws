@@ -22,7 +22,7 @@ weights = {name: w / w.sum() for name, w in weights.items()}
 times = np.concatenate(([0.0], np.geomspace(0.1, 100.0, 241)))
 edges = np.geomspace(eigenvalues.min(), 1.0, BINS + 1)
 bin_index = np.clip(np.searchsorted(edges, eigenvalues, side="right") - 1, 0, BINS - 1)
-# A restrained blue-slate scale follows the article's ink and link colors.
+# Each response has a hue family matching the loss decomposition.
 # Luminance increases with log eigenvalue; dark mode lifts the same hues so
 # small-eigenvalue curves remain readable. Opacity separately encodes time.
 COLOR_ANCHORS = ['#285d87', '#47789d', '#6b93b0', '#92afc4', '#b6cbd9']
@@ -35,10 +35,15 @@ def spectral_color(offset, anchors=COLOR_ANCHORS):
 group_colors = [spectral_color((band + .5) / BINS) for band in range(BINS)]
 # Include every anchor as a stop, so interpolation retains all slope changes.
 color_offsets = sorted(set(np.linspace(0, 1, 65).tolist() + anchor_offsets.tolist()))
-color_scale = {'mapping': 'log10 eigenvalue', 'bandColors': group_colors,
-               'stops': [{'offset': offset, 'color': spectral_color(offset)} for offset in color_offsets],
-               'dark': {'bandColors': [spectral_color((band + .5) / BINS, DARK_COLOR_ANCHORS) for band in range(BINS)],
-                        'stops': [{'offset': offset, 'color': spectral_color(offset, DARK_COLOR_ANCHORS)} for offset in color_offsets]}}
+def palette(anchors):
+    return {'bandColors': [spectral_color((b + .5) / BINS, anchors) for b in range(BINS)],
+            'stops': [{'offset': t, 'color': spectral_color(t, anchors)} for t in color_offsets]}
+
+
+color_scale = {'mapping': 'log10 eigenvalue', **palette(COLOR_ANCHORS),
+               'dark': palette(DARK_COLOR_ANCHORS),
+               'forcing': {**palette(['#914400', '#ac5610', '#ca732b', '#db9353', '#e7b381']),
+                           'dark': palette(['#ac642e', '#c6793b', '#df9452', '#edab71', '#f6c79b'])}}
 responses = {}
 for name, weight in weights.items():
     band_values, totals, slopes = [], [], []
@@ -87,7 +92,7 @@ from matplotlib.colors import LinearSegmentedColormap, LogNorm
 from matplotlib.cm import ScalarMappable
 plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 13, 'svg.fonttype': 'none', 'svg.hashsalt': 'power-laws-spectral'})
 fig, (left, right) = plt.subplots(1, 2, figsize=(10.8, 5.3), gridspec_kw={'wspace': .29})
-color = '#253746'
+color = '#2166ac'
 initial = np.array(responses['memory']['bands'][0])
 remaining = np.array(responses['memory']['bands'][t10])
 left.bar(edges[:-1], initial, width=np.diff(edges), align='edge', color=group_colors, alpha=.2,

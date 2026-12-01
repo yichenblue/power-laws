@@ -2412,7 +2412,7 @@ L 567.223546 65.890008
 L 582.503895 69.783637 
 L 762.048 116.54939 
 L 762.048 116.54939 
-" clip-path="url(#pd8d50a1ce3)" style="fill: none; stroke: #253746; stroke-width: 2.8; stroke-linecap: square"/>
+" clip-path="url(#pd8d50a1ce3)" style="fill: none; stroke: #2166ac; stroke-width: 2.8; stroke-linecap: square"/>
    </g>
    <g id="line2d_126">
     <path d="M 660.179004 259.488 
@@ -3010,7 +3010,7 @@ z
    </g>
    <g id="PathCollection_33">
     <defs>
-     <path id="m19abaa0206" d="M 0 3.24037 
+     <path id="m78b0da462c" d="M 0 3.24037 
 C 0.859356 3.24037 1.683631 2.898944 2.291288 2.291288 
 C 2.898944 1.683631 3.24037 0.859356 3.24037 0 
 C 3.24037 -0.859356 2.898944 -1.683631 2.291288 -2.291288 
@@ -3020,10 +3020,10 @@ C -2.898944 -1.683631 -3.24037 -0.859356 -3.24037 0
 C -3.24037 0.859356 -2.898944 1.683631 -2.291288 2.291288 
 C -1.683631 2.898944 -0.859356 3.24037 0 3.24037 
 z
-" style="stroke: #253746"/>
+" style="stroke: #2166ac"/>
     </defs>
     <g clip-path="url(#pd8d50a1ce3)">
-     <use xlink:href="#m19abaa0206" x="660.179004" y="89.903059" style="fill: #253746; stroke: #253746"/>
+     <use xlink:href="#m78b0da462c" x="660.179004" y="89.903059" style="fill: #2166ac; stroke: #2166ac"/>
     </g>
    </g>
    <g id="legend_2">
@@ -3040,7 +3040,7 @@ L 488.341013 226.594562
      <path d="M 466.341013 243.095422 
 L 477.341013 243.095422 
 L 488.341013 243.095422 
-" style="fill: none; stroke: #253746; stroke-width: 2.8; stroke-linecap: square"/>
+" style="fill: none; stroke: #2166ac; stroke-width: 2.8; stroke-linecap: square"/>
     </g>
     <g id="text_33">
      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start" x="497.141013" y="246.945422" transform="rotate(-0 497.141013 246.945422)">Their sum: memory response</text>

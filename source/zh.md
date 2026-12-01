@@ -582,8 +582,8 @@ $$
 
 下图展示各方向的指数衰减如何相加，形成 forcing 或单次 memory response。
 
-<figure id="spectral-response-explorer" class="spectral-response research-interactive-figure" data-spectral-response data-src="./assets/data/spectral-response.json?v=20261125-blue-slate" data-lang="zh">
-  <img class="spectral-response__fallback" src="./assets/images/spectral-response-static.svg?v=20261125-blue-slate" alt="32 组谱贡献按特征值大小着色，相加得到单次 memory response，并展示 T = 10 时各组的剩余权重。" loading="lazy" decoding="async">
+<figure id="spectral-response-explorer" class="spectral-response research-interactive-figure" data-spectral-response data-src="./assets/data/spectral-response.json?v=response-hues" data-lang="zh">
+  <img class="spectral-response__fallback" src="./assets/images/spectral-response-static.svg?v=response-hues" alt="32 组谱贡献按特征值大小着色，相加得到单次 memory response，并展示 T = 10 时各组的剩余权重。" loading="lazy" decoding="async">
   <div class="spectral-response__interactive" hidden></div>
   <figcaption class="spectral-response__fallback-note">小步长极限下的对角模型示例：\(W=I\)，\(\lambda_j=j^{-0.8}\)，\(\theta_j^\star=j^{-0.7}\)，共 262,144 个方向。两种响应均归一化为从 1 开始；memory 指单次注入的响应。</figcaption>
 </figure>
@@ -908,19 +908,19 @@ Surrogate 拟合了 8-1-1 的两次阶梯式下降。换入 WSD 的比值路径�
 
 接下来，对三个 124M 数据集进行固定指数扫描：在每个 \\(q_{\mathcal K}\\) 下，用 8-1-1 重新拟合其余六个参数，观察 8-1-1 尾部误差如何随指定的指数变化。
 
-<figure class="qk-profile research-interactive-figure" id="qk-profile-explorer" data-qk-profile data-lang="zh" data-src="./assets/data/qk-profiles-124m.json">
+<figure class="qk-profile research-interactive-figure" id="qk-profile-explorer" data-qk-profile data-lang="zh" data-src="./assets/data/qk-profiles-124m.json?v=near-one-005">
   <div class="qk-profile__mount"></div>
   <figcaption><strong>8-1-1 拟合对 memory exponent 的敏感性。</strong>每条橙色曲线显示 8-1-1 尾部（包含 checkpoint）log validation CE 残差的平均 Huber loss，并除以自身在所测试指数中的最小值。</figcaption>
 </figure>
 
-OpenWebText、FineWeb 和 peS2o 的 8-1-1 尾部误差分别在 \\(q_{\mathcal K}=1.025,\,0.925,\,0.975\\) 时最低，三个最优点都接近 1。
+OpenWebText、FineWeb 和 peS2o 的 8-1-1 尾部误差分别在 \\(q_{\mathcal K}=1.020,\,0.935,\,0.985\\) 时最低，三个最优点都接近 1。
 
 <details markdown="1">
 <summary><strong>拟合目标、尾部误差与扫描最优点</strong></summary>
 
-扫描将 \\(q_{\mathcal K}\\) 从 0.4 到 1.6 按 0.025 的间隔取值。对每个值，我们在原来的 8-1-1 拟合窗口内，最小化 log validation CE 残差的 Huber loss，Huber 阈值为 \\(10^{-3}\\)，每个记录的 evaluation 等权。
+扫描将 \\(q_{\mathcal K}\\) 在 0.4 到 1.6 之间取值，其中 0.85 到 1.15 的间隔为 0.005，其余区间为 0.025。对每个值，我们在原来的 8-1-1 拟合窗口内，最小化 log validation CE 残差的 Huber loss，Huber 阈值为 \\(10^{-3}\\)，每个记录的 evaluation 等权。
 
-图中评估的是 8-1-1 在 checkpoint 之后的尾部，包含 checkpoint 本身。由于这只是拟合窗口的一部分，橙色曲线的最低点可以与完整拟合目标的最低点不同。按 OpenWebText、FineWeb、peS2o 的顺序，完整窗口的网格最优点分别为 \\(1.025,\,0.950,\,1.000\\)，橙色尾部误差的最优点则为 \\(1.025,\,0.925,\,0.975\\)。
+图中评估的是 8-1-1 在 checkpoint 之后的尾部，包含 checkpoint 本身。由于这只是拟合窗口的一部分，橙色曲线的最低点可以与完整拟合目标的最低点不同。按 OpenWebText、FineWeb、peS2o 的顺序，完整窗口的网格最优点分别为 \\(1.015,\,0.950,\,0.995\\)，橙色尾部误差的最优点则为 \\(1.020,\,0.935,\,0.985\\)。
 
 每条误差曲线都除以自身在所测试网格上的最小值，因此图中比较的是误差对指数的敏感性，而不是不同数据集之间的绝对误差。
 

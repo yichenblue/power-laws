@@ -178,8 +178,12 @@ to each dataset. The bundled input is three complete `profile.csv` snapshots,
 named `owt.csv`, `fineweb.csv`, and `pes2o.csv`, plus `provenance.json` in
 `source/data/qk-profiles/`. It records source hashes, parameter bounds, the
 original free-fit estimates, scan minima, and independent numerical checks.
+The three CSV files retain the original 49-point scan. `near-one-fit.json` adds
+48 fixed-exponent 8-1-1 fits per dataset. The `fit_scan` object in the shipped
+JSON contains the combined grid used by both display ranges.
 
-The 49 fixed values of `q_K` range from 0.4 to 1.6 in increments of 0.025.
+The 97 fixed values of `q_K` range from 0.4 to 1.6. The grid spacing is 0.005
+from 0.85 to 1.15 and 0.025 elsewhere.
 At each value, six nuisance parameters are fitted only to the original
 9,919-point 8-1-1 fitting window, minimizing Huber loss of log validation-CE
 residuals with threshold 0.001 and equal observation weights. The complete
@@ -190,12 +194,12 @@ selection.
 
 The displayed errors evaluate the 8-1-1 post-fork tail, including its checkpoint:
 4,130 evaluations per dataset.
-Each curve is divided by its own minimum mean Huber loss over all 49 computed
+Each curve is divided by its own minimum mean Huber loss over all 97 computed
 exponents. Raw errors and the full-window fitting objective remain available in
 the bundled inputs; no smoothing or new optimization occurs during export.
-The orange tail-error minima are 1.025, 0.925, and 0.975 for OpenWebText, FineWeb,
+The orange tail-error minima are 1.020, 0.935, and 0.985 for OpenWebText, FineWeb,
 and peS2o respectively. They need not equal the full-window fitting minima,
-which are 1.025, 0.950, and 1.000.
+which are 1.015, 0.950, and 0.995.
 These grid profiles also remain distinct from the article's original
 seven-parameter free-fit table, whose three 124M results selected starts by
 log-residual sum of squares after Huber optimization.
@@ -213,9 +217,9 @@ English and Chinese use the same data and interaction, with system-theme colors.
 
 The displayed minima describe a bounded, finite-window surrogate comparison
 rather than an independently measured physical kernel exponent.
-The independent audit recomputed all 147 selected original-FFT objectives and
-reported metrics; its largest relative objective discrepancy was below
-`7.12e-10`.
+The independent audit checks all 291 selected fits against the original FFT
+objective and recomputes the reported metrics. The JSON records the largest
+relative objective discrepancy.
 
 Reproduce the export from its bundled inputs, from the enclosing repository root:
 
@@ -228,7 +232,7 @@ Refreshing the bundled inputs additionally requires the completed research
 analysis directory and its source identities:
 
 ```sh
-./.venv/bin/python output/sites/power-laws-standalone/tools/generate_qk_profiles.py --refresh-inputs output/analysis/qk-profile-124m-three-datasets-20261129
+./.venv/bin/python output/sites/power-laws-standalone/tools/generate_qk_profiles.py --refresh-inputs output/analysis/qk-profile-124m-three-datasets-20261129 --refresh-near-one output/analysis/qk-profile-124m-near-one-20261201
 ```
 
 The exporter validates the frozen CSV hashes, shared grid, metric populations,
@@ -353,13 +357,12 @@ between initial and remaining weights on the left. The mask covers the
 component curves and their sum, leaving the current-time markers clear.
 It changes neither path geometry nor response values.
 All directions are included; no representative modes replace the exact group
-sums. A continuous blue-slate scale maps log eigenvalue to color, consistently
-across weight bars, component curves, the colorbar and the composition strip.
-The JSON stores 32 band-center colors and 65 gradient stops for each theme,
-including every interpolation breakpoint. The scale moves from deeper blue
-to pale blue-gray as eigenvalue increases. Dark mode lifts the same hues;
-live theme changes repaint all linked marks without changing the selection,
-time, or curve geometry. The static fallback uses the light palette.
+sums. Forcing uses orange and single-injection memory uses blue. Within each
+family, increasing log eigenvalue moves from darker to lighter shades across
+the bars, component curves, colorbar and composition strip. The thick sum,
+marker and legend key use the same response color as the surrogate explorer.
+The JSON stores 32 band colors and 65 gradient stops for each family and theme.
+The static fallback shows memory in the light theme.
 
 The composition strip shows each group's fraction of the response remaining
 at the selected time. Selecting a group highlights its curve and shows its

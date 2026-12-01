@@ -33,15 +33,15 @@
 .spectral-response__chart .spectral-hit {fill:transparent;cursor:crosshair;}
 .spectral-response__chart .spectral-highlight-column {fill:var(--research-ink);fill-opacity:.04;stroke:var(--research-muted);stroke-width:1;stroke-opacity:.5;}
 .spectral-response__chart .spectral-cursor {stroke:var(--research-muted);stroke-width:1.2;stroke-dasharray:3 5;opacity:.7;}
-.spectral-response__chart .spectral-total {fill:none;stroke:var(--research-heading);stroke-width:3.5;}
-.spectral-response__chart .spectral-sum-dot {fill:var(--research-heading);stroke:var(--research-paper);stroke-width:2;}
+.spectral-response__chart .spectral-total {fill:none;stroke:var(--spectral-selected);stroke-width:3.5;}
+.spectral-response__chart .spectral-sum-dot {fill:var(--spectral-selected);stroke:var(--research-paper);stroke-width:2;}
 .spectral-response__chart .spectral-band-dot {stroke:var(--research-paper);stroke-width:1.3;}
 .spectral-response__legend {display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .75rem;min-height:2rem;color:var(--research-muted);font:13px/1.5 var(--research-sans);}
 .spectral-response__legend>span {display:inline-flex;align-items:center;gap:5px;}
-.spectral-response__swatch {display:inline-block;width:18px;height:9px;border:1px solid var(--research-muted);background:var(--research-muted);}
+.spectral-response__swatch {display:inline-block;width:18px;height:9px;border:1px solid var(--spectral-selected);background:var(--spectral-selected);}
 .spectral-response__swatch--ghost {opacity:.25;}
 .spectral-response__line {display:inline-block;width:22px;height:0;border-top:3px solid;}
-.spectral-response__line--sum {border-color:var(--research-heading);}
+.spectral-response__line--sum {border-color:var(--spectral-selected);}
 .spectral-response__rates {display:flex;justify-content:space-between;font:12px/1.5 var(--research-sans);color:var(--research-muted);margin-top:4px;}
 .spectral-response__time {display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1rem;margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--research-rule);}
 .spectral-response__time label,.spectral-response__time output {font:500 15px/1.4 var(--research-sans);white-space:nowrap;}

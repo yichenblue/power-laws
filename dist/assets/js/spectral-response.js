@@ -45,7 +45,10 @@
     const host=root.querySelector('.spectral-response__interactive');if(!host)return;
     let mode='memory',selected=-1,timeIndex=data.defaultIndex,mix=0,animation=0;
     const motion=matchMedia('(prefers-reduced-motion: reduce)'),n=data.eigenvalueEdges.length-1;
-    const palette=()=>document.documentElement.dataset.theme==='dark'&&data.colorScale.dark?data.colorScale.dark:data.colorScale;
+    const palette=()=>{
+      const family=mode==='forcing'?data.colorScale.forcing:data.colorScale;
+      return document.documentElement.dataset.theme==='dark'?family.dark:family;
+    };
     let colors=palette().bandColors;
     const size={w:400,h:318},x0=62,x1=388,y0=22,y1=265;
     const y=v=>y1-(Math.log10(Math.max(1e-6,Math.min(1,v)))+6)/6*(y1-y0);
@@ -143,7 +146,7 @@
     }
     function updateMode(animate=true){
       if(animation)cancelAnimationFrame(animation);const target=mode==='forcing'?1:0;
-      root.style.setProperty('--spectral-selected',`var(--spectral-${mode})`);root.dataset.spectralWeight=mode;qa('[data-weight]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.weight===mode)));updateLabels();
+      root.style.setProperty('--spectral-selected',`var(--spectral-${mode})`);root.dataset.spectralWeight=mode;qa('[data-weight]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.weight===mode)));updatePalette();updateLabels();
       if(!animate||motion.matches||Math.abs(mix-target)<1e-6){mix=target;animation=0;renderWeights();return;}
       const from=mix,start=performance.now();function frame(now){const p=Math.min(1,(now-start)/300);mix=from+(target-from)*p*p*(3-2*p);if(p===1)mix=target;renderWeights();animation=p<1?requestAnimationFrame(frame):0;}animation=requestAnimationFrame(frame);
     }

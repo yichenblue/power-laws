@@ -16,8 +16,12 @@
   async function mount(root){
     const c=COPY[root.dataset.lang==='zh'?'zh':'en'],host=root.querySelector('.qk-profile__mount');
     const response=await fetch(root.dataset.src);if(!response.ok)throw new Error('Profile data unavailable');
-    const d=await response.json();
-    if(d.schema!=='qk-profiles-124m-v1'||d.datasets.length!==3||d.qgrid.length!==49||!d.meta.auditpassed)throw new Error('Invalid profile data');
+    const {fit_scan:d}=await response.json();
+    if(d?.schema!=='qk-fit-scan-v1'||d.datasets.length!==3||!d.meta.auditpassed)throw new Error('Invalid profile data');
+    const grid=d.qgrid;
+    if(!Array.isArray(grid)||grid[0]!==.4||grid.at(-1)!==1.6||
+       ![.85,1,1.15].every(q=>grid.includes(q))||
+       !grid.every((q,i)=>Number.isFinite(q)&&(i===0||q>grid[i-1])))throw new Error('Invalid exponent grid');
     for(const ds of d.datasets)for(const key of SERIES){const values=ds.curves[key].normalized;if(values.length!==d.qgrid.length||values.some(v=>!Number.isFinite(v)||v<=0))throw new Error('Invalid error curve');}
     const id='qk-profile-'+(++serial);
     let view='full',hover=null,pinned=null,frame=0,lastWidth=0;
