@@ -19,8 +19,8 @@ read_time: true
 reading_guide:
   # Approximate prose-reading times at the site's 160 words/minute.
   # Excludes mathematical source; optional details are counted separately.
-  main_minutes: 25
-  optional_minutes: 16
+  main_minutes: 26
+  optional_minutes: 18
   sections:
     - title: "1. Where power-law decay comes from"
       id: where-power-law-decay-comes-from
@@ -38,7 +38,7 @@ reading_guide:
           id: three-kinds-of-memory
         - title: How learning rate and batch size change loss
           id: how-training-schedules-transform-the-response
-    - title: "3. Tests in LLM training"
+    - title: "3. Tests in language and image models"
       id: from-theory-to-llm-pretraining
       subsections:
         - title: Lowering learning rate versus increasing batch size
@@ -47,6 +47,8 @@ reading_guide:
           id: fit-one-schedule-and-predict-another
         - title: The fitted memory exponent is near one
           id: why-does-the-memory-exponent-keep-landing-near-one
+        - title: "Image classification: loss fit and pixel spectrum"
+          id: image-classification-and-pixel-spectrum
     - title: Further reading
       id: further-reading
 toc: true
@@ -819,10 +821,10 @@ The LM example includes the logarithmic factor at \\(\vartheta=1\\). The presets
 
 Fix \\(q_0\\) and move horizontally to the right, increasing \\(\vartheta\\). If \\(q_0<q_{\mathcal K}\\), we eventually cross from **change** into **preserve**: the extra loss now decays at least as fast as the excess loss of clean-label SGD. If \\(q_0>q_{\mathcal K}\\), our horizontal line stays above the memory ceiling, no matter how far right we go. The extra loss has a decay exponent capped at \\(q_{\mathcal K}\\), so more aggressive noise suppression cannot recover the clean-label SGD exponent.
 
-## 3. Tests in LLM training
+## 3. Tests in language and image models
 {: #from-theory-to-llm-pretraining}
 
-The analysis above separated two effects of a schedule: intrinsic time records how far learning has progressed, and \\(r(T)\\) controls noise injection along the way. Are these quantities still useful for an LLM whose representations keep changing? We first compare different implementations of the same ratio path, then test whether changing that path lets us predict a new loss curve.
+The analysis above separated two effects of a schedule: intrinsic time records how far learning has progressed, and \\(r(T)\\) controls noise injection along the way. Are these quantities still useful for an LLM whose representations keep changing? We first compare different implementations of the same ratio path, then test whether changing that path lets us predict a new loss curve. Finally, we compare an image-classification fit with the input spectrum.
 
 ### Lowering learning rate versus increasing batch size
 {: #two-implementations-of-the-same-ratio-path}
@@ -858,6 +860,11 @@ The formula follows the earlier structure, adding a baseline to the surviving ef
 - \\(\bigl(1+c_{\mathcal K}(T-u)\bigr)^{-q_{\mathcal K}}\\) describes how much of an injection at time \\(u\\) survives until \\(T\\). Here \\(c_{\mathcal K}\\) sets the time scale of the decay, while \\(q_{\mathcal K}\\) controls its long-time rate.
 
 These components are fitted from loss curves. The baseline is not a separately measured noise-free trajectory, and the source amplitudes \\(A_0,A_1\\) are not fixed by \\(L_\infty,A_{\mathcal F}\\).
+
+<figure class="surrogate-parameters research-interactive-figure" id="surrogate-parameter-explorer" data-surrogate-parameters data-lang="en" data-src="./assets/data/surrogate-parameters.json">
+  <div class="surrogate-parameters__mount"></div>
+  <figcaption><strong>How parameters and LR schedules shape the surrogate.</strong> Initial parameters come from the 300M OpenWebText 8-1-1 fit used in the opening figure. Curves are calculated under idealized schedules, with batch size 16 and initial LR 0.005. The dashed curve keeps the fitted parameters; ticks mark their slider positions.</figcaption>
+</figure>
 
 For the opening interactive figure, we fit all seven parameters, including \\(q_{\mathcal K}\\), to validation loss from the fixed-batch 8-1-1 run. We then freeze every parameter and replace only the ratio path with WSD's. No WSD loss after the branch point enters the fit.
 
@@ -932,6 +939,37 @@ The reference is \\(p(r)=1/(H_V r)\\), where \\(H_V=\sum_{j=1}^{V}1/j\\) and the
 </details>
 
 One possible explanation is that different text corpora share statistical structure, giving the model's noise responses similar decay patterns. Another is that representation learning and optimization gradually shape similar effective spectra, bringing the memory exponent close to one. In future work, we will test these conjectures and study how data and training dynamics together affect \\(q_{\mathcal K}\\) in LLMs, and why it is close to one in these experiments.
+
+### Image classification: loss fit and pixel spectrum
+{: #image-classification-and-pixel-spectrum}
+
+We also examine the ImageNet-32 experiment reported in the paper. A ResNet-18 with GroupNorm is trained from scratch using plain SGD. Fitting the seven-parameter surrogate only to its 8-1-1 validation losses gives \\(q_{\mathcal F}\approx0.533\\) and \\(q_{\mathcal K}\approx1.440\\), placing the fitted response in \\(\mathrm{IM}_1\\). Its memory decays faster in the surrogate than in the near-one LLM fits. The same fitted parameters are then used to predict WSD without refitting.
+
+We compare this fitted memory exponent with the raw-pixel covariance spectrum of the same dataset. For 16,000 class-balanced training images, the eigenvalues approximately follow \\(\lambda_j\propto j^{-p}\\) over ranks 16–256, with \\(p\approx1.318\\). In the earlier spectral model, the kernel's squared-eigenvalue weights translate this slope to
+
+$$
+q_{\mathcal K}^{\mathrm{spec}}=2-\frac{1}{p}\approx1.241.
+$$
+
+<figure class="imagenet-evidence research-interactive-figure" id="imagenet-evidence-explorer" data-imagenet-evidence data-lang="en" data-src="./assets/data/imagenet-evidence.json">
+  <div class="imagenet-evidence__mount"></div>
+  <figcaption><strong>ImageNet-32: the paper's loss fit and the input spectrum.</strong> Left: measured validation cross-entropy and the 8-1-1 surrogate fit, initially showing epochs 35–50. Right: the centered raw-pixel covariance spectrum, normalized by its largest eigenvalue; the highlighted ranks determine the fitted spectral slope.</figcaption>
+</figure>
+
+Both estimates lie above one, on the integrable-memory side of the theoretical boundary. The spectrum-based value \\(1.241\\) is lower than the fitted \\(1.440\\). This is a comparison between input statistics and a fitted network response; the raw-pixel covariance does not directly measure the trained ResNet's effective memory kernel.
+
+<details markdown="1">
+<summary><strong>Image-classification setup and the paper's fitting protocol</strong></summary>
+
+**Training and measurements.** The model is a ResNet-18 with a CIFAR-style stem and GroupNorm, trained from random initialization on 1,281,167 ImageNet-32 images in 1,000 classes. Batch size is 128; SGD uses no momentum or weight decay. Training lasts 50 epochs, with learning rate 0.01 for the first 40, \\(0.01/\sqrt{10}\\) for the next five, and 0.001 for the final five. Each plotted measurement is mean cross-entropy on the same class-balanced probe of 5,000 validation images, five per class. WSD shares the 40-epoch prefix and decreases learning rate linearly from 0.01 to 0.001 over the last ten epochs.
+
+**Loss fitting.** We use the accepted fit shown in the paper. Of the 10,000 recorded 8-1-1 measurements, the fit excludes the earliest 1,000, selects 3,193 equally spaced ranks from the remaining shared prefix, and retains all 2,277 post-fork points: 5,470 fitting observations in total. The window begins at update 52,688, about epoch 5.264. No smoothing is applied. The objective is Huber loss on log-CE residuals, with threshold \\(10^{-3}\\) and equal weight per selected observation. The surrogate retains the complete recorded learning-rate and batch-size history from step zero. The full-training view includes observations before the fitting window; the default view matches the paper's 35–50 epoch display interval.
+
+The fitted exponents are \\(q_{\mathcal F}=0.532638\\) and \\(q_{\mathcal K}=1.439739\\). RMSE is 0.02668 nats per image on the selected fitting points and 0.006519 on the post-fork 8-1-1 tail. Freezing all parameters gives a WSD post-fork prediction RMSE of 0.02033; those WSD outcomes do not enter the fit.
+
+**Pixel covariance.** We use 16,000 class-balanced training images, divide original RGB values by 255, flatten each image into 3,072 coordinates, and center each coordinate before computing covariance with normalization \\(1/N\\). No augmentation is applied for this spectrum. Ordinary least squares of log eigenvalue against log rank over the preset range 16–256 gives \\(p=1.318016\\) and \\(R^2=0.99954\\). The alternative preset ranges 8–128 and 32–512 give \\(p=1.285156\\) and \\(1.364180\\), respectively. The conversion \\(2-1/p\\) uses the spectral model's squared-eigenvalue kernel. The [plotted data and source hashes](./assets/data/imagenet-evidence.json) identify the paper's accepted fit, the selected calibration points, and the spectrum calculation.
+
+</details>
 
 ## Further reading
 {: #further-reading}

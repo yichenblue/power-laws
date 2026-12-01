@@ -21,8 +21,8 @@ read_time: true
 reading_guide:
   # Approximate prose-reading time: 300 Chinese characters/minute plus
   # 160 non-Chinese words/minute, excluding math; optional details counted separately.
-  main_minutes: 23
-  optional_minutes: 15
+  main_minutes: 25
+  optional_minutes: 17
   navigation_label: 文章导航
   sections_label: 文章章节
   title: 本文目录
@@ -44,7 +44,7 @@ reading_guide:
           id: three-kinds-of-memory
         - title: Learning rate 与 batch size 如何改变 loss
           id: how-training-schedules-transform-the-response
-    - title: "3. LLM 训练中的实验检验"
+    - title: "3. 语言模型与图像分类实验"
       id: from-theory-to-llm-pretraining
       subsections:
         - title: 降低 learning rate 与增大 batch size 的对比
@@ -53,6 +53,8 @@ reading_guide:
           id: fit-one-schedule-and-predict-another
         - title: 拟合出的 memory exponent 接近 1
           id: why-does-the-memory-exponent-keep-landing-near-one
+        - title: "图像分类：loss 拟合与像素谱"
+          id: image-classification-and-pixel-spectrum
     - title: 延伸阅读
       id: further-reading
 toc: true
@@ -825,10 +827,10 @@ LM 示例保留了 \\(\vartheta=1\\) 时的对数因子。两个预设分别取 
 
 固定 \\(q_0\\)，沿水平方向向右移动，也就是增大 \\(\vartheta\\)。如果 \\(q_0<q_{\mathcal K}\\)，我们最终会从**改变**区域进入**保持**区域：此时额外 loss 的衰减速度至少与 clean-label SGD 的 excess loss 一样快。如果 \\(q_0>q_{\mathcal K}\\)，无论向右移动多远，这条水平线始终在 memory ceiling 之上。额外 loss 的衰减指数以 \\(q_{\mathcal K}\\) 为上限，因此更激进地抑制噪声，也无法恢复 clean-label SGD 的指数。
 
-## 3. LLM 训练中的实验检验
+## 3. 语言模型与图像分类实验
 {: #from-theory-to-llm-pretraining}
 
-前面的分析将 schedule 的作用分成了两部分：intrinsic time 记录学习过程推进了多少，\\(r(T)\\) 控制沿途的噪声注入。对于表示不断变化的 LLM，这两个量是否仍然有用？我们先比较同一条比值路径的不同实现，再检验改变这条路径后，能否预测新的 loss 曲线。
+前面的分析将 schedule 的作用分成了两部分：intrinsic time 记录学习过程推进了多少，\\(r(T)\\) 控制沿途的噪声注入。对于表示不断变化的 LLM，这两个量是否仍然有用？我们先比较同一条比值路径的不同实现，再检验改变这条路径后，能否预测新的 loss 曲线。最后，我们将图像分类实验的拟合与输入谱作比较。
 
 ### 降低 learning rate 与增大 batch size 的对比
 {: #two-implementations-of-the-same-ratio-path}
@@ -864,6 +866,11 @@ $$
 - \\(\bigl(1+c_{\mathcal K}(T-u)\bigr)^{-q_{\mathcal K}}\\) 描述时刻 \\(u\\) 的注入到 \\(T\\) 时还留下多少影响。其中 \\(c_{\mathcal K}\\) 设置消退的时间尺度，\\(q_{\mathcal K}\\) 控制长时间后的衰减速度。
 
 这些分量由 loss 曲线拟合得到；baseline 并不是单独测出的无噪声轨迹，噪声源幅度 \\(A_0,A_1\\) 也不由 \\(L_\infty,A_{\mathcal F}\\) 固定。
+
+<figure class="surrogate-parameters research-interactive-figure" id="surrogate-parameter-explorer" data-surrogate-parameters data-lang="zh" data-src="./assets/data/surrogate-parameters.json">
+  <div class="surrogate-parameters__mount"></div>
+  <figcaption><strong>参数与 LR schedule 如何改变 surrogate。</strong>初始参数来自开头动图使用的 300M OpenWebText 8-1-1 拟合。这里展示理想化 schedule 下计算出的曲线，固定 batch size 为 16，初始 LR 为 0.005。虚线使用拟合参数，滑条短刻线标出它们的位置。</figcaption>
+</figure>
 
 开头互动图中的全部七个参数，包括 \\(q_{\mathcal K}\\)，都由固定 batch size 的 8-1-1 运行所测得的 validation loss 拟合。随后固定所有参数，仅将比值路径替换为 WSD 的路径。拟合过程中没有使用 WSD 分叉后的 loss。
 
@@ -938,6 +945,37 @@ OpenWebText、FineWeb 和 peS2o 的 8-1-1 尾部误差分别在 \\(q_{\mathcal K
 </details>
 
 一个可能的解释是，不同文本语料共享某些统计结构，使模型中的噪声响应具有相近的衰减规律。另一种可能是，表示学习与优化过程会逐渐塑造相似的有效谱结构，使 memory exponent 靠近 1。我们将在未来的工作中检验这些猜测，研究数据与训练动力学如何共同影响 LLM 中的 \\(q_{\mathcal K}\\)，以及为什么它在这些实验中接近 1。
+
+### 图像分类：loss 拟合与像素谱
+{: #image-classification-and-pixel-spectrum}
+
+我们也考察论文中报告的 ImageNet-32 实验。带 GroupNorm 的 ResNet-18 使用 plain SGD 从随机初始化开始训练。只用其 8-1-1 validation loss 拟合七参数 surrogate，得到 \\(q_{\mathcal F}\approx0.533\\)、\\(q_{\mathcal K}\approx1.440\\)，对应 \\(\mathrm{IM}_1\\) 区域。相较于 LLM 中接近 1 的拟合，这个 surrogate 中的 memory 消退得更快。随后保持同一组参数不变，预测 WSD 的 loss。
+
+我们将这个拟合出的 memory exponent 与同一数据集的原始像素协方差谱比较。对 16,000 张类别均衡的训练图像，特征值在秩 16–256 内近似满足 \\(\lambda_j\propto j^{-p}\\)，其中 \\(p\approx1.318\\)。在前面的谱模型中，kernel 按特征值平方加权，因此这一谱斜率对应
+
+$$
+q_{\mathcal K}^{\mathrm{spec}}=2-\frac{1}{p}\approx1.241.
+$$
+
+<figure class="imagenet-evidence research-interactive-figure" id="imagenet-evidence-explorer" data-imagenet-evidence data-lang="zh" data-src="./assets/data/imagenet-evidence.json">
+  <div class="imagenet-evidence__mount"></div>
+  <figcaption><strong>ImageNet-32：论文采用的 loss 拟合与输入谱。</strong>左：实测 validation cross-entropy 与 8-1-1 surrogate 拟合，默认展示第 35–50 epoch。右：中心化的原始像素协方差谱，除以最大特征值归一化；高亮的秩区间用于拟合谱斜率。</figcaption>
+</figure>
+
+两个估计都大于 1，位于理论边界的 integrable-memory 一侧。谱换算值 \\(1.241\\) 低于 loss 拟合值 \\(1.440\\)。这里比较的是输入统计与拟合出的网络响应；原始像素协方差并不直接测量训练后 ResNet 的有效 memory kernel。
+
+<details markdown="1">
+<summary><strong>图像分类设置与论文采用的拟合流程</strong></summary>
+
+**训练与测量。**模型采用 CIFAR-style stem 和 GroupNorm 的 ResNet-18，从随机初始化开始，在 ImageNet-32 的 1,281,167 张、共 1,000 类图像上训练。Batch size 为 128；SGD 不使用 momentum 或 weight decay。训练共 50 epochs，前 40 epochs 的 learning rate 为 0.01，接下来五个为 \\(0.01/\sqrt{10}\\)，最后五个为 0.001。图中每次测量均为同一组 5,000 张 validation 图像上的平均 cross-entropy，每类五张。WSD 共享前 40 epochs，并在最后十个 epochs 将 learning rate 从 0.01 线性降至 0.001。
+
+**Loss 拟合。**这里使用论文采用的拟合版本。10,000 个已记录的 8-1-1 测量点中，拟合排除最早的 1,000 个点，在剩余共享前缀中按排名等距选出 3,193 个点，再保留全部 2,277 个分叉后点，共 5,470 个拟合观测。窗口从第 52,688 次更新开始，约为 epoch 5.264。不做平滑；目标为 log-CE 残差的 Huber loss，阈值为 \\(10^{-3}\\)，每个选中观测等权。Surrogate 保留从第零步开始的完整 learning-rate 与 batch-size 历史。完整训练视图包含拟合窗口之前的观测；默认视图与论文的第 35–50 epoch 展示区间一致。
+
+拟合指数为 \\(q_{\mathcal F}=0.532638\\)、\\(q_{\mathcal K}=1.439739\\)。在选中的拟合点上，RMSE 为 0.02668 nats/image；在分叉后的 8-1-1 尾部为 0.006519。冻结所有参数后，WSD 分叉后预测的 RMSE 为 0.02033；这些 WSD 观测没有参与拟合。
+
+**像素协方差。**我们选取 16,000 张类别均衡的训练图像，将原始 RGB 值除以 255，每张图像展平为 3,072 个坐标，各坐标中心化后按 \\(1/N\\) 计算协方差；计算该谱时不做数据增强。在预设的秩区间 16–256 内，对 log 特征值与 log 秩做普通最小二乘拟合，得到 \\(p=1.318016\\)、\\(R^2=0.99954\\)。另两个预设区间 8–128 和 32–512 分别给出 \\(p=1.285156\\) 与 \\(1.364180\\)。换算 \\(2-1/p\\) 使用谱模型中按特征值平方加权的 kernel。[绘图数据与来源哈希](./assets/data/imagenet-evidence.json)记录了论文采用的拟合版本、选中的拟合点与谱计算。
+
+</details>
 
 ## 延伸阅读
 {: #further-reading}

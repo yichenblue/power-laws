@@ -1,0 +1,157 @@
+#!/usr/bin/env python
+"""Build a seven-parameter explorer initialized from the saved 300M fit.
+
+Run from the research root using ./.venv/bin/python. The seven initial values
+come from the bundled 300M OpenWebText 8-1-1 fit used in the opening animation.
+All curves are computed under ideal schedules, without new fitting or training.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import subprocess
+
+import numpy as np
+
+SITE = Path(__file__).resolve().parents[1]
+ROOT = next((p for p in SITE.parents if (p / 'iclr2027/experiments').is_dir()), SITE)
+MODEL = SITE / 'dist/assets/js/surrogate-parameter-model.js'
+OUTPUT = SITE / 'dist/assets/data/surrogate-parameters.json'
+FIT_SNAPSHOT = SITE / 'dist/assets/data/training-clock.json'
+RAW_FIT = Path('iclr2027/experiments/experiments/results/nanogpt300m-e2e-sgd-b16-tail-surrogate-v001/eight-one-one-free-q-matched124m-raw-fit.json')
+RAW_FIT_SHA256 = '41d6f3d891ede015e796182f0c40f093b681779e0aea3637ccc0ecb96294a871'
+PARAMETER_MAPPING = {
+    'L_inf': 'L_inf', 'A_F': 'clean_amplitude', 'q_F': 'q_F',
+    'A_0': 'noise_floor_amplitude', 'A_1': 'fit_dependent_noise_amplitude',
+    'c_K': 'kernel_scale', 'q_K': 'q_K',
+}
+
+
+def digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def export() -> dict:
+    saved = json.loads(FIT_SNAPSHOT.read_text())['surrogate']
+    assert saved['provenance']['fit_sha256'] == RAW_FIT_SHA256
+    fitted = saved['fit']['parameters']
+    raw_path = ROOT / RAW_FIT
+    if raw_path.is_file():
+        assert digest(raw_path) == RAW_FIT_SHA256, 'The saved 300M fit has changed.'
+        assert json.loads(raw_path.read_text())['fit']['parameters'] == fitted
+    defaults = {key: fitted[source] for key, source in PARAMETER_MAPPING.items()}
+    params = [
+        dict(key='L_inf', default=defaults['L_inf'], min=0., max=5., scale='linear'),
+        dict(key='A_F', default=defaults['A_F'], min=1., max=200., scale='log'),
+        dict(key='q_F', default=defaults['q_F'], min=.1, max=1.5, scale='linear'),
+        dict(key='A_0', default=defaults['A_0'], min=0., max=30000., scale='log1p', knee=20.),
+        dict(key='A_1', default=defaults['A_1'], min=1e-12, max=1e5, scale='log'),
+        dict(key='c_K', default=defaults['c_K'], min=.1, max=10000., scale='log'),
+        dict(key='q_K', default=defaults['q_K'], min=.2, max=2.5, scale='linear'),
+    ]
+    assert all(p['min'] <= p['default'] <= p['max'] for p in params)
+    horizon = 1586928.
+    peak = .005
+    final = .0005
+    first_drop, second_drop = .8 * horizon, .9 * horizon
+    # A shared step grid resolves early-time bends and late schedule changes.
+    # Adjacent samples around each discontinuity draw the LR jumps vertically;
+    # the convolution is integrated independently of these display samples.
+    steps = np.unique(np.round(np.r_[0., np.geomspace(.01 / peak, .1 * horizon, 251),
+                                    np.linspace(.1 * horizon, horizon, 451),
+                                    first_drop - 1e-6, first_drop, first_drop + 1e-6,
+                                    second_drop - 1e-6, second_drop, second_drop + 1e-6], 8))
+    schedules = {
+        'constant': dict(id='constant', label='Constant', definition='eta(t)=0.005 for 0<=t<=H; H=1586928.'),
+        '811': dict(id='811', label='8-1-1', definition='eta(t)=0.005 for t<0.8H; 0.005/sqrt(10) for 0.8H<=t<0.9H; 0.0005 thereafter; H=1586928.'),
+        'wsd': dict(id='wsd', label='WSD', definition='eta(t)=0.005 through t=0.8H, then decreases linearly to 0.0005 at t=H; H=1586928.'),
+        'cosine': dict(id='cosine', label='Cosine', definition='eta(t)=0.0005+0.0045*(1+cos(pi*t/H))/2; H=1586928.'),
+    }
+    data = {
+        'schema_version': 4,
+        'example': {
+            'kind': 'ideal-schedule simulation initialized from a saved fit',
+            'total_steps': horizon,
+            'batch_size': 16.,
+            'peak_learning_rate': peak,
+            'final_learning_rate': final,
+            'warmup': False,
+            'formula': 'L_inf + A_F*(1+T)^(-q_F) + integral_0^T (A_0+A_1*(1+u)^(-q_F))/r(u)*(1+c_K*(T-u))^(-q_K) du',
+            'clock': 'T(t)=integral_0^t eta(s) ds; r(u)=B/eta(t(u)); B=16.',
+            'description': 'Saved 300M OpenWebText 8-1-1 free-fit parameters, evaluated under ideal LR schedules. Curves are model calculations, not measured training trajectories.',
+        },
+        'initial_fit': {
+            'model': '300M',
+            'dataset': 'OpenWebText',
+            'optimizer': 'plain SGD',
+            'schedule': '8-1-1, fixed batch size',
+            'fit_kind': 'seven-parameter free fit, including q_K',
+            'source_file': str(RAW_FIT),
+            'source_sha256': RAW_FIT_SHA256,
+            'parameter_mapping': PARAMETER_MAPPING,
+            'saved_parameters': fitted,
+            'scope': saved['fit']['scope'],
+            'classification': saved['fit']['classification'],
+            'batch_size': 16,
+            'peak_learning_rate': peak,
+            'canonical_updates': int(horizon),
+            'note': 'Same fit as the opening animation. Defaults are copied exactly, without refitting or amplitude rescaling. Slider ranges are exploratory, not confidence intervals. WSD here is ideal linear decay; the experimental WSD path was exponential.',
+        },
+        'parameters': params,
+        'step': steps.tolist(),
+        'schedules': schedules,
+        'numerics': {
+            'method': 'Eight-point Gauss-Legendre integration, split at geometric source and memory-age scales and LR discontinuities.',
+            'constant_source': 'Analytic kernel integral for constant and 8-1-1; continuous at q_K=1. Continuous weighted quadrature for WSD and cosine.',
+            'schedule_clock': 'Exact clock integrals; analytic WSD inverse density and safeguarded Newton inversion of the cosine clock.',
+            'display_grid': 'Common step grid with logarithmic early samples, linear late samples and both sides of 8-1-1 jumps; quadrature begins at zero and is independent of this grid.',
+            'reference': 'Same numerical module as the adjustable curve, evaluated at the saved 300M fit parameters for each ideal schedule.',
+            'note': 'No new fitting, training, experimental observations, or offset correction.',
+        },
+    }
+    node = shutil.which('node')
+    if not node:
+        raise RuntimeError('Node.js is required to evaluate the shared browser model.')
+    code = """const fs=require('fs');
+const model=require(process.argv[1]);
+const data=JSON.parse(fs.readFileSync(0,'utf8'));
+const instance=model.create(data);
+const refs={};
+for(const id of Object.keys(data.schedules)) {
+  const result=instance.evaluate(instance.defaults,id);
+  refs[id]=Object.fromEntries(['step','progress','time','learning_rate','loss'].map(key=>[key,Array.from(result[key])]));
+}
+process.stdout.write(JSON.stringify(refs));
+"""
+    output = subprocess.check_output([node, '-e', code, str(MODEL)], input=json.dumps(data).encode())
+    for sid, reference in json.loads(output).items():
+        loss = np.asarray(reference['loss'])
+        assert loss.shape == steps.shape and np.isfinite(loss).all() and (loss > 0).all()
+        assert reference['step'] == steps.tolist()
+        assert np.all(np.diff(reference['time']) > 0)
+        data['schedules'][sid]['reference'] = reference
+    data['provenance'] = [
+        {'path': str(path.relative_to(ROOT)), 'sha256': digest(path)}
+        for path in (Path(__file__), MODEL, FIT_SNAPSHOT)
+    ]
+    return data
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--check', action='store_true')
+    args = parser.parse_args()
+    data = export()
+    if args.check:
+        assert json.loads(OUTPUT.read_text()) == data, 'Illustration data differs from its definition or shared numerical module.'
+        print(f'Verified 300M-initialized surrogate explorer: {len(data["step"])} shared steps, four ideal fixed-batch LR schedules, seven exact saved fit parameters.')
+    else:
+        OUTPUT.write_text(json.dumps(data, separators=(',', ':'), ensure_ascii=False, allow_nan=False) + '\n')
+        print(f'Wrote {OUTPUT.relative_to(ROOT)}')
+
+
+if __name__ == '__main__':
+    main()

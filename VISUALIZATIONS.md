@@ -1,5 +1,51 @@
 # Interactive figures
 
+## Seven-parameter surrogate explorer
+
+The explorer starts from the exact seven-parameter 300M OpenWebText plain-SGD
+8-1-1 fit used in the opening interactive figure. Its source is the bundled
+`training-clock.json` (`surrogate.fit.parameters`), checked against the saved
+free-qK fit and its SHA-256 provenance. It is not a new fit. Mapping is direct:
+`A_F = clean_amplitude`, `A_0 = noise_floor_amplitude`,
+`A_1 = fit_dependent_noise_amplitude`, and `c_K = kernel_scale`.
+The fitted `A_1` is approximately 7.067e-10; it is not multiplied by `A_F`.
+
+The initial vector `(L_inf, A_F, q_F, A_0, A_1, c_K, q_K)` is
+`(2.324496869895857, 16.663487854930935, 0.2909206691396384,
+2097.7945514039957, 7.066820399700572e-10, 120.6944335558424,
+0.9890456795873844)`. Slider ranges are exploratory, not fit constraints or
+confidence intervals. Fixed initial-value ticks follow the sliders' own
+linear/log/log1p mappings and native thumb geometry.
+
+The independent exploration uses four ideal schedules with fixed batch size 16,
+initial LR 0.005, final LR 0.0005, and 1,586,928 updates. These physical scales
+match the source experiment; warmup is omitted. This is a surrogate calculation,
+not a replay of measured losses or the experiment's recorded schedule.
+
+- Constant: LR remains 0.005.
+- 8-1-1: relative LR is 1 for 80%, 1/sqrt(10) for 10%, and 0.1 for 10%.
+- WSD: LR is constant for 80%, then decreases linearly to 0.0005.
+- Cosine: LR is `0.0005 + 0.0045*(1+cos(pi*t/H))/2`, with `H=1586928`.
+
+The source experiment's WSD used exponential decay; this explorer retains its
+requested idealized linear WSD. Every schedule uses its own exact intrinsic
+clock `T(t)=integral_0^t eta(s) ds` and injection density `eta(t(T))/B`.
+The complete pre-decay history is retained. Switching schedules preserves all
+seven current parameters. The dashed curve uses the same fitted defaults under
+the selected ideal schedule; reset restores the exact fit and keeps the schedule.
+
+`surrogate-parameter-model.js` integrates over geometric source/memory-age
+partitions and schedule discontinuities. The exporter uses the same module to
+produce default reference curves. The UI shows a loss chart and a normalized LR
+trace on a common training-progress or intrinsic-time axis. All calculations are
+shared by the bilingual blog and independent preview pages.
+
+Re-export or verify from the enclosing research repository root:
+
+```sh
+./.venv/bin/python output/sites/power-laws-standalone/tools/export_surrogate_parameters.py --check
+```
+
 ## Curvature and gradient updates
 
 `dist/assets/js/curvature-landscape.js` evaluates exact full-gradient updates for
@@ -61,6 +107,53 @@ Reproduce the clock assets from the enclosing research repository:
 ```sh
 ./.venv/bin/python output/sites/power-laws-standalone/tools/render_clock_static.py output/sites/power-laws-standalone/dist/assets/data/training-clock.json
 ```
+
+## ImageNet-32 loss fit and raw-pixel spectrum
+
+`dist/assets/data/imagenet-evidence.json` pairs the paper's accepted ImageNet-32
+8-1-1 surrogate fit with the independently computed raw-pixel covariance
+spectrum. The accepted fit is `surrogate_fit_last90_prefix3193_relaxed_caps_a1_100x`,
+with qF=0.532637584 and qK=1.439739133. It is identified by the current paper's
+`appendix_vision_experiments.tex`, the image-classification source manifest in the
+public-code release, and the matching paper figure checksum. The earlier
+full-window fit with qK=1.14597 is not used in this visualization.
+
+All 10,000 unsmoothed observations and saved predictions remain in the JSON.
+They measure cross-entropy on a fixed, class-balanced probe of 5,000 validation
+images, not the full 50,000-image validation set. The model is a CIFAR-stem
+ResNet-18 with GroupNorm, trained from scratch using plain SGD. The epoch
+coordinate is optimizer update / 10,009; the fitted surrogate uses the recorded
+cumulative learning-rate clock. Rate drops occur at epochs 40 and 45 of a
+50-epoch run. The figure defaults to the paper's 35–50 epoch display interval,
+with a full-training view available; displaying another range never refits.
+
+The accepted calibration mask selects 5,470 observations: it excludes the first
+1,000, chooses 3,193 equally spaced ranks from the retained shared prefix, and
+keeps all 2,277 post-fork 8-1-1 points. The first fitted update is 52,688, about
+epoch 5.264. The complete schedule history from step zero is still included in
+the integral. Both masks are exported and verified against the fitting contract.
+Calibration RMSE is 0.0266795; post-fork 8-1-1 RMSE is 0.00651862. The paper's
+frozen WSD prediction has post-fork RMSE 0.0203282; no WSD data enter the fit.
+The left chart displays only the 8-1-1 curve and fit.
+
+The right chart retains all 3,072 eigenvalues of centered raw RGB pixels / 255,
+computed from 16,000 class-balanced, unaugmented training images with 1/N
+covariance normalization. Values are divided by the largest eigenvalue for
+plotting. The original, preset rank-16–256 OLS fit gives p=1.31801579; the
+spectral model's squared-eigenvalue weighting converts it to
+qK(spec)=2−1/p=1.24128375. The spectrum is unchanged by the loss-fit update.
+The article distinguishes this input statistic from the network's effective
+kernel rather than claiming the two exponents are identical.
+
+Regenerate the data from the enclosing research repository:
+
+```sh
+./.venv/bin/python output/sites/power-laws-standalone/tools/export_imagenet_evidence.py
+```
+
+The exporter requires saved experiment outputs and provenance, but does not
+train or refit a model. The standalone page includes all plotted numbers and
+source hashes, so viewing and interacting require no research environment.
 
 ## Memory-exponent scans across three 124M datasets
 
