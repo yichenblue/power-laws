@@ -77,6 +77,13 @@
 .surrogate-parameters .sp-controls {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;align-items:start;}
 .research-article .page__content .surrogate-parameters .sp-group {min-width:0;padding:0;margin:0;border:0;}
 .research-article .page__content .surrogate-parameters .sp-group legend {float:none;width:auto;margin:0 0 12px;padding:0;font:500 14px/1.5 var(--research-sans);color:var(--research-ink);}
+/* A bracket connects the two independently adjustable controls to their trade-off. */
+.surrogate-parameters .sp-pair {position:relative;padding-inline-start:12px;--sp-pair-color:var(--sp-forcing);}
+.surrogate-parameters .sp-pair-source {--sp-pair-color:var(--sp-memory);}
+.surrogate-parameters .sp-pair::before {content:"";position:absolute;inset-block:4px 2px;inset-inline-start:0;width:4px;border:1.5px solid var(--sp-pair-color);border-inline-end:0;border-radius:3px 0 0 3px;opacity:.8;pointer-events:none;}
+.surrogate-parameters .sp-pair-note {color:var(--research-muted);font:400 12px/1.45 var(--research-sans);text-wrap:pretty;}
+.surrogate-parameters .sp-pair-directions {display:inline-flex;gap:8px;margin-inline-end:7px;align-items:baseline;white-space:nowrap;color:var(--research-ink);font:italic 14px/1.25 Georgia,serif;}
+.surrogate-parameters .sp-pair-directions sub {font-size:.72em;}
 .surrogate-parameters .sp-control {min-width:0;margin-bottom:7px;}
 .surrogate-parameters .sp-control-heading {display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-height:23px;}
 .research-article .page__content .surrogate-parameters .sp-control label {display:flex;align-items:baseline;gap:7px;min-width:0;padding:0;margin:0;font:400 12px/1.4 var(--research-sans);color:var(--research-muted);}
