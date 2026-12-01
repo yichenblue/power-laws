@@ -18,17 +18,17 @@ confidence intervals. Fixed initial-value ticks follow the sliders' own
 linear/log/log1p mappings and native thumb geometry.
 
 The independent exploration uses four ideal schedules with fixed batch size 16
-and 1,586,928 updates. Base LR is adjustable over 0.0005–0.1 on a log slider;
-its initial value is 0.005. Scaling base LR scales the entire schedule and
+and 1,586,928 updates. Base LR is adjustable over 0.01–2 on a log slider.
+Its initial value is 0.1. Scaling base LR scales the entire schedule and
 changes both intrinsic time and eta/B injection. The decay endpoint remains
-10% of base LR. The definitions below give the initial LR setting. These physical scales
-match the source experiment; warmup is omitted. This is a surrogate calculation,
+10% of base LR. The definitions below give the initial LR setting. The original 300M fit used a peak LR of 0.005.
+The explorer uses the same batch size and step count and omits warmup. This is a surrogate calculation,
 not a replay of measured losses or the experiment's recorded schedule.
 
-- Constant: LR remains 0.005.
+- Constant: LR remains 0.1.
 - 8-1-1: relative LR is 1 for 80%, 1/sqrt(10) for 10%, and 0.1 for 10%.
-- WSD: LR is constant for 80%, then decreases linearly to 0.0005.
-- Cosine: LR is `0.0005 + 0.0045*(1+cos(pi*t/H))/2`, with `H=1586928`.
+- WSD: LR is constant for 80%, then decreases linearly to 0.01.
+- Cosine: LR is `0.01 + 0.09*(1+cos(pi*t/H))/2`, with `H=1586928`.
 
 The source experiment's WSD used exponential decay; this explorer retains its
 requested idealized linear WSD. Every schedule uses its own exact intrinsic
@@ -36,7 +36,7 @@ clock `T(t)=integral_0^t eta(s) ds` and injection density `eta(t(T))/B`.
 The complete pre-decay history is retained. Switching schedules preserves all
 seven current parameters and base LR. After a fitted-parameter change, a dotted
 reference uses the initial seven parameters under the current base LR and selected
-schedule. Reset restores both the exact fit and base LR 0.005, while keeping the
+schedule. Reset restores both the exact fit and base LR 0.1, while keeping the
 selected schedule.
 
 `surrogate-parameter-model.js` integrates over geometric source/memory-age
@@ -48,7 +48,7 @@ T=0 is omitted from the log-axis path and still reads as zero on inspection.
 The dotted initial-total reference appears only after parameters change. An
 actual-LR trace shares the fixed linear optimizer-step axis (0–1,586,928). There is no axis toggle. Loss-axis limits and ticks are computed once from the initial
 Constant-schedule curves and retained across parameter/LR changes, schedule switches,
-reset and resizing. The actual-LR axis stays at 0–0.1. Paths and inspection markers
+reset and resizing. The actual-LR axis stays at 0–2. Paths and inspection markers
 are clipped to the plot; numeric readouts remain exact, with a short notice when
 positive response values exceed the displayed loss range. Both schedule and integral caches include base LR. All calculations are
 shared by the bilingual blog and independent preview pages.

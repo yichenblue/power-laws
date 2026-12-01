@@ -54,8 +54,8 @@ def export() -> dict:
     ]
     assert all(p['min'] <= p['default'] <= p['max'] for p in params)
     horizon = 1586928.
-    peak = .005
-    final = .0005
+    peak = .1
+    final = peak / 10
     first_drop, second_drop = .8 * horizon, .9 * horizon
     # A shared step grid resolves early-time bends and late schedule changes.
     # Adjacent samples around each discontinuity draw the LR jumps vertically;
@@ -65,15 +65,15 @@ def export() -> dict:
                                     first_drop - 1e-6, first_drop, first_drop + 1e-6,
                                     second_drop - 1e-6, second_drop, second_drop + 1e-6], 8))
     schedules = {
-        'constant': dict(id='constant', label='Constant', definition='eta(t)=0.005 for 0<=t<=H; H=1586928.'),
-        '811': dict(id='811', label='8-1-1', definition='eta(t)=0.005 for t<0.8H; 0.005/sqrt(10) for 0.8H<=t<0.9H; 0.0005 thereafter; H=1586928.'),
-        'wsd': dict(id='wsd', label='WSD', definition='eta(t)=0.005 through t=0.8H, then decreases linearly to 0.0005 at t=H; H=1586928.'),
-        'cosine': dict(id='cosine', label='Cosine', definition='eta(t)=0.0005+0.0045*(1+cos(pi*t/H))/2; H=1586928.'),
+        'constant': dict(id='constant', label='Constant', definition='eta(t)=eta0 throughout.'),
+        '811': dict(id='811', label='8-1-1', definition='eta(t)=eta0 for t<0.8H, eta0/sqrt(10) for 0.8H<=t<0.9H, and eta0/10 thereafter.'),
+        'wsd': dict(id='wsd', label='WSD', definition='eta(t)=eta0 through t=0.8H, then decreases linearly to eta0/10 at t=H.'),
+        'cosine': dict(id='cosine', label='Cosine', definition='eta(t)=eta0*(0.1+0.9*(1+cos(pi*t/H))/2).'),
     }
     data = {
         'schema_version': 5,
         'base_learning_rate_control': {
-            'default': peak, 'min': peak / 10, 'max': .1, 'scale': 'log',
+            'default': peak, 'min': peak / 10, 'max': 20 * peak, 'scale': 'log',
             'final_ratio': final / peak,
             'description': 'Scale the entire selected schedule at fixed batch size and update count. Update both intrinsic time and eta/B injection; fitted parameters stay unchanged.',
         },
@@ -101,7 +101,7 @@ def export() -> dict:
             'scope': saved['fit']['scope'],
             'classification': saved['fit']['classification'],
             'batch_size': 16,
-            'peak_learning_rate': peak,
+            'peak_learning_rate': .005,  # Peak used to fit the seven parameters in the original 300M run.
             'canonical_updates': int(horizon),
             'note': 'Same fit as the opening animation. Defaults are copied exactly, without refitting or amplitude rescaling. Slider ranges are exploratory, not confidence intervals. WSD here is ideal linear decay; the experimental WSD path was exponential.',
         },
