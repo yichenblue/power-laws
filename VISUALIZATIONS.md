@@ -46,7 +46,7 @@ and accumulated memory `M` on one chart, with `L = F + M`. The returned model
 `forcing` array excludes the floor; only the display adds it. Zero memory at
 T=0 is omitted from the log-axis path and still reads as zero on inspection.
 The dotted initial-total reference appears only after parameters change. An
-actual-LR trace shares the fixed linear optimizer-step axis (0–1,586,928). There is no axis toggle. Loss-axis limits and ticks are computed once from the initial
+actual-LR trace shares the fixed linear optimizer-step axis (1,000–1,586,928). There is no axis toggle. Loss-axis limits and ticks are computed once from the initial
 Constant-schedule curves and retained across parameter/LR changes, schedule switches,
 reset and resizing. The actual-LR axis stays at 0–2. Paths and inspection markers
 are clipped to the plot; numeric readouts remain exact, with a short notice when

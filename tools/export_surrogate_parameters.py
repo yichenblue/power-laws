@@ -54,13 +54,14 @@ def export() -> dict:
     ]
     assert all(p['min'] <= p['default'] <= p['max'] for p in params)
     horizon = 1586928.
+    display_start = 1000
     peak = .1
     final = peak / 10
     first_drop, second_drop = .8 * horizon, .9 * horizon
     # A shared step grid resolves early-time bends and late schedule changes.
     # Adjacent samples around each discontinuity draw the LR jumps vertically;
     # the convolution is integrated independently of these display samples.
-    steps = np.unique(np.round(np.r_[0., np.geomspace(.01 / peak, .1 * horizon, 251),
+    steps = np.unique(np.round(np.r_[0., display_start, np.geomspace(.01 / peak, .1 * horizon, 251),
                                     np.linspace(.1 * horizon, horizon, 451),
                                     first_drop - 1e-6, first_drop, first_drop + 1e-6,
                                     second_drop - 1e-6, second_drop, second_drop + 1e-6], 8))
@@ -80,6 +81,7 @@ def export() -> dict:
         'example': {
             'kind': 'ideal-schedule simulation initialized from a saved fit',
             'total_steps': horizon,
+            'display_start_step': display_start,
             'batch_size': 16.,
             'peak_learning_rate': peak,
             'final_learning_rate': final,

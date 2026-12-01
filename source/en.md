@@ -863,9 +863,9 @@ The formula follows the earlier structure, adding a baseline to the surviving ef
 
 These components are fitted from loss curves. The baseline is not a separately measured noise-free trajectory, and the source amplitudes \\(A_0,A_1\\) are not fixed by \\(L_\infty,A_{\mathcal F}\\).
 
-<figure class="surrogate-parameters research-interactive-figure" id="surrogate-parameter-explorer" data-surrogate-parameters data-lang="en" data-src="./assets/data/surrogate-parameters.json?v=base-lr-01">
+<figure class="surrogate-parameters research-interactive-figure" id="surrogate-parameter-explorer" data-surrogate-parameters data-lang="en" data-src="./assets/data/surrogate-parameters.json?v=step-1k">
   <div class="surrogate-parameters__mount"></div>
-  <figcaption><strong>How parameters and LR schedules shape the surrogate.</strong> Initial parameters come from the 300M OpenWebText 8-1-1 fit used in the opening figure. The horizontal axis is optimizer step; axis ranges stay fixed as parameters change. With batch size 16 and update count fixed, base LR scales the entire schedule (initially 0.1). Total loss is forcing (including the floor) plus accumulated memory. The dotted reference uses the initial seven parameters under the current LR setting; ticks mark initial slider positions.</figcaption>
+  <figcaption><strong>How parameters and LR schedules shape the surrogate.</strong> Initial parameters come from the 300M OpenWebText 8-1-1 fit used in the opening figure. The plot starts at step 1,000 and includes memory accumulated since step 0. Axis ranges stay fixed as parameters change. With batch size 16 and update count fixed, base LR scales the entire schedule (initially 0.1). Total loss is forcing (including the floor) plus accumulated memory. The dotted reference uses the initial seven parameters under the current LR setting; ticks mark initial slider positions.</figcaption>
 </figure>
 
 For the opening interactive figure, we fit all seven parameters, including \\(q_{\mathcal K}\\), to validation loss from the fixed-batch 8-1-1 run. We then freeze every parameter and replace only the ratio path with WSD's. No WSD loss after the branch point enters the fit.

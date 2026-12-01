@@ -24,6 +24,8 @@
     const d=await response.json(),model=window.SurrogateParameterModel.create(d),defaults={...model.defaults},params={...defaults};
     const defaultLR=d.example.peak_learning_rate,lrSpec=d.base_learning_rate_control;
     const fixedYDomain=initialYDomain(model.evaluate(defaults,'constant',defaultLR)),lrMax=lrSpec.max;
+    const first=d.step.indexOf(d.example.display_start_step);
+    if(first<0)throw new Error('Missing display start in the step grid');
     let baseLR=defaultLR;
     const references=new Map(),specs=new Map(d.parameters.map(p=>[p.key,p]));
     for(const key of Object.keys(SYMBOLS))if(!specs.has(key)||!Number.isFinite(defaults[key]))throw new Error('Missing parameter '+key);
@@ -32,7 +34,7 @@
     const inverse=(v,s)=>s.scale==='log'?Math.exp(v):s.scale==='log1p'?s.knee*Math.expm1(v):v;
     const toSlider=(v,s)=>s.scale==='linear'?v:1000*(forward(v,s)-forward(s.min,s))/(forward(s.max,s)-forward(s.min,s));
     const fromSlider=(v,s)=>s.scale==='linear'?v:inverse(forward(s.min,s)+(forward(s.max,s)-forward(s.min,s))*v/1000,s);
-    let schedule='constant',result=null,reference=null,forcing=[],changed=false,time=[],xValues=[],n=0,hover=null,pinned=null,axes=null,overlay=null,first=0,last=0,frame=0,resizeFrame=0,lastWidth=0,pending=false;
+    let schedule='constant',result=null,reference=null,forcing=[],changed=false,time=[],xValues=[],n=0,hover=null,pinned=null,axes=null,overlay=null,last=0,frame=0,resizeFrame=0,lastWidth=0,pending=false;
     host.innerHTML=`<div class="sp-toolbar"><div class="sp-schedules" role="group" aria-label="${c.schedule}">${SCHEDULES.map(([key,label])=>`<button type="button" class="sp-schedule" data-schedule="${key}" aria-pressed="${key===schedule}">${label}</button>`).join('')}</div><button type="button" class="sp-reset" disabled>${c.reset}</button></div><div class="sp-context">${c.context(d.example.batch_size,Number(d.example.total_steps).toLocaleString('en-US'))}</div><div class="sp-definition"></div><div class="sp-base-lr"><label for="${id}-base-lr">${c.baseLR} <span class="sp-symbol" aria-hidden="true">η<sub>0</sub></span></label><div class="sp-range"><input id="${id}-base-lr" type="range" min="0" max="1000" step="1" aria-label="${c.baseLR}" aria-describedby="${id}-base-lr-description"><span class="sp-initial-marker" aria-hidden="true"></span></div><output for="${id}-base-lr"></output><span class="sp-sr" id="${id}-base-lr-description">${c.initial}: ${tickNumber(defaultLR)}. ${c.baseHint}</span></div><svg class="sp-chart" role="group" tabindex="0" aria-label="${c.chart}"></svg><div class="sp-legend"><span><i aria-hidden="true"></i>${c.current}</span><span><i class="sp-forcing-key" aria-hidden="true"></i>${c.forcing}</span><span><i class="sp-memory-key" aria-hidden="true"></i>${c.memoryCurve}</span><span class="sp-reference-legend" hidden><i class="sp-reference-key" aria-hidden="true"></i>${c.reference}</span></div><div class="sp-range-note" hidden>${c.clipped}</div><div class="sp-inspection"><div class="sp-readout">${c.hint}</div><button type="button" class="sp-clear" hidden>${c.clear}</button></div><div class="sp-controls-note"><i aria-hidden="true"></i>${c.initial}</div><div class="sp-controls">${GROUPS.map(([group,keys])=>`<fieldset class="sp-group"><legend>${c[group]}</legend>${keys.map(key=>`<div class="sp-control" data-parameter="${key}"><div class="sp-control-heading"><label for="${id}-${key}"><span class="sp-symbol" aria-hidden="true">${SYMBOLS[key]}</span><span>${c.names[key]}</span></label><output for="${id}-${key}"></output></div><div class="sp-range"><input id="${id}-${key}" type="range" min="0" max="1000" step="1" aria-label="${key}: ${c.names[key]}" aria-describedby="${id}-${key}-initial"><span class="sp-initial-marker" aria-hidden="true"></span><span class="sp-sr" id="${id}-${key}-initial">${c.initial}: ${number(defaults[key])}</span></div></div>`).join('')}</fieldset>`).join('')}</div><span class="sp-sr" aria-live="polite" data-announcement></span>`;
     const svg=host.querySelector('.sp-chart'),readout=host.querySelector('.sp-readout'),resetButton=host.querySelector('.sp-reset'),clearButton=host.querySelector('.sp-clear'),announcement=host.querySelector('[data-announcement]'),definition=host.querySelector('.sp-definition'),referenceLegend=host.querySelector('.sp-reference-legend'),rangeNote=host.querySelector('.sp-range-note');
     const lrControl=host.querySelector('.sp-base-lr'),lrInput=lrControl.querySelector('input'),lrOutput=lrControl.querySelector('output');
@@ -76,7 +78,7 @@
       if(!result)return;
       if(!result.loss.length||!result.loss.every(v=>Number.isFinite(v)&&v>0))throw new Error('Invalid computed trajectory');
       const w=svg.clientWidth,h=svg.clientHeight;if(w<100)return;
-      time=result.time;n=time.length;last=n-1;xValues=result.step;first=0;
+      time=result.time;n=time.length;last=n-1;xValues=result.step;
       const xmin=xValues[first],xmax=xValues.at(-1),l=w<420?45:52,r=w-17,t=27,lb=h-43,lt=lb-51,b=lt-39;
       const yd=fixedYDomain,x=v=>l+(v-xmin)/(xmax-xmin)*(r-l),y=v=>b-Math.log(v/yd.min)/Math.log(yd.max/yd.min)*(b-t),lrY=v=>lb-v/lrMax*(lb-lt);
       axes={w,h,l,r,t,b,lt,lb,x,y,lrY,xmin,xmax,ymin:yd.min,ymax:yd.max};svg.replaceChildren();svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
@@ -92,14 +94,16 @@
       svg.append(svgNode('path',{d:path(result.learning_rate,lrY,schedule==='811'),class:'sp-line sp-lr-line'}));
       const rawStep=(xmax-xmin)/4,tickPower=10**Math.floor(Math.log10(rawStep)),tickRatio=rawStep/tickPower;
       const tickStep=(tickRatio<=1?1:tickRatio<=2?2:tickRatio<=5?5:10)*tickPower;
-      for(let v=Math.ceil(xmin/tickStep)*tickStep;v<=xmax;v+=tickStep){
+      const stepTicks=[xmin];
+      for(let v=(Math.floor(xmin/tickStep)+1)*tickStep;v<=xmax;v+=tickStep)stepTicks.push(v);
+      for(const v of stepTicks){
         svg.append(svgNode('line',{x1:x(v),x2:x(v),y1:lb,y2:lb+4,class:'sp-axis'}),svgNode('text',{x:x(v),y:lb+20,'text-anchor':v===xmin?'start':v===xmax?'end':'middle'},stepTick(v)));
       }
       svg.append(svgNode('text',{x:r,y:h-2,'text-anchor':'end',class:'sp-axis-title'},c.stepAxis));
       overlay=svgNode('g',{class:'sp-overlay','pointer-events':'none'});svg.append(overlay);
-      const outside=v=>v>0&&(v<yd.min||v>yd.max);
+      const outside=(v,i)=>i>=first&&v>0&&(v<yd.min||v>yd.max);
       rangeNote.hidden=![result.loss,forcing,result.memory,...(changed?[reference.loss]:[])].some(values=>values.some(outside));
-      svg.dataset.schedule=schedule;svg.dataset.xAxis='step';svg.dataset.lrMin=0;svg.dataset.lrMax=lrMax;svg.dataset.clipped=String(!rangeNote.hidden);svg.dataset.xMin=xmin;svg.dataset.xMax=xmax;svg.dataset.yMin=yd.min;svg.dataset.yMax=yd.max;svg.dataset.pointCount=n;svg.dataset.currentEndpoint=result.loss.at(-1);svg.dataset.forcingEndpoint=forcing.at(-1);svg.dataset.memoryEndpoint=result.memory.at(-1);svg.dataset.referenceEndpoint=reference.loss.at(-1);svg.dataset.intrinsicEndpoint=time.at(-1);svg.dataset.learningRateEndpoint=result.learning_rate.at(-1);
+      svg.dataset.schedule=schedule;svg.dataset.xAxis='step';svg.dataset.lrMin=0;svg.dataset.lrMax=lrMax;svg.dataset.clipped=String(!rangeNote.hidden);svg.dataset.xMin=xmin;svg.dataset.xMax=xmax;svg.dataset.yMin=yd.min;svg.dataset.yMax=yd.max;svg.dataset.pointCount=n-first;svg.dataset.currentEndpoint=result.loss.at(-1);svg.dataset.forcingEndpoint=forcing.at(-1);svg.dataset.memoryEndpoint=result.memory.at(-1);svg.dataset.referenceEndpoint=reference.loss.at(-1);svg.dataset.intrinsicEndpoint=time.at(-1);svg.dataset.learningRateEndpoint=result.learning_rate.at(-1);
       inspectUpdate();
     }
     function inspectUpdate(announce=false){
