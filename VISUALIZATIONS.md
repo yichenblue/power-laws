@@ -17,8 +17,11 @@ The initial vector `(L_inf, A_F, q_F, A_0, A_1, c_K, q_K)` is
 confidence intervals. Fixed initial-value ticks follow the sliders' own
 linear/log/log1p mappings and native thumb geometry.
 
-The independent exploration uses four ideal schedules with fixed batch size 16,
-initial LR 0.005, final LR 0.0005, and 1,586,928 updates. These physical scales
+The independent exploration uses four ideal schedules with fixed batch size 16
+and 1,586,928 updates. Base LR is adjustable over 0.0005–0.1 on a log slider;
+its initial value is 0.005. Scaling base LR scales the entire schedule and
+changes both intrinsic time and eta/B injection. The decay endpoint remains
+10% of base LR. The definitions below give the initial LR setting. These physical scales
 match the source experiment; warmup is omitted. This is a surrogate calculation,
 not a replay of measured losses or the experiment's recorded schedule.
 
@@ -31,13 +34,23 @@ The source experiment's WSD used exponential decay; this explorer retains its
 requested idealized linear WSD. Every schedule uses its own exact intrinsic
 clock `T(t)=integral_0^t eta(s) ds` and injection density `eta(t(T))/B`.
 The complete pre-decay history is retained. Switching schedules preserves all
-seven current parameters. The dashed curve uses the same fitted defaults under
-the selected ideal schedule; reset restores the exact fit and keeps the schedule.
+seven current parameters and base LR. After a fitted-parameter change, a dotted
+reference uses the initial seven parameters under the current base LR and selected
+schedule. Reset restores both the exact fit and base LR 0.005, while keeping the
+selected schedule.
 
 `surrogate-parameter-model.js` integrates over geometric source/memory-age
 partitions and schedule discontinuities. The exporter uses the same module to
-produce default reference curves. The UI shows a loss chart and a normalized LR
-trace on a common training-progress or intrinsic-time axis. All calculations are
+produce default reference curves. The UI shows total loss, forcing `F = L_inf + A_F*(1+T)^(-q_F)`,
+and accumulated memory `M` on one chart, with `L = F + M`. The returned model
+`forcing` array excludes the floor; only the display adds it. Zero memory at
+T=0 is omitted from the log-axis path and still reads as zero on inspection.
+The dotted initial-total reference appears only after parameters change. An
+actual-LR trace shares the fixed linear optimizer-step axis (0–1,586,928). There is no axis toggle. Loss-axis limits and ticks are computed once from the initial
+Constant-schedule curves and retained across parameter/LR changes, schedule switches,
+reset and resizing. The actual-LR axis stays at 0–0.1. Paths and inspection markers
+are clipped to the plot; numeric readouts remain exact, with a short notice when
+positive response values exceed the displayed loss range. Both schedule and integral caches include base LR. All calculations are
 shared by the bilingual blog and independent preview pages.
 
 Re-export or verify from the enclosing research repository root:

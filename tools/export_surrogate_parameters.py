@@ -71,7 +71,12 @@ def export() -> dict:
         'cosine': dict(id='cosine', label='Cosine', definition='eta(t)=0.0005+0.0045*(1+cos(pi*t/H))/2; H=1586928.'),
     }
     data = {
-        'schema_version': 4,
+        'schema_version': 5,
+        'base_learning_rate_control': {
+            'default': peak, 'min': peak / 10, 'max': .1, 'scale': 'log',
+            'final_ratio': final / peak,
+            'description': 'Scale the entire selected schedule at fixed batch size and update count. Update both intrinsic time and eta/B injection; fitted parameters stay unchanged.',
+        },
         'example': {
             'kind': 'ideal-schedule simulation initialized from a saved fit',
             'total_steps': horizon,
@@ -108,7 +113,7 @@ def export() -> dict:
             'constant_source': 'Analytic kernel integral for constant and 8-1-1; continuous at q_K=1. Continuous weighted quadrature for WSD and cosine.',
             'schedule_clock': 'Exact clock integrals; analytic WSD inverse density and safeguarded Newton inversion of the cosine clock.',
             'display_grid': 'Common step grid with logarithmic early samples, linear late samples and both sides of 8-1-1 jumps; quadrature begins at zero and is independent of this grid.',
-            'reference': 'Same numerical module as the adjustable curve, evaluated at the saved 300M fit parameters for each ideal schedule.',
+            'reference': 'Saved arrays use the initial base LR. In the UI, the reference is recomputed at the current base LR and selected schedule, with all seven parameters fixed to the saved 300M fit.',
             'note': 'No new fitting, training, experimental observations, or offset correction.',
         },
     }

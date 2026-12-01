@@ -117,12 +117,33 @@
   function create(data) {
     const defaults = Object.freeze(Object.fromEntries(data.parameters.map(p => [p.key, p.default])));
     const step = data.step, progress = step.map(t => t / data.example.total_steps);
-    const schedules = Object.fromEntries(Object.keys(data.schedules).map(id => {
-      const s = scheduleFor(id, data.example);
-      return [id, Object.assign(s, {time: step.map(s.clock), learning_rate: step.map(s.rate)})];
-    }));
-    const cache = new Map();
-    function evaluate(values, scheduleId = 'constant') {
+    const initialLearningRate = data.example.peak_learning_rate;
+    const scheduleIds = new Set(Object.keys(data.schedules));
+    const schedules = new Map(), cache = new Map();
+    function getSchedule(id, baseLearningRate) {
+      if (!scheduleIds.has(id)) throw new RangeError('Unknown LR schedule: ' + id);
+      if (!Number.isFinite(baseLearningRate) || baseLearningRate <= 0) {
+        throw new RangeError('Base learning rate must be finite and positive');
+      }
+      const key = [id, baseLearningRate].join(',');
+      if (!schedules.has(key)) {
+        // Scale the entire LR path, preserving its shape and final/peak ratio.
+        // Both the intrinsic clock and source density use this new schedule.
+        const example = baseLearningRate === initialLearningRate ? data.example : {
+          ...data.example,
+          peak_learning_rate: baseLearningRate,
+          final_learning_rate: data.example.final_learning_rate * (baseLearningRate / initialLearningRate)
+        };
+        const s = scheduleFor(id, example);
+        if (schedules.size >= 12) schedules.delete(schedules.keys().next().value);
+        schedules.set(key, Object.assign(s, {
+          time: step.map(s.clock), learning_rate: step.map(s.rate),
+          peak_learning_rate: baseLearningRate
+        }));
+      }
+      return schedules.get(key);
+    }
+    function evaluate(values, scheduleId = 'constant', baseLearningRate = initialLearningRate) {
       const p = Object.assign({}, defaults, values);
       for (const key of KEYS) {
         if (!Number.isFinite(p[key]) || p[key] < 0 ||
@@ -130,10 +151,9 @@
           throw new RangeError('Invalid surrogate parameter: ' + key);
         }
       }
-      const schedule = schedules[scheduleId];
-      if (!schedule) throw new RangeError('Unknown LR schedule: ' + scheduleId);
+      const schedule = getSchedule(scheduleId, baseLearningRate);
       const time = schedule.time;
-      const key = [scheduleId, p.c_K, p.q_F, p.q_K].join(',');
+      const key = [scheduleId, baseLearningRate, p.c_K, p.q_F, p.q_K].join(',');
       let basisCache = cache.get(key);
       if (!basisCache) {
         const b0 = new Float64Array(time.length), b1 = new Float64Array(time.length), clean = new Float64Array(time.length);
@@ -154,7 +174,9 @@
         memory[i] = p.A_0 * b0[i] + p.A_1 * b1[i];
         loss[i] = p.L_inf + forcing[i] + memory[i];
       }
-      return { step, progress, time, loss, forcing, memory, learning_rate: schedule.learning_rate };
+      return { step, progress, time, loss, forcing, memory, learning_rate: schedule.learning_rate,
+        peak_learning_rate: schedule.peak_learning_rate,
+        final_learning_rate: schedule.learning_rate[schedule.learning_rate.length - 1] };
     }
     return { defaults, evaluate };
   }
