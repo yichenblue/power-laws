@@ -726,16 +726,18 @@ LM、IM 及边界示例使用 \\(k(v)=(1+v)^{-q_{\mathcal K}}\\)，FB 示例使�
 
 改变噪声注入的强度，可以改变 loss 曲线的形状。在我们自己的多 checkpoint 8-1-1 实验中，从同一条训练主线的不同 checkpoint 开始衰减 learning rate，都会看到 loss 曲线向下转折。
 
-<figure class="checkpoint-decay research-interactive-figure" id="checkpoint-decay" data-checkpoint-decay data-source="./assets/data/checkpoint-decay.json?v=20261126" data-lang="zh">
-  <div class="checkpoint-decay__fallback"><img src="./assets/images/checkpoint-decay-static.svg" width="780" height="480" alt="同一条 124M nanoGPT 训练主线在约 0.65、1.30、2.60 和 5.20B tokens 处开始 8-1-1 衰减，对照各分支的 loss 与 learning rate。"></div>
+<figure class="checkpoint-decay research-interactive-figure" id="checkpoint-decay" data-checkpoint-decay data-source="./assets/data/checkpoint-decay.json?v=20261126" data-adam-source="./assets/data/checkpoint-decay-adam.json?v=20261201" data-lang="zh">
+  <div class="checkpoint-decay__fallback"><img src="./assets/images/checkpoint-decay-static.svg" width="780" height="480" alt="SGD 在 OpenWebText 上训练 124M nanoGPT 时，四条 8-1-1 分支的 validation loss 和学习率。"></div>
   <div class="checkpoint-decay__interactive" hidden></div>
-  <figcaption><strong>不同训练阶段，learning-rate decay 都会改变 loss 曲线。</strong> 我们用 SGD 在 OpenWebText 上训练的 124M nanoGPT。四个 checkpoint 来自同一条恒定 learning rate 的训练主线。总览从 0.4B tokens 开始；选择 checkpoint 可放大查看。</figcaption>
+  <figcaption><strong>不同训练阶段，learning-rate decay 都会改变 loss 曲线。</strong> 我们分别用 SGD 和 Adam 在 OpenWebText 上训练 124M nanoGPT。两种优化器在相同的四个 token 位置从各自的恒定 LR 主线分叉。选择 checkpoint，可以比较学习率下降后两组实验的 loss。</figcaption>
 </figure>
 
 <details markdown="1">
 <summary>实验设置</summary>
 
-训练主线使用 learning rate 0.1、batch size 16；四条分支分别从约 0.65、1.30、2.60 和 5.20B tokens 处开始。8-1-1 将各自的完整训练时长按 80%、10%、10% 分为三个 learning-rate 阶段，目标是在每次降低时乘以 1/√10。图中的下方面板展示实际执行 schedule 的分段平均 learning rate，约为 0.1 → 0.0316 → 0.01；仅对 LR 的逐步取整波动作段内平均。因此，衰减持续时长也随各分支的训练时长变化。图中为单次初始化、1,024 个 contexts 上的 validation cross-entropy，未作平滑或曲线拟合。[下载图中数据](./assets/data/checkpoint-decay.json)。
+两组实验使用相同的初始化、训练 tokens、大小为 16 的 batch 和含 1,024 个 contexts 的验证集。SGD 和 Adam 的峰值学习率分别为 0.1 和 0.0003。四条分支分别从 0.65B、1.30B、2.60B 和 5.20B tokens 开始。8-1-1 将完整训练时长按 80%、10%、10% 分为三段，各段目标学习率为峰值的 1、1/√10 和 1/10。下图显示实际执行的分段平均学习率。同时选择两种优化器时，纵轴显示该段学习率与各自峰值之比。
+
+总览从 0.4B tokens 开始。实心点标出分支的实测 loss，空心点标在恒定 LR 主线上距游标最近的实际评估位置。两条恒定 LR 主线均在 5.20B tokens 处结束。分叉后降幅等于分叉点的 loss 减去分支当前的 loss。[SGD 数据与 token 网格](./assets/data/checkpoint-decay.json) · [相同网格上的 Adam 数据](./assets/data/checkpoint-decay-adam.json)。
 
 </details>
 

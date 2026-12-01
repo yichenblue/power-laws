@@ -720,16 +720,18 @@ This comparison holds the injection factor fixed; next we ask how learning rate 
 
 Changing the strength of noise injection can change the shape of a loss curve. In our multi-checkpoint 8-1-1 experiment, starting learning-rate decay from different checkpoints of the same training run produces a downward turn in loss at each stage.
 
-<figure class="checkpoint-decay research-interactive-figure" id="checkpoint-decay" data-checkpoint-decay data-source="./assets/data/checkpoint-decay.json?v=20261126" data-lang="en">
-  <div class="checkpoint-decay__fallback"><img src="./assets/images/checkpoint-decay-static.svg" width="780" height="480" alt="Loss and learning rate for four 8-1-1 decay branches from a shared 124M nanoGPT training run, starting near 0.65, 1.30, 2.60, and 5.20 billion tokens."></div>
+<figure class="checkpoint-decay research-interactive-figure" id="checkpoint-decay" data-checkpoint-decay data-source="./assets/data/checkpoint-decay.json?v=20261126" data-adam-source="./assets/data/checkpoint-decay-adam.json?v=20261201" data-lang="en">
+  <div class="checkpoint-decay__fallback"><img src="./assets/images/checkpoint-decay-static.svg" width="780" height="480" alt="SGD validation loss and learning rate for four 8-1-1 branches of a 124M nanoGPT trained on OpenWebText."></div>
   <div class="checkpoint-decay__interactive" hidden></div>
-  <figcaption><strong>Learning-rate decay changes loss at different training stages.</strong> Our 124M nanoGPT, trained with SGD on OpenWebText. Four checkpoints share the same constant-learning-rate training trajectory. The overview starts at 0.4B tokens; select a checkpoint to zoom in.</figcaption>
+  <figcaption><strong>Learning-rate decay changes loss at different training stages.</strong> We trained a 124M nanoGPT on OpenWebText with SGD and Adam. Each optimizer branches from its own constant-LR run at the same four token counts. Select a checkpoint to compare losses as the learning rate drops.</figcaption>
 </figure>
 
 <details markdown="1">
 <summary>Experiment details</summary>
 
-The shared run uses learning rate 0.1 and batch size 16. Branches start near 0.65, 1.30, 2.60, and 5.20B tokens. Each 8-1-1 schedule allocates 80%, 10%, and 10% of its total training horizon to three learning-rate levels, targeting a factor of 1/√10 at each reduction. The lower panel shows the actual schedule’s segment-mean learning rates, approximately 0.1 → 0.0316 → 0.01, averaging only the per-update rounding fluctuations in LR. Decay duration therefore changes with the branch horizon. Loss values are validation cross-entropy on 1,024 contexts from one initialization, with no smoothing or fitted curves. [Download the plotted data](./assets/data/checkpoint-decay.json).
+Both runs use the same initialization, training tokens, batch size of 16, and validation set of 1,024 contexts. The peak learning rate is 0.1 for plain SGD and 0.0003 for Adam. The branches start at 0.65B, 1.30B, 2.60B, and 5.20B tokens. Each 8-1-1 schedule spends 80%, 10%, and 10% of its horizon at nominal fractions 1, 1/√10, and 1/10 of peak LR. The lower panel shows the executed segment means. In Both mode it divides each rate by that optimizer’s peak.
+
+The overview starts at 0.4B tokens. The solid marker reads the measured branch loss. The hollow marker reads the nearest constant-LR observation at its own token count. Both constant-LR runs end at 5.20B. Drop since fork equals the branch loss at its checkpoint minus its current loss. [SGD observations and token grid](./assets/data/checkpoint-decay.json) · [Adam observations on the same grid](./assets/data/checkpoint-decay-adam.json).
 
 </details>
 
