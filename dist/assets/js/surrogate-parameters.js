@@ -23,6 +23,13 @@
     const response=await fetch(root.dataset.src);if(!response.ok)throw new Error('Parameter data unavailable');
     const d=await response.json(),model=window.SurrogateParameterModel.create(d),defaults={...model.defaults},params={...defaults};
     const defaultLR=d.example.peak_learning_rate,lrSpec=d.base_learning_rate_control;
+    // Keep the bilingual caption aligned with the same default used by Reset.
+    const caption=root.querySelector('figcaption');
+    const initialValue=root.dataset.lang==='zh'?/(初始值为 )[0-9]+(?:\.[0-9]+)?/:/(initially )[0-9]+(?:\.[0-9]+)?/;
+    for(const node of caption?.childNodes??[]){
+      if(node.nodeType===Node.TEXT_NODE&&initialValue.test(node.data))
+        node.data=node.data.replace(initialValue,(_,prefix)=>prefix+tickNumber(defaultLR));
+    }
     const fixedYDomain=initialYDomain(model.evaluate(defaults,'constant',defaultLR)),lrMax=lrSpec.max;
     const first=d.step.indexOf(d.example.display_start_step);
     if(first<0)throw new Error('Missing display start in the step grid');
@@ -33,7 +40,12 @@
     const forward=(v,s)=>s.scale==='log'?Math.log(v):s.scale==='log1p'?Math.log1p(v/s.knee):v;
     const inverse=(v,s)=>s.scale==='log'?Math.exp(v):s.scale==='log1p'?s.knee*Math.expm1(v):v;
     const toSlider=(v,s)=>s.scale==='linear'?v:1000*(forward(v,s)-forward(s.min,s))/(forward(s.max,s)-forward(s.min,s));
-    const fromSlider=(v,s)=>s.scale==='linear'?v:inverse(forward(s.min,s)+(forward(s.max,s)-forward(s.min,s))*v/1000,s);
+    const fromSlider=(v,s)=>{
+      if(s.scale==='linear')return v;
+      if(v===0)return s.min;
+      if(v===1000)return s.max;
+      return inverse(forward(s.min,s)+(forward(s.max,s)-forward(s.min,s))*v/1000,s);
+    };
     let schedule='constant',result=null,reference=null,forcing=[],changed=false,time=[],xValues=[],n=0,hover=null,pinned=null,axes=null,overlay=null,last=0,frame=0,resizeFrame=0,lastWidth=0,pending=false;
     host.innerHTML=`<div class="sp-toolbar"><div class="sp-schedules" role="group" aria-label="${c.schedule}">${SCHEDULES.map(([key,label])=>`<button type="button" class="sp-schedule" data-schedule="${key}" aria-pressed="${key===schedule}">${label}</button>`).join('')}</div><button type="button" class="sp-reset" disabled>${c.reset}</button></div><div class="sp-context">${c.context(d.example.batch_size,Number(d.example.total_steps).toLocaleString('en-US'))}</div><div class="sp-definition"></div><div class="sp-base-lr"><label for="${id}-base-lr">${c.baseLR} <span class="sp-symbol" aria-hidden="true">η<sub>0</sub></span></label><div class="sp-range"><input id="${id}-base-lr" type="range" min="0" max="1000" step="1" aria-label="${c.baseLR}" aria-describedby="${id}-base-lr-description"><span class="sp-initial-marker" aria-hidden="true"></span></div><output for="${id}-base-lr"></output><span class="sp-sr" id="${id}-base-lr-description">${c.initial}: ${tickNumber(defaultLR)}. ${c.baseHint}</span></div><svg class="sp-chart" role="group" tabindex="0" aria-label="${c.chart}"></svg><div class="sp-legend"><span><i aria-hidden="true"></i>${c.current}</span><span><i class="sp-forcing-key" aria-hidden="true"></i>${c.forcing}</span><span><i class="sp-memory-key" aria-hidden="true"></i>${c.memoryCurve}</span><span class="sp-reference-legend" hidden><i class="sp-reference-key" aria-hidden="true"></i>${c.reference}</span></div><div class="sp-range-note" hidden>${c.clipped}</div><div class="sp-inspection"><div class="sp-readout">${c.hint}</div><button type="button" class="sp-clear" hidden>${c.clear}</button></div><div class="sp-controls-note"><i aria-hidden="true"></i>${c.initial}</div><div class="sp-controls">${GROUPS.map(([group,keys])=>`<fieldset class="sp-group"><legend>${c[group]}</legend>${keys.map(key=>`<div class="sp-control" data-parameter="${key}"><div class="sp-control-heading"><label for="${id}-${key}"><span class="sp-symbol" aria-hidden="true">${SYMBOLS[key]}</span><span>${c.names[key]}</span></label><output for="${id}-${key}"></output></div><div class="sp-range"><input id="${id}-${key}" type="range" min="0" max="1000" step="1" aria-label="${key}: ${c.names[key]}" aria-describedby="${id}-${key}-initial"><span class="sp-initial-marker" aria-hidden="true"></span><span class="sp-sr" id="${id}-${key}-initial">${c.initial}: ${number(defaults[key])}</span></div></div>`).join('')}</fieldset>`).join('')}</div><span class="sp-sr" aria-live="polite" data-announcement></span>`;
     const svg=host.querySelector('.sp-chart'),readout=host.querySelector('.sp-readout'),resetButton=host.querySelector('.sp-reset'),clearButton=host.querySelector('.sp-clear'),announcement=host.querySelector('[data-announcement]'),definition=host.querySelector('.sp-definition'),referenceLegend=host.querySelector('.sp-reference-legend'),rangeNote=host.querySelector('.sp-range-note');

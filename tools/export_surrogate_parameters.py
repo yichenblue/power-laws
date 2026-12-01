@@ -55,7 +55,7 @@ def export() -> dict:
     assert all(p['min'] <= p['default'] <= p['max'] for p in params)
     horizon = 1586928.
     display_start = 1000
-    peak = .1
+    peak = .05
     final = peak / 10
     first_drop, second_drop = .8 * horizon, .9 * horizon
     # A shared step grid resolves early-time bends and late schedule changes.
@@ -74,7 +74,7 @@ def export() -> dict:
     data = {
         'schema_version': 5,
         'base_learning_rate_control': {
-            'default': peak, 'min': peak / 10, 'max': 20 * peak, 'scale': 'log',
+            'default': peak, 'min': .01, 'max': .1, 'scale': 'log',
             'final_ratio': final / peak,
             'description': 'Scale the entire selected schedule at fixed batch size and update count. Update both intrinsic time and eta/B injection; fitted parameters stay unchanged.',
         },

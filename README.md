@@ -62,7 +62,7 @@ Schedule 相图沿用论文原始矢量图，固定显示 IM 的 qK=1.45，默�
 Memory exponent 扫描图的每个面板仅显示橙色 8-1-1 尾部误差曲线，使用静态图例；支持统一放大到 1 附近，以及在三个数据集中同步读取同一个扫描点，没有曲线选择按钮、时间滑条或自动播放。每条曲线始终除以自身在全部 97 个扫描点上的最小误差，缩放不改变归一化。原始扫描 CSV 与来源记录保存在 source/data/qk-profiles/，由 tools/generate_qk_profiles.py 导出 dist/assets/data/qk-profiles-124m.json；导出不重新拟合或平滑。CSV 和 JSON 中的 WSD 结果保留供追溯，不在此图显示。
 Token 频率图使用三个冻结的 2.5B-token 训练语料的完整 GPT-2 计数，包含文档结束 token；双对数坐标中显示实际频率与归一化的 1/r 参照，不拟合 Zipf 指数。支持悬停、点选和键盘同步读取同一排名，点选可固定或取消固定，Escape 或清除按钮取消选点；移动端可横向滑动。精简计数与来源记录保存在 source/data/corpus-zipf/，由 tools/generate_corpus_zipf.py 导出 dist/assets/data/corpus-zipf.json。
 ImageNet-32 图并列展示论文采用的 8-1-1 surrogate 拟合（qK≈1.440）和原始像素协方差谱。Loss 图默认采用论文的第 35–50 epoch 展示区间，可切换完整训练；谱图保留全部 3,072 个特征值，标出固定的 16–256 拟合秩区间。所有原始测量与预测均保留，放大不重新拟合。数据和来源哈希随页面打包，正文及折叠细节说明谱指数换算和论文采用的 5,470 点拟合流程。
-七参数探索图放在 surrogate 公式解释之后，初始值采用开头动图的 300M OpenWebText、8-1-1 七参数自由拟合（qK≈0.989）。保留 Constant、8-1-1、WSD、Cosine 四种理想化 LR schedule，固定 batch size=16，共 1,586,928 次更新，横坐标统一为线性训练步数 Step，调参和切换 schedule 时各轴范围保持固定。基准 LR 滑条在 0.01–2 间按对数调节，初始值 0.1；三种 decay 的终点始终为基准值的 10%。曲线为模型计算结果，不是新增实测数据；同图展示总 loss、含 floor 的 forcing 与累积 memory，满足 L=F+M；调整七参数后，点线显示当前 schedule 和基准 LR 下的初始七参数曲线。七个滑条保留固定初值刻线，切换 schedule 保留调整后的参数，重置同时恢复完整精度的拟合值和基准 LR。
+七参数探索图放在 surrogate 公式解释之后，初始值采用开头动图的 300M OpenWebText、8-1-1 七参数自由拟合（qK≈0.989）。保留 Constant、8-1-1、WSD、Cosine 四种理想化 LR schedule，固定 batch size=16，共 1,586,928 次更新，横坐标统一为线性训练步数 Step，调参和切换 schedule 时各轴范围保持固定。基准 LR 滑条在 0.01–0.1 间按对数调节，初始值 0.05；三种 decay 的终点始终为基准值的 10%。曲线为模型计算结果，不是新增实测数据；同图展示总 loss、含 floor 的 forcing 与累积 memory，满足 L=F+M；调整七参数后，点线显示当前 schedule 和基准 LR 下的初始七参数曲线。七个滑条保留固定初值刻线，切换 schedule 保留调整后的参数，重置同时恢复完整精度的拟合值和基准 LR。
 互动图的模型、数据来源和复现命令见 VISUALIZATIONS.md。
 
 ## 来源与许可
