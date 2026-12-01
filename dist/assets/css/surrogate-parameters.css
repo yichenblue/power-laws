@@ -42,8 +42,6 @@
 .surrogate-parameters .sp-legend .sp-memory-key {border-color:var(--sp-memory);border-top-width:2.5px;}
 .surrogate-parameters .sp-legend .sp-reference-key {border-color:var(--sp-reference);border-top-width:2px;border-top-style:dotted;}
 .surrogate-parameters .sp-reference-legend[hidden] {display:none;}
-.surrogate-parameters .sp-range-note {margin:4px 0 0;color:var(--research-muted);font:400 12px/1.5 var(--research-sans);}
-.surrogate-parameters .sp-range-note[hidden] {display:none;}
 .surrogate-parameters .sp-inspection {display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-height:42px;margin:2px 0 18px;}
 .surrogate-parameters .sp-readout {display:flex;align-items:baseline;flex-wrap:wrap;gap:1px 16px;font:400 12px/1.6 var(--research-sans);font-variant-numeric:tabular-nums;color:var(--research-muted);}
 .surrogate-parameters .sp-readout strong {font-weight:500;color:var(--research-ink);}
