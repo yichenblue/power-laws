@@ -41,16 +41,14 @@ selected schedule.
 
 `surrogate-parameter-model.js` integrates over geometric source/memory-age
 partitions and schedule discontinuities. The exporter uses the same module to
-produce default reference curves. The UI shows total loss, forcing `F = L_inf + A_F*(1+T)^(-q_F)`,
-and accumulated memory `M` on one chart, with `L = F + M`. The returned model
-`forcing` array excludes the floor; only the display adds it. Zero memory at
-T=0 is omitted from the log-axis path and still reads as zero on inspection.
-The dotted initial-total reference appears only after parameters change. An
-actual-LR trace shares the fixed linear optimizer-step axis (1,000–1,586,928). There is no axis toggle. Loss-axis limits and ticks are computed once from the initial
-Constant-schedule curves and retained across parameter/LR changes, schedule switches,
-reset and resizing. The actual-LR axis stays at 0–0.1. Paths and inspection markers
-are clipped to the plot; numeric readouts remain exact, with a short notice when
-positive response values exceed the displayed loss range. Both schedule and integral caches include base LR. All calculations are
+produce default reference curves. Three views show total loss (the default), forcing
+`F = L_inf + A_F*(1+T)^(-q_F)`, and accumulated memory `M`, with `L = F + M`.
+The model returns forcing above the floor. The figure adds the floor to both
+current and reference forcing. Switching views preserves the parameters, base LR,
+schedule and pinned step. Each view fits its logarithmic axis to its visible samples
+and, when it differs, the same component from the 300M fit. A pinned readout gives
+the current value and its difference from that reference. The learning-rate trace
+shares the linear optimizer-step axis (1,000–1,586,928) and uses a fixed 0–0.1 range. Both schedule and integral caches include base LR. All calculations are
 shared by the bilingual blog and independent preview pages.
 
 Re-export or verify from the enclosing research repository root:

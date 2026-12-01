@@ -34,9 +34,9 @@
   <script src="./assets/js/corpus-zipf.js?v=20261130" defer></script>
   <link rel="stylesheet" href="./assets/css/imagenet-evidence.css?v=20261130-paper">
   <script src="./assets/js/imagenet-evidence.js?v=20261130-paper" defer></script>
-  <link rel="stylesheet" href="./assets/css/surrogate-parameters.css?v=20261130-fixed-axes">
+  <link rel="stylesheet" href="./assets/css/surrogate-parameters.css?v=component-views">
   <script src="./assets/js/surrogate-parameter-model.js?v=20261130-fixed-axes" defer></script>
-  <script src="./assets/js/surrogate-parameters.js?v=step-1k" defer></script>
+  <script src="./assets/js/surrogate-parameters.js?v=component-views" defer></script>
   <script src="./assets/js/rapid-target.js?v=20261127-guides" defer></script>
   <script src="./assets/js/spectral-examples.js?v=20261129-loglog" defer></script>
   <script src="./assets/js/checkpoint-decay.js?v=20261201" defer></script>
@@ -835,7 +835,7 @@ aT^{-q_{\mathcal K}}\!\left[1+q_{\mathcal K}\displaystyle\int_1^T u^{-\vartheta}
 
 <figure class="surrogate-parameters research-interactive-figure" id="surrogate-parameter-explorer" data-surrogate-parameters="" data-lang="en" data-src="./assets/data/surrogate-parameters.json?v=step-1k">
   <div class="surrogate-parameters__mount"></div>
-  <figcaption><strong>How parameters and LR schedules shape the surrogate.</strong> Initial parameters come from the 300M OpenWebText 8-1-1 fit used in the opening figure. The plot starts at step 1,000 and includes memory accumulated since step 0. Axis ranges stay fixed as parameters change. With batch size 16 and update count fixed, base LR scales the entire schedule (initially 0.1). Total loss is forcing (including the floor) plus accumulated memory. The dotted reference uses the initial seven parameters under the current LR setting; ticks mark initial slider positions.</figcaption>
+  <figcaption><strong>How parameters and LR schedules shape the surrogate.</strong> Initial parameters come from the 300M OpenWebText 8-1-1 fit used in the opening figure. The plot starts at step 1,000 and includes memory accumulated since step 0. Switch between total loss, forcing, and memory to inspect each on its own log scale. With batch size 16 and update count fixed, base LR scales the entire schedule (initially 0.05). Total loss is forcing (including the floor) plus accumulated memory. When the selected curve differs from the 300M fit under the same LR schedule, the dotted line shows that fit. The marks on the sliders indicate their initial values.</figcaption>
 </figure>
 
 <p>For the opening interactive figure, we fit all seven parameters, including \(q_{\mathcal K}\), to validation loss from the fixed-batch 8-1-1 run. We then freeze every parameter and replace only the ratio path with WSD’s. No WSD loss after the branch point enters the fit.</p>
