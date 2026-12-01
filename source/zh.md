@@ -871,7 +871,7 @@ $$
 
 <figure class="surrogate-parameters research-interactive-figure" id="surrogate-parameter-explorer" data-surrogate-parameters data-lang="zh" data-src="./assets/data/surrogate-parameters.json?v=baseline-axis">
   <div class="surrogate-parameters__mount"></div>
-  <figcaption><strong>参数与 LR schedule 如何改变 surrogate。</strong>初始参数来自开头动图使用的 300M OpenWebText 8-1-1 拟合。图从第 1,000 步开始显示，包含从第 0 步起累积的 memory。可切换查看总 loss、forcing 和 memory，每个视图按当前曲线自动调整对数纵轴。这里固定 batch size 为 16 和总步数，基准 LR 等比例缩放整条理想化 schedule，初始值为 0.05。总 loss 等于 forcing（含 floor）与累积 memory 之和。当所选曲线与相同 LR 设置下的 300M 拟合曲线有差异时，点线显示该拟合曲线。滑条上的短线标出初始值。</figcaption>
+  <figcaption><strong>参数与 LR schedule 如何改变 surrogate。</strong>三条预测曲线共用同一组参数，初始值来自 300M OpenWebText 的 8-1-1 拟合。上图可切换总 loss、forcing 和 memory，下图显示相同训练步下各条 schedule 的学习率。总 loss 等于 forcing（含 floor）与累积 memory 之和。图从第 1,000 步开始，包含从第 0 步起累积的 memory。固定 batch size 为 16 和总步数，基准 LR（初始为 0.05）同步缩放各条 schedule。在单条 schedule 视图中，若所选曲线与初始拟合有差异，点线显示同一 LR 设置下的初始拟合。滑条上的短线标出初始值。</figcaption>
 </figure>
 
 开头互动图中的全部七个参数，包括 \\(q_{\mathcal K}\\)，都由固定 batch size 的 8-1-1 运行所测得的 validation loss 拟合。随后固定所有参数，仅将比值路径替换为 WSD 的路径。拟合过程中没有使用 WSD 分叉后的 loss。

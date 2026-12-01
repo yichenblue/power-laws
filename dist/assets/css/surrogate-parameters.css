@@ -29,6 +29,22 @@
 .surrogate-parameters .sp-forcing {stroke:var(--sp-forcing);stroke-width:2;stroke-dasharray:7 5;}
 .surrogate-parameters .sp-memory {stroke:var(--sp-memory);stroke-width:2.5;}
 .surrogate-parameters .sp-reference {stroke:var(--sp-reference);stroke-width:1.5;stroke-dasharray:2 5;}
+/* Component color identifies the quantity; line style identifies the LR schedule. */
+.surrogate-parameters .surrogate-parameters__mount {--sp-component:var(--sp-current);}
+.surrogate-parameters [data-component="forcing"] {--sp-component:var(--sp-forcing);}
+.surrogate-parameters [data-component="memory"] {--sp-component:var(--sp-memory);}
+.surrogate-parameters .sp-line.sp-run-811 {stroke-dasharray:none;stroke-width:2;opacity:.78;}
+.surrogate-parameters .sp-line.sp-run-wsd {stroke-dasharray:8 5;stroke-width:2.8;}
+.surrogate-parameters .sp-line.sp-run-cosine {stroke-dasharray:.5 4.5;stroke-width:2.8;}
+.surrogate-parameters .sp-schedule-legend {display:flex;align-items:center;flex-wrap:wrap;gap:4px 13px;font:400 12px/1.5 var(--research-sans);color:var(--research-muted);}
+.surrogate-parameters .sp-schedule-legend[hidden] {display:none;}
+.surrogate-parameters .sp-schedule-legend span {display:inline-flex;align-items:center;gap:5px;}
+.surrogate-parameters .sp-swatch {display:inline-block;width:20px;border-top:2px solid var(--sp-component);vertical-align:middle;}
+.surrogate-parameters .sp-swatch-811 {opacity:.78;}
+.surrogate-parameters .sp-swatch-wsd {border-top-style:dashed;}
+.surrogate-parameters .sp-swatch-cosine {border-top-style:dotted;}
+.surrogate-parameters .sp-readout [data-run] {white-space:nowrap;}
+.surrogate-parameters .sp-readout .sp-swatch {width:13px;margin-right:4px;}
 .surrogate-parameters .sp-cursor {stroke:var(--research-ink);stroke-width:1;stroke-dasharray:3 4;opacity:.5;}
 .surrogate-parameters .sp-point {stroke:var(--research-paper);stroke-width:1.8;fill:var(--sp-current);}
 .surrogate-parameters .sp-point-reference {fill:var(--sp-reference);}

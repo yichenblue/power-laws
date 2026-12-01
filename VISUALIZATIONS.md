@@ -39,8 +39,9 @@ not a replay of measured losses or the experiment's recorded schedule.
 The source experiment's WSD used exponential decay; this explorer retains its
 requested idealized linear WSD. Every schedule uses its own exact intrinsic
 clock `T(t)=integral_0^t eta(s) ds` and injection density `eta(t(T))/B`.
+The default comparison overlays 8-1-1 (solid), WSD (dashed) and cosine (dotted) in both panels on a shared optimizer-step grid. The three evaluations share all seven parameters and base LR. A single cursor reports the selected component and actual learning rate for each schedule.
 The complete pre-decay history is retained. Switching schedules preserves all
-seven current parameters and base LR. After a fitted-parameter change, a dotted
+seven current parameters and base LR. In the individual schedule views, after a fitted-parameter change, a dotted
 reference uses the initial seven parameters under the current base LR and selected
 schedule. Reset restores both the exact fit and base LR 0.05, while keeping the
 selected schedule.
@@ -52,7 +53,7 @@ produce default reference curves. Three views show total loss (the default), for
 The model returns forcing above the floor. The figure adds the floor to both
 current and reference forcing. Switching views preserves the parameters, base LR,
 schedule and pinned step. Each view fits its logarithmic axis to its visible samples
-and the same component from the 300M fit. The total and forcing axes reserve
+and, in individual schedule views, the same component from the 300M fit. The total and forcing axes reserve
 space for both extremes of the loss-floor and forcing-amplitude sliders, so
 adjusting either or both preserves their ticks at any setting of the other controls. A pinned readout gives
 the current value and its difference from that reference. The learning-rate trace
