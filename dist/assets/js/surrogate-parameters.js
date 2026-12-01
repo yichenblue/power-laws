@@ -181,7 +181,7 @@
         overlay.append(svgNode('circle',{cx:px,cy:axes.lrY(values.learning_rate[i]),r:3,class:'sp-point sp-point-lr','clip-path':`url(#${id}-lr-clip)`}));
       }
       svg.dataset.selectedIndex=i;
-      const stepLabel=c.step+' '+xValues[i].toLocaleString('en-US');
+      const stepLabel=c.step+' '+Math.round(xValues[i]).toLocaleString('en-US');
       if(schedule==='compare'){
         readout.innerHTML=`<strong>${stepLabel} · ${c[view.label]}</strong>`+runs.map(({key,label,values})=>
           `<span data-run="${key}"><i class="sp-swatch sp-swatch-${key}" aria-hidden="true"></i>${label} <strong>${number(values[view.key][i])}</strong> · η ${tickNumber(values.learning_rate[i])}</span>`
