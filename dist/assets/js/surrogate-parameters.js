@@ -4,8 +4,8 @@
   'use strict';
   const NS='http://www.w3.org/2000/svg';
   const COPY={
-    en:{context:(batch,steps)=>`Fixed batch B = ${batch} · ${steps} updates`,reset:'Reset all',baseLR:'Base LR',baseHint:'Scales the entire schedule; batch size and update count stay fixed.',current:'Total loss',forcing:'Forcing F',memoryCurve:'Memory M',reference:'300M parameters',initial:'Initial value',axis:'Log scale',viewGroup:'Loss component',stepAxis:'Step',schedule:'Learning-rate schedule',step:'Step',baseline:'Baseline',source:'Noise source',memory:'Memory',clear:'Clear selection',hint:'Hover or tap to compare values.',chart:'Use the arrow keys to inspect a step and its learning rate. Escape clears the selection.',error:'The parameter explorer could not be loaded. Reload the page to try again.',names:{L_inf:'Loss floor',A_F:'Amplitude',q_F:'Baseline/source decay',A_0:'Constant source',A_1:'Decaying source',c_K:'Memory decay scale',q_K:'Tail exponent'},changed:'300M fitted parameters and initial base LR restored.',definitions:{constant:'LR stays at its initial value.',811:'Relative LR: 1 → 0.316 → 0.1, changing at 80% and 90%.',wsd:'LR stays constant until 80%, then falls linearly to 10% of its initial value.',cosine:'LR follows a cosine decay to 10% of its initial value.'}},
-    zh:{context:(batch,steps)=>`固定 batch B = ${batch} · ${steps} 步`,reset:'全部重置',baseLR:'基准 LR',baseHint:'等比例缩放整条 schedule；batch size 和步数保持不变。',current:'总 loss',forcing:'Forcing F',memoryCurve:'Memory M',reference:'300M 初始参数',initial:'初始值',axis:'对数坐标',viewGroup:'选择 loss 分量',stepAxis:'训练步数 Step',schedule:'Learning-rate schedule',step:'步数',baseline:'基线',source:'噪声源',memory:'Memory',clear:'清除选点',hint:'悬停或点选，比较数值。',chart:'左右方向键读取当前步数的曲线值和学习率，Escape 清除选点。',error:'暂时无法加载参数探索图，请刷新页面重试。',names:{L_inf:'Loss floor',A_F:'幅度',q_F:'基线与源项衰减',A_0:'恒定源项',A_1:'衰减源项',c_K:'Memory 衰减尺度',q_K:'尾部指数'},changed:'已恢复 300M 拟合参数与初始基准 LR。',definitions:{constant:'LR 保持初始值。',811:'相对 LR 在 80% 和 90% 处，从 1 降至 0.316，再降至 0.1。',wsd:'前 80% 的 LR 保持不变，之后线性降至初始值的 10%。',cosine:'LR 按 cosine 曲线降至初始值的 10%。'}}
+    en:{context:(batch,steps)=>`Fixed batch B = ${batch} · ${steps} updates`,reset:'Reset all',baseLR:'Base LR',baseHint:'Scales the entire schedule; batch size and update count stay fixed.',current:'Total loss',forcing:'Forcing F',memoryCurve:'Memory M',reference:'300M parameters',initial:'Initial value',axis:'Log scale',viewGroup:'Loss component',setOne:'Set the tail exponent to 1',zeroMemory:'Memory is zero at every step.',stepAxis:'Step',schedule:'Learning-rate schedule',step:'Step',baseline:'Baseline',source:'Noise source',memory:'Memory',clear:'Clear selection',hint:'Hover or tap to compare values.',chart:'Use the arrow keys to inspect a step and its learning rate. Escape clears the selection.',error:'The parameter explorer could not be loaded. Reload the page to try again.',names:{L_inf:'Loss floor',A_F:'Amplitude',q_F:'Baseline/source decay',A_0:'Constant source',A_1:'Decaying source',c_K:'Memory decay scale',q_K:'Tail exponent'},changed:'300M fitted parameters and initial base LR restored.',definitions:{constant:'LR stays at its initial value.',811:'Relative LR: 1 → 0.316 → 0.1, changing at 80% and 90%.',wsd:'LR stays constant until 80%, then falls linearly to 10% of its initial value.',cosine:'LR follows a cosine decay to 10% of its initial value.'}},
+    zh:{context:(batch,steps)=>`固定 batch B = ${batch} · ${steps} 步`,reset:'全部重置',baseLR:'基准 LR',baseHint:'等比例缩放整条 schedule；batch size 和步数保持不变。',current:'总 loss',forcing:'Forcing F',memoryCurve:'Memory M',reference:'300M 初始参数',initial:'初始值',axis:'对数坐标',viewGroup:'选择 loss 分量',setOne:'将尾指数设为 1',zeroMemory:'所有训练步的 Memory 均为 0。',stepAxis:'训练步数 Step',schedule:'Learning-rate schedule',step:'步数',baseline:'基线',source:'噪声源',memory:'Memory',clear:'清除选点',hint:'悬停或点选，比较数值。',chart:'左右方向键读取当前步数的曲线值和学习率，Escape 清除选点。',error:'暂时无法加载参数探索图，请刷新页面重试。',names:{L_inf:'Loss floor',A_F:'幅度',q_F:'基线与源项衰减',A_0:'恒定源项',A_1:'衰减源项',c_K:'Memory 衰减尺度',q_K:'尾部指数'},changed:'已恢复 300M 拟合参数与初始基准 LR。',definitions:{constant:'LR 保持初始值。',811:'相对 LR 在 80% 和 90% 处，从 1 降至 0.316，再降至 0.1。',wsd:'前 80% 的 LR 保持不变，之后线性降至初始值的 10%。',cosine:'LR 按 cosine 曲线降至初始值的 10%。'}}
   };
   const SCHEDULES=[['constant','Constant'],['811','8-1-1'],['wsd','WSD'],['cosine','Cosine']];
   const VIEWS=[
@@ -22,6 +22,27 @@
   const stepTick=v=>v>=1e6?String(Number((v/1e6).toPrecision(4)))+'M':v>=1e3?String(Number((v/1e3).toPrecision(4)))+'k':String(v);
   const nearest=(a,value)=>{let l=0,r=a.length-1;while(l<r){const m=(l+r)>>1;if(a[m]<value)l=m+1;else r=m;}return l>0&&Math.abs(a[l-1]-value)<Math.abs(a[l]-value)?l-1:l;};
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  // The thumb, keyboard, reference tick and reset all use the same discrete grid.
+  function sliderValues(spec){
+    const values=new Float64Array(1001);
+    const stops=[[0,spec.min],...(spec.stops??[]),[1000,spec.max]];
+    const forward=v=>spec.scale==='log'?Math.log(v):spec.scale==='log1p'?Math.log1p(v/spec.knee):v;
+    const inverse=v=>spec.scale==='log'?Math.exp(v):spec.scale==='log1p'?spec.knee*Math.expm1(v):v;
+    for(let j=1;j<stops.length;j++){
+      const [left,min]=stops[j-1], [right,max]=stops[j];
+      const low=forward(min),span=forward(max)-low;
+      values[left]=min;
+      for(let i=left+1;i<right;i++)values[i]=inverse(low+span*(i-left)/(right-left));
+      values[right]=max;
+    }
+    // Preserve a fitted value even if it falls between ticks or rounds to zero.
+    if(spec.default>spec.min&&spec.default<spec.max){
+      const i=clamp(nearest(values,spec.default),1,values.length-2);
+      values[i]=spec.default;
+    }
+    return values;
+  }
+  const paramText=(key,v)=>key==='q_K'||key==='q_F'?String(Number(v.toFixed(5))):number(v);
   // Work in decades so both headroom and resize thresholds are proportional on the log axis.
   function lossDomain(curves, first, previous){
     let min=Infinity,max=0;
@@ -69,25 +90,27 @@
     const references=new Map(),specs=new Map(d.parameters.map(p=>[p.key,p]));
     for(const key of Object.keys(SYMBOLS))if(!specs.has(key)||!Number.isFinite(defaults[key]))throw new Error('Missing parameter '+key);
     const id='surrogate-parameters-'+(++serial);
-    const forward=(v,s)=>s.scale==='log'?Math.log(v):s.scale==='log1p'?Math.log1p(v/s.knee):v;
-    const inverse=(v,s)=>s.scale==='log'?Math.exp(v):s.scale==='log1p'?s.knee*Math.expm1(v):v;
-    const toSlider=(v,s)=>s.scale==='linear'?v:1000*(forward(v,s)-forward(s.min,s))/(forward(s.max,s)-forward(s.min,s));
-    const fromSlider=(v,s)=>{
-      if(s.scale==='linear')return v;
-      if(v===0)return s.min;
-      if(v===1000)return s.max;
-      return inverse(forward(s.min,s)+(forward(s.max,s)-forward(s.min,s))*v/1000,s);
-    };
     let schedule='constant',result=null,reference=null,changed=false,time=[],xValues=[],n=0,hover=null,pinned=null,axes=null,overlay=null,last=0,frame=0,resizeFrame=0,lastWidth=0,pending=false;
-    host.innerHTML=`<div class="sp-toolbar"><div class="sp-schedules" role="group" aria-label="${c.schedule}">${SCHEDULES.map(([key,label])=>`<button type="button" class="sp-schedule" data-schedule="${key}" aria-pressed="${key===schedule}">${label}</button>`).join('')}</div><button type="button" class="sp-reset" disabled>${c.reset}</button></div><div class="sp-context">${c.context(d.example.batch_size,Number(d.example.total_steps).toLocaleString('en-US'))}</div><div class="sp-definition"></div><div class="sp-base-lr"><label for="${id}-base-lr">${c.baseLR} <span class="sp-symbol" aria-hidden="true">η<sub>0</sub></span></label><div class="sp-range"><input id="${id}-base-lr" type="range" min="0" max="1000" step="1" aria-label="${c.baseLR}" aria-describedby="${id}-base-lr-description"><span class="sp-initial-marker" aria-hidden="true"></span></div><output for="${id}-base-lr"></output><span class="sp-sr" id="${id}-base-lr-description">${c.initial}: ${tickNumber(defaultLR)}. ${c.baseHint}</span></div><div class="sp-viewbar"><div class="sp-views" role="radiogroup" aria-label="${c.viewGroup}">${VIEWS.map(v=>`<label class="sp-view sp-view-${v.style}"><input class="sp-sr" type="radio" name="${id}-view" value="${v.key}" ${v===view?'checked':''} aria-controls="${id}-chart"><span>${c[v.label]}</span></label>`).join('')}</div><span class="sp-reference-legend" hidden><i aria-hidden="true"></i>${c.reference}</span></div><svg id="${id}-chart" class="sp-chart" role="group" tabindex="0"></svg><div class="sp-inspection"><div class="sp-readout">${c.hint}</div><button type="button" class="sp-clear" hidden>${c.clear}</button></div><div class="sp-controls-note"><i aria-hidden="true"></i>${c.initial}</div><div class="sp-controls">${GROUPS.map(([group,keys])=>`<fieldset class="sp-group"><legend>${c[group]}</legend>${keys.map(key=>`<div class="sp-control" data-parameter="${key}"><div class="sp-control-heading"><label for="${id}-${key}"><span class="sp-symbol" aria-hidden="true">${SYMBOLS[key]}</span><span>${c.names[key]}</span></label><output for="${id}-${key}"></output></div><div class="sp-range"><input id="${id}-${key}" type="range" min="0" max="1000" step="1" aria-label="${key}: ${c.names[key]}" aria-describedby="${id}-${key}-initial"><span class="sp-initial-marker" aria-hidden="true"></span><span class="sp-sr" id="${id}-${key}-initial">${c.initial}: ${number(defaults[key])}</span></div></div>`).join('')}</fieldset>`).join('')}</div><span class="sp-sr" aria-live="polite" data-announcement></span>`;
+    host.innerHTML=`<div class="sp-toolbar"><div class="sp-schedules" role="group" aria-label="${c.schedule}">${SCHEDULES.map(([key,label])=>`<button type="button" class="sp-schedule" data-schedule="${key}" aria-pressed="${key===schedule}">${label}</button>`).join('')}</div><button type="button" class="sp-reset" disabled>${c.reset}</button></div><div class="sp-context">${c.context(d.example.batch_size,Number(d.example.total_steps).toLocaleString('en-US'))}</div><div class="sp-definition"></div><div class="sp-base-lr"><label for="${id}-base-lr">${c.baseLR} <span class="sp-symbol" aria-hidden="true">η<sub>0</sub></span></label><div class="sp-range"><input id="${id}-base-lr" type="range" min="0" max="1000" step="1" aria-label="${c.baseLR}" aria-describedby="${id}-base-lr-description"><span class="sp-initial-marker" aria-hidden="true"></span></div><output for="${id}-base-lr"></output><span class="sp-sr" id="${id}-base-lr-description">${c.initial}: ${tickNumber(defaultLR)}. ${c.baseHint}</span></div><div class="sp-viewbar"><div class="sp-views" role="radiogroup" aria-label="${c.viewGroup}">${VIEWS.map(v=>`<label class="sp-view sp-view-${v.style}"><input class="sp-sr" type="radio" name="${id}-view" value="${v.key}" ${v===view?'checked':''} aria-controls="${id}-chart"><span>${c[v.label]}</span></label>`).join('')}</div><span class="sp-reference-legend" hidden><i aria-hidden="true"></i>${c.reference}</span></div><svg id="${id}-chart" class="sp-chart" role="group" tabindex="0"></svg><div class="sp-inspection"><div class="sp-readout">${c.hint}</div><button type="button" class="sp-clear" hidden>${c.clear}</button></div><div class="sp-controls-note"><i aria-hidden="true"></i>${c.initial}</div><div class="sp-controls">${GROUPS.map(([group,keys])=>`<fieldset class="sp-group"><legend>${c[group]}</legend>${keys.map(key=>`<div class="sp-control" data-parameter="${key}"><div class="sp-control-heading"><label for="${id}-${key}"><span class="sp-symbol" aria-hidden="true">${SYMBOLS[key]}</span><span>${c.names[key]}</span></label><output for="${id}-${key}"></output></div><div class="sp-range"><input id="${id}-${key}" type="range" min="0" max="1000" step="1" aria-label="${key}: ${c.names[key]}" aria-describedby="${id}-${key}-initial"><span class="sp-initial-marker" aria-hidden="true"></span><span class="sp-sr" id="${id}-${key}-initial">${c.initial}: ${paramText(key,defaults[key])}</span>${key==='q_K'?`<button class="sp-one" type="button" title="${c.setOne}" aria-label="${c.setOne}">1</button>`:''}</div></div>`).join('')}</fieldset>`).join('')}</div><span class="sp-sr" aria-live="polite" data-announcement></span>`;
     const svg=host.querySelector('.sp-chart'),readout=host.querySelector('.sp-readout'),resetButton=host.querySelector('.sp-reset'),clearButton=host.querySelector('.sp-clear'),announcement=host.querySelector('[data-announcement]'),definition=host.querySelector('.sp-definition'),referenceLegend=host.querySelector('.sp-reference-legend');
     const lrControl=host.querySelector('.sp-base-lr'),lrInput=lrControl.querySelector('input'),lrOutput=lrControl.querySelector('output');
-    const controls=[...host.querySelectorAll('.sp-control')].map(el=>({el,key:el.dataset.parameter,input:el.querySelector('input'),output:el.querySelector('output')}));
+    const controls=[...host.querySelectorAll('.sp-control')].map(el=>{
+      const key=el.dataset.parameter;
+      return {el,key,input:el.querySelector('input'),output:el.querySelector('output'),values:sliderValues(specs.get(key))};
+    });
+    const lrValues=sliderValues(lrSpec);
     const scheduleButtons=[...host.querySelectorAll('[data-schedule]')];
     function updateControls(){
       changed=false;
-      for(const control of controls){const key=control.key,s=specs.get(key),v=params[key],different=v!==defaults[key];control.input.value=String(toSlider(v,s));control.input.setAttribute('aria-valuetext',number(v));control.output.textContent=number(v);control.el.classList.toggle('is-changed',different);changed||=different;}
-      lrInput.value=String(toSlider(baseLR,lrSpec));lrInput.setAttribute('aria-valuetext',tickNumber(baseLR));lrOutput.textContent=tickNumber(baseLR);lrControl.classList.toggle('is-changed',baseLR!==defaultLR);
+      for(const {el,key,input,output,values} of controls){
+        const value=params[key],different=value!==defaults[key];
+        input.value=String(nearest(values,value));
+        input.setAttribute('aria-valuetext',paramText(key,value));
+        output.textContent=paramText(key,value);
+        el.classList.toggle('is-changed',different);
+        changed||=different;
+      }
+      lrInput.value=String(nearest(lrValues,baseLR));lrInput.setAttribute('aria-valuetext',tickNumber(baseLR));lrOutput.textContent=tickNumber(baseLR);lrControl.classList.toggle('is-changed',baseLR!==defaultLR);
       resetButton.disabled=!changed&&baseLR===defaultLR;svg.dataset.parameters=JSON.stringify(params);svg.dataset.baseLearningRate=baseLR;
       for(const button of scheduleButtons)button.setAttribute('aria-pressed',String(button.dataset.schedule===schedule));
       definition.textContent=c.definitions[schedule];
@@ -135,7 +158,7 @@
     function inspectUpdate(announce=false){
       if(!overlay)return;overlay.replaceChildren();for(const key of ['selectedIndex','selectedCurrent','selectedReference','selectedForcing','selectedMemory'])delete svg.dataset[key];
       const i=hover??pinned;clearButton.hidden=pinned===null;
-      if(i===null||i<first||i>=n){readout.textContent=c.hint;return;}
+      if(i===null||i<first||i>=n){readout.textContent=view.key==='memory'&&params.A_0===0&&params.A_1===0?c.zeroMemory:c.hint;return;}
       const px=axes.x(xValues[i]);
       overlay.append(svgNode('line',{x1:px,x2:px,y1:axes.t,y2:axes.b,class:'sp-cursor'}),svgNode('line',{x1:px,x2:px,y1:axes.lt,y2:axes.lb,class:'sp-cursor'}));
       const lossPoints=svgNode('g');overlay.append(lossPoints);
@@ -182,17 +205,26 @@
       });
     }
     function scheduleCompute(){if(pending)return;pending=true;frame=requestAnimationFrame(compute);}
-    lrInput.value=String(toSlider(defaultLR,lrSpec));
-    const lrInitialFraction=Number(lrInput.value)/1000;
-    lrControl.querySelector('.sp-initial-marker').style.left=`calc(${lrInitialFraction*100}% + ${7.5-15*lrInitialFraction}px)`;
-    const initialLRPosition=Number(lrInput.value);
-    lrInput.addEventListener('input',()=>{const position=Number(lrInput.value);baseLR=position===initialLRPosition?defaultLR:fromSlider(position,lrSpec);updateControls();scheduleCompute();});
-    for(const control of controls){const s=specs.get(control.key);if(s.scale==='linear'){control.input.min=String(s.min);control.input.max=String(s.max);control.input.step='.001';}
-      control.input.value=String(toSlider(defaults[control.key],s));
-      // Match the native thumb, including nonlinear slider-step rounding.
-      const fraction=(Number(control.input.value)-Number(control.input.min))/(Number(control.input.max)-Number(control.input.min));
-      control.el.querySelector('.sp-initial-marker').style.left=`calc(${fraction*100}% + ${7.5-15*fraction}px)`;
-      control.input.addEventListener('input',()=>{params[control.key]=fromSlider(Number(control.input.value),s);updateControls();scheduleCompute();});}
+    function placeTick(element,index){
+      const fraction=index/1000;
+      element.style.left=`calc(${fraction*100}% + ${7.5-15*fraction}px)`;
+    }
+    placeTick(lrControl.querySelector('.sp-initial-marker'),nearest(lrValues,defaultLR));
+    lrInput.addEventListener('input',()=>{
+      baseLR=lrValues[Number(lrInput.value)];
+      updateControls();scheduleCompute();
+    });
+    for(const {el,key,input,values} of controls){
+      placeTick(el.querySelector('.sp-initial-marker'),nearest(values,defaults[key]));
+      input.title=paramText(key,values[0])+' – '+paramText(key,values.at(-1));
+      const setValue=value=>{params[key]=value;updateControls();scheduleCompute();};
+      input.addEventListener('input',()=>setValue(values[Number(input.value)]));
+      const one=el.querySelector('.sp-one');
+      if(one){
+        placeTick(one,nearest(values,1));
+        one.addEventListener('click',()=>setValue(1));
+      }
+    }
     for(const button of scheduleButtons)button.addEventListener('click',()=>{if(schedule===button.dataset.schedule)return;cancelAnimationFrame(frame);pending=false;yDomain=null;schedule=button.dataset.schedule;hover=null;pinned=null;updateControls();compute();announcement.textContent=button.textContent+'. '+c.definitions[schedule];});
     resetButton.addEventListener('click',()=>{cancelAnimationFrame(frame);pending=false;yDomain=null;Object.assign(params,defaults);baseLR=defaultLR;updateControls();compute();announcement.textContent=c.changed;});
     clearButton.addEventListener('click',clear);

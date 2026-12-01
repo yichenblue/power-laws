@@ -72,6 +72,9 @@
 .surrogate-parameters :is(.sp-control,.sp-base-lr) input[type="range"] {position:relative;z-index:1;display:block;height:30px;}
 .surrogate-parameters :is(.sp-control,.sp-base-lr) input[type="range"]::-webkit-slider-thumb {box-sizing:border-box;width:15px;height:15px;}
 .surrogate-parameters :is(.sp-control,.sp-base-lr) input[type="range"]::-moz-range-thumb {box-sizing:border-box;width:15px;height:15px;}
+.surrogate-parameters .sp-control[data-parameter="q_K"] .sp-range {height:49px;}
+.surrogate-parameters .sp-one {position:absolute;top:27px;transform:translateX(-50%);min-width:26px;min-height:22px;padding:0;border:0;background:none;box-shadow:none;color:var(--research-link);font:500 11px/1 var(--research-sans);cursor:pointer;}
+.surrogate-parameters .sp-one::before {content:"";position:absolute;left:50%;top:-5px;height:5px;border-left:1px solid currentColor;}
 .surrogate-parameters .sp-initial-marker {position:absolute;top:20px;width:2px;height:9px;transform:translateX(-50%);background:var(--sp-reference);border-radius:1px;pointer-events:none;}
 .surrogate-parameters :is(button,input,[tabindex="0"]):focus-visible {outline:2px solid var(--research-link);outline-offset:4px;}
 .surrogate-parameters .sp-sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}

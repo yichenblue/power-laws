@@ -863,7 +863,7 @@ The formula follows the earlier structure, adding a baseline to the surviving ef
 
 These components are fitted from loss curves. The baseline is not a separately measured noise-free trajectory, and the source amplitudes \\(A_0,A_1\\) are not fixed by \\(L_\infty,A_{\mathcal F}\\).
 
-<figure class="surrogate-parameters research-interactive-figure" id="surrogate-parameter-explorer" data-surrogate-parameters data-lang="en" data-src="./assets/data/surrogate-parameters.json?v=step-1k">
+<figure class="surrogate-parameters research-interactive-figure" id="surrogate-parameter-explorer" data-surrogate-parameters data-lang="en" data-src="./assets/data/surrogate-parameters.json?v=calibrated-sliders">
   <div class="surrogate-parameters__mount"></div>
   <figcaption><strong>How parameters and LR schedules shape the surrogate.</strong> Initial parameters come from the 300M OpenWebText 8-1-1 fit used in the opening figure. The plot starts at step 1,000 and includes memory accumulated since step 0. Switch between total loss, forcing, and memory to inspect each on its own log scale. With batch size 16 and update count fixed, base LR scales the entire schedule (initially 0.05). Total loss is forcing (including the floor) plus accumulated memory. When the selected curve differs from the 300M fit under the same LR schedule, the dotted line shows that fit. The marks on the sliders indicate their initial values.</figcaption>
 </figure>

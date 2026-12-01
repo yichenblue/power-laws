@@ -44,13 +44,14 @@ def export() -> dict:
         assert json.loads(raw_path.read_text())['fit']['parameters'] == fitted
     defaults = {key: fitted[source] for key, source in PARAMETER_MAPPING.items()}
     params = [
-        dict(key='L_inf', default=defaults['L_inf'], min=0., max=5., scale='linear'),
-        dict(key='A_F', default=defaults['A_F'], min=1., max=200., scale='log'),
-        dict(key='q_F', default=defaults['q_F'], min=.1, max=1.5, scale='linear'),
-        dict(key='A_0', default=defaults['A_0'], min=0., max=30000., scale='log1p', knee=20.),
-        dict(key='A_1', default=defaults['A_1'], min=1e-12, max=1e5, scale='log'),
-        dict(key='c_K', default=defaults['c_K'], min=.1, max=10000., scale='log'),
-        dict(key='q_K', default=defaults['q_K'], min=.2, max=2.5, scale='linear'),
+        dict(key='L_inf', default=defaults['L_inf'], min=1.8, max=3.3, scale='linear'),
+        dict(key='A_F', default=defaults['A_F'], min=4., max=68., scale='log'),
+        dict(key='q_F', default=defaults['q_F'], min=.15, max=.6, scale='linear'),
+        dict(key='A_0', default=defaults['A_0'], min=0., max=10000., scale='log1p', knee=300.),
+        dict(key='A_1', default=defaults['A_1'], min=0., max=30000., scale='log1p', knee=1000.),
+        dict(key='c_K', default=defaults['c_K'], min=10., max=1000., scale='log'),
+        dict(key='q_K', default=defaults['q_K'], min=.4, max=1.6, scale='piecewise-linear',
+             stops=[[250, .9], [500, 1.], [750, 1.1]]),
     ]
     assert all(p['min'] <= p['default'] <= p['max'] for p in params)
     horizon = 1586928.
@@ -72,7 +73,7 @@ def export() -> dict:
         'cosine': dict(id='cosine', label='Cosine', definition='eta(t)=eta0*(0.1+0.9*(1+cos(pi*t/H))/2).'),
     }
     data = {
-        'schema_version': 5,
+        'schema_version': 6,
         'base_learning_rate_control': {
             'default': peak, 'min': .01, 'max': .1, 'scale': 'log',
             'final_ratio': final / peak,

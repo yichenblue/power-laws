@@ -14,8 +14,14 @@ The initial vector `(L_inf, A_F, q_F, A_0, A_1, c_K, q_K)` is
 `(2.324496869895857, 16.663487854930935, 0.2909206691396384,
 2097.7945514039957, 7.066820399700572e-10, 120.6944335558424,
 0.9890456795873844)`. Slider ranges are exploratory, not fit constraints or
-confidence intervals. Fixed initial-value ticks follow the sliders' own
-linear/log/log1p mappings and native thumb geometry.
+confidence intervals. The slider grid includes every exact fitted value. The loss floor spans 1.8–3.3
+and the forcing exponent 0.15–0.6 on linear scales. Forcing amplitude spans
+4–68 and kernel scale 10–1,000 on log scales. The two source amplitudes start
+at zero and use log1p mappings, with (upper bound, knee) pairs of (10,000, 300)
+and (30,000, 1,000) for the constant and declining terms respectively. The
+declining term's first positive tick holds the fitted value. The tail exponent
+spans 0.4–1.6, with half the track assigned to 0.9–1.1. Selecting the mark
+at 1 sets the exponent exactly.
 
 The independent exploration uses four ideal schedules with fixed batch size 16
 and 1,586,928 updates. Base LR is adjustable over 0.01–0.1 on a log slider.
