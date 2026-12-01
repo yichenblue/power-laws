@@ -183,7 +183,17 @@
       showReference=changed&&activeSeries.some((value,i)=>i>=first&&value!==referenceSeries[i]);
       referenceLegend.hidden=!showReference;
       svg.setAttribute('aria-label',c[view.label]+'. '+c.chart);
-      yDomain=lossDomain(showReference?[activeSeries,referenceSeries]:[activeSeries],first,yDomain);
+      let domainCurves=[activeSeries,referenceSeries];
+      if(view.key!=='memory'){
+        // F increases with both baseline controls at every step, and M is independent
+        // of them. The two corner trajectories therefore bound every slider position.
+        // evaluate() reuses the model's cached integral basis for both corners.
+        domainCurves=['min','max'].map(edge=>evaluate({
+          ...params,L_inf:specs.get('L_inf')[edge],A_F:specs.get('A_F')[edge]
+        })[view.key]);
+        domainCurves.push(referenceSeries);
+      }
+      yDomain=lossDomain(domainCurves,first,yDomain);
       draw();
     }
     function compute(){

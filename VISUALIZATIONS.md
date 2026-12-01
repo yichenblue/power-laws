@@ -14,9 +14,9 @@ The initial vector `(L_inf, A_F, q_F, A_0, A_1, c_K, q_K)` is
 `(2.324496869895857, 16.663487854930935, 0.2909206691396384,
 2097.7945514039957, 7.066820399700572e-10, 120.6944335558424,
 0.9890456795873844)`. Slider ranges are exploratory, not fit constraints or
-confidence intervals. The slider grid includes every exact fitted value. The loss floor spans 1.8–3.3
+confidence intervals. The slider grid includes every exact fitted value. The loss floor spans 2.2–2.5
 and the forcing exponent 0.15–0.6 on linear scales. Forcing amplitude spans
-4–68 and kernel scale 10–1,000 on log scales. The two source amplitudes start
+15–18.5 and kernel scale 10–1,000 on log scales. The two source amplitudes start
 at zero and use log1p mappings, with (upper bound, knee) pairs of (10,000, 300)
 and (30,000, 1,000) for the constant and declining terms respectively. The
 declining term's first positive tick holds the fitted value. The tail exponent
@@ -52,7 +52,9 @@ produce default reference curves. Three views show total loss (the default), for
 The model returns forcing above the floor. The figure adds the floor to both
 current and reference forcing. Switching views preserves the parameters, base LR,
 schedule and pinned step. Each view fits its logarithmic axis to its visible samples
-and, when it differs, the same component from the 300M fit. A pinned readout gives
+and the same component from the 300M fit. The total and forcing axes reserve
+space for both extremes of the loss-floor and forcing-amplitude sliders, so
+adjusting either or both preserves their ticks at any setting of the other controls. A pinned readout gives
 the current value and its difference from that reference. The learning-rate trace
 shares the linear optimizer-step axis (1,000–1,586,928) and uses a fixed 0–0.1 range. Both schedule and integral caches include base LR. All calculations are
 shared by the bilingual blog and independent preview pages.

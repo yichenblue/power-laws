@@ -44,8 +44,8 @@ def export() -> dict:
         assert json.loads(raw_path.read_text())['fit']['parameters'] == fitted
     defaults = {key: fitted[source] for key, source in PARAMETER_MAPPING.items()}
     params = [
-        dict(key='L_inf', default=defaults['L_inf'], min=1.8, max=3.3, scale='linear'),
-        dict(key='A_F', default=defaults['A_F'], min=4., max=68., scale='log'),
+        dict(key='L_inf', default=defaults['L_inf'], min=2.2, max=2.5, scale='linear'),
+        dict(key='A_F', default=defaults['A_F'], min=15., max=18.5, scale='log'),
         dict(key='q_F', default=defaults['q_F'], min=.15, max=.6, scale='linear'),
         dict(key='A_0', default=defaults['A_0'], min=0., max=10000., scale='log1p', knee=300.),
         dict(key='A_1', default=defaults['A_1'], min=0., max=30000., scale='log1p', knee=1000.),
