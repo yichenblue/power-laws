@@ -562,7 +562,7 @@ For forcing, the weight of a slow direction is the energy the target places ther
 
 In Figure 3 we use eigenvalues \\(\lambda_j=j^{-0.8}\\) and target coefficients with \\(|\theta_j^\star|^2\propto e^{-j}\\). Forcing decays faster than every inverse power because there is so little target energy in the slow directions. The single-injection response still has a \\(T^{-3/4}\\) tail. Small-batch SGD enters a memory-controlled power-law regime in the window shown; the risk curve averages 20 runs.
 
-<figure id="rapid-target-explorer" class="rapid-target research-interactive-figure" data-rapid-target data-src="./assets/data/rapid-target-response.json?v=20261126" data-lang="en">
+<figure id="rapid-target-explorer" class="rapid-target research-interactive-figure" data-rapid-target data-src="./assets/data/rapid-target-response.json?v=20261202-single-updates" data-lang="en">
   <div class="rapid-target__fallback">
     <img src="./assets/images/main-fig2-forcing.png" alt="Target-weighted forcing decaying faster than every inverse power.">
     <img src="./assets/images/main-fig2-memory.png" alt="The memory of a single noise injection following a three-quarter power-law tail.">

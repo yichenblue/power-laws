@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="./assets/css/interactive-figures.css?v=20261202-figure-layout">
   <link rel="stylesheet" href="./assets/css/static-loss-figures.css?v=20261202-figure-layout">
   <link rel="stylesheet" href="./assets/css/curvature-landscape.css?v=20261202-figure-layout">
-  <link rel="stylesheet" href="./assets/css/rapid-target.css?v=20261202-memory-history">
+  <link rel="stylesheet" href="./assets/css/rapid-target.css?v=20261202-single-updates">
   <link rel="stylesheet" href="./assets/css/spectral-examples.css?v=20261202-figure-layout">
   <link rel="stylesheet" href="./assets/css/checkpoint-decay.css?v=20261202-compact">
   <link rel="stylesheet" href="./assets/css/schedule-explorer.css?v=20261202-figure-layout">
@@ -40,7 +40,7 @@
   <link rel="stylesheet" href="./assets/css/surrogate-parameters.css?v=20261202-figure-layout">
   <script src="./assets/js/surrogate-parameter-model.js?v=20261130-fixed-axes" defer></script>
   <script src="./assets/js/surrogate-parameters.js?v=20261202-figure-layout" defer></script>
-  <script src="./assets/js/rapid-target.js?v=20261202-memory-history" defer></script>
+  <script src="./assets/js/rapid-target.js?v=20261202-single-updates" defer></script>
   <script src="./assets/js/spectral-examples.js?v=20261202-figure-layout" defer></script>
   <script src="./assets/js/checkpoint-decay.js?v=20261202-compact" defer></script>
   <script src="./assets/js/schedule-law-model.js?v=20261126" defer></script>
@@ -545,7 +545,7 @@ t_{\mathrm{learn},j}\asymp\frac1{\eta\lambda_j}.\]
   <figcaption class="spectral-response__fallback-note">小步长极限下的对角模型示例：\(W=I\)，\(\lambda_j=j^{-0.8}\)，\(\theta_j^\star=j^{-0.7}\)，共 262,144 个方向。两种响应均归一化为从 1 开始；memory 指单次注入的响应。</figcaption>
 </figure>
 
-<figure id="rapid-target-explorer" class="rapid-target research-interactive-figure" data-rapid-target="" data-src="./assets/data/rapid-target-response.json?v=20261126" data-lang="zh">
+<figure id="rapid-target-explorer" class="rapid-target research-interactive-figure" data-rapid-target="" data-src="./assets/data/rapid-target-response.json?v=20261202-single-updates" data-lang="zh">
   <div class="rapid-target__fallback">
     <img src="./assets/images/main-fig2-forcing.png" alt="按目标加权的 forcing 项以快于任意负幂的速度衰减。" />
     <img src="./assets/images/main-fig2-memory.png" alt="单次噪声注入的 memory 项呈现四分之三次幂的幂律尾部。" />

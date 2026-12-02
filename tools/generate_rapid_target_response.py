@@ -134,34 +134,15 @@ def main() -> None:
     selected = np.unique(np.r_[0, np.rint(np.geomspace(1, STEPS, 401)).astype(int),
                                observation_steps, crossover_step, 20, 2000])
     times = ETA * selected
-    history, largest_history_error = [], 0.0
-    for step, time in zip(selected, times):
-        bins = []
-        if step:
-            # Bins refer to update completion times (s+1)*eta. The propagation
-            # lag is consequently exactly T-(s+1)*eta, including zero lag.
-            edges = np.unique(np.rint(np.expm1(np.linspace(0, np.log1p(step), 17))).astype(int))
-            edges[0], edges[-1] = 0, int(step)
-            s = np.arange(step)
-            contributions = kernel[step - 1 - s] * risk[s]
-            for left, right in zip(edges[:-1], edges[1:]):
-                values = contributions[left:right]
-                mass = float(values.sum())
-                injection_times = ETA * (np.arange(left, right) + 1)
-                # Keep a weighted mean inside its interval despite roundoff at a singleton.
-                representative = float(np.clip(injection_times @ values / mass,
-                                               injection_times[0], injection_times[-1]))
-                bins.append({
-                    'start': float((left + 1) * ETA), 'end': float(right * ETA),
-                    'sourceStartStep': int(left), 'sourceEndStepExclusive': int(right),
-                    'contribution': mass, 'representativeTime': representative,
-                    'lag': float(time - representative),
-                    'lowerLag': float((step - right) * ETA),
-                    'upperLag': float((step - left - 1) * ETA),
-                })
-            history_error = abs(sum(b['contribution'] for b in bins) - memory[step]) / max(memory[step], 1e-300)
-            largest_history_error = max(largest_history_error, history_error)
-        history.append({'time': float(time), 'step': int(step), 'bins': bins})
+    # For update j (1-based), the injected term reaches time t after t-j further
+    # updates. Export each factor once so every individual contribution is available.
+    risk_before = risk[:-1]
+    kernel_by_lag = kernel[:-1]
+    largest_history_error = 0.0
+    for t in selected[selected > 0]:
+        contributions = risk_before[:t] * kernel_by_lag[:t][::-1]
+        relative_error = abs(float(contributions.sum()) - memory[t]) / memory[t]
+        largest_history_error = max(largest_history_error, float(relative_error))
     assert largest_history_error < 1e-9
 
     # The optional staircase is the original spectral cutoff mass, not M(T).
@@ -183,7 +164,7 @@ def main() -> None:
     assert np.allclose(risk[selected], forcing[selected] + memory[selected], atol=1e-15, rtol=1e-14)
 
     meta = {
-        'schema': 1, 'model': 'fresh Gaussian linear regression; diagonal covariance; clean labels',
+        'schema': 2, 'model': 'fresh Gaussian linear regression; diagonal covariance; clean labels',
         'width': WIDTH, 'steps': STEPS, 'eta': ETA, 'batchSize': BATCH, 'labelNoiseVariance': 0,
         'eigenvalues': 'lambda_j = j^(-0.8)',
         'target': 'theta_j^2 proportional to exp(-j), normalized so R_0 = 1',
@@ -192,8 +173,7 @@ def main() -> None:
         'propagator': 'a_j = 1 - 2 eta lambda_j + eta^2 (1+1/B) lambda_j^2',
         'kernelDefinition': 'h_l = (eta^2/B) sum_j lambda_j^2 a_j^l',
         'recurrence': 'R_t = F_t + sum_{s=0}^{t-1} h_(t-1-s) R_s',
-        'historyDefinition': 'A term injected by update s appears at (s+1)*eta. Its propagation lag is (t-1-s)*eta.',
-        'historyBinning': 'up to 16 source-time bins, uniform in log(1+s); values are bin masses, not densities',
+        'historyDefinition': 'Update j (1 <= j <= t) completes at j*eta. At time t*eta its contribution to memory is riskBefore[j-1] * kernelByLag[t-j], with propagation lag (t-j)*eta.',
         'curveScope': 'expected R, F, M evaluated from the exact finite-step recurrence; observational SGD curves are distinct',
         'kernelNormalization': 'kernel.response = h_l/h_0; cannot be added to F',
         'kernelInitialAmplitude': float(kernel[0]), 'initialRisk': float(forcing[0]),
@@ -222,7 +202,7 @@ def main() -> None:
                    'amplitude': kernel[selected].tolist(), 'cutoff': kernel_cutoff},
         'observations': {'time': obs_time.tolist(), 'mean': obs_mean.tolist(), 'median': obs_median.tolist(),
                          'q25': np.quantile(traces, .25, axis=0).tolist(), 'q75': np.quantile(traces, .75, axis=0).tolist()},
-        'history': history,
+        'history': {'riskBefore': risk_before.tolist(), 'kernelByLag': kernel_by_lag.tolist()},
         'landmarks': {'early': int(checkpoints[0]), 'crossover': int(checkpoints[1]), 'tail': int(checkpoints[2])},
     }
     DATA.mkdir(parents=True, exist_ok=True)
