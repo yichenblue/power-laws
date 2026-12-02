@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="./assets/css/training-clock.css?v=20261125-integrated">
   <link rel="stylesheet" href="./assets/css/spectral-response.css?v=response-hues">
   <link rel="stylesheet" href="./assets/css/phase-explorer.css?v=20261127-hover">
-  <link rel="stylesheet" href="./assets/css/interactive-figures.css?v=20261127-sum">
+  <link rel="stylesheet" href="./assets/css/interactive-figures.css?v=20261201-shades">
   <link rel="stylesheet" href="./assets/css/curvature-landscape.css?v=20261125-trails">
   <link rel="stylesheet" href="./assets/css/rapid-target.css?v=20261127-guides">
   <link rel="stylesheet" href="./assets/css/spectral-examples.css?v=20261127-spectra">
@@ -45,7 +45,7 @@
   <script src="./assets/js/reading-guide.js" defer></script>
   <script src="./assets/js/research-article.js" defer></script>
   <script src="./assets/js/interactive-figures.js" defer></script>
-  <script src="./assets/js/training-clock.js?v=20261125-integrated" defer></script>
+  <script src="./assets/js/training-clock.js?v=20261201-shades" defer></script>
   <script src="./assets/js/spectral-response.js?v=response-hues" defer></script>
   <script src="./assets/js/phase-explorer.js?v=20261127-hover" defer></script>
   <script src="./assets/js/curvature-landscape.js?v=20261125-trails" defer></script>
@@ -129,7 +129,7 @@
   <div data-training-clock="" data-clock-src="./assets/data/training-clock.json" data-lang="en">
     <img class="training-clock__fallback" src="./assets/images/training-clock-static.svg" alt="The paired WSD and 8-1-1 validation trajectories in intrinsic time; select a stage to compare clocks, fits, and frozen predictions." width="800" height="460" loading="eager" fetchpriority="high" decoding="async" />
   </div>
-  <figcaption id="training-clock-setup">We trained 300M nanoGPT with SGD at constant learning rate and batch size (gray). Four runs branch from the same checkpoint under two schedules, 8-1-1 (two drops, orange) and WSD (gradual decay, blue). Within each pair, the solid line lowers the learning rate at fixed batch size. The short-dashed line holds the learning rate fixed and increases the batch size by the matching factor, giving both runs the same \(B/\eta\). Switch from steps to cumulative learning rate (intrinsic time) and the two validation loss curves of each color nearly overlap. Following <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a>, we fit FSL to the solid orange curve alone and use those parameters to predict WSD (long blue dashes).</figcaption>
+  <figcaption id="training-clock-setup">We trained 300M nanoGPT with SGD at constant learning rate and batch size (gray). Four runs branch from the same checkpoint under two schedules, 8-1-1 (two drops, orange) and WSD (gradual decay, blue). Within each pair, the darker curve lowers the learning rate at fixed batch size. The lighter curve holds the learning rate fixed and increases the batch size by the matching factor, giving both runs the same \(B/\eta\). Switch from steps to cumulative learning rate (intrinsic time) and the two validation loss curves of each color nearly overlap. Following <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a>, we fit FSL to the darker orange curve alone and use those parameters to predict WSD (long blue dashes).</figcaption>
 </figure>
 
 <p>Scaling laws describe how language-model loss changes with model size, training data, and compute. In many experiments, these relationships are well approximated by power laws. They help us estimate the gains from scaling up and choose a model size and token budget within a fixed compute budget.</p>

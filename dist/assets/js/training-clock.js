@@ -16,7 +16,7 @@
       facts:[
         'Against optimizer step, the LR and batch implementations trace different curves.',
         'Each WSD pair and each 8-1-1 pair nearly coincide in intrinsic time; blue and orange remain distinct.',
-        'Fit the surrogate to the 8-1-1 LR run, shown by the orange dashed curve.',
+        'The orange dashed curve shows the surrogate fitted to the darker orange 8-1-1 LR run.',
         'Freeze every fitted parameter and change only the schedule: the blue dashed curve predicts WSD.',
         'Depth separates curve types; the intrinsic-time and loss values remain unchanged.'
       ], frozen:'Parameters frozen', play:'Play', pause:'Pause', replay:'Replay', next:'Next stage',
@@ -24,7 +24,7 @@
       fit:'8-1-1 · fit', prediction:'WSD · frozen prediction', layers:['Surrogate','LR schedule','Batch schedule'],
       nearest:'Nearest plotted points', timeline:'Animation progress', stageSelect:'Choose an animation stage',
       chart:'Validation loss under matched learning-rate and batch-size schedules',
-      description:'Blue curves show the two WSD implementations, orange curves show the two 8-1-1 implementations. Dark solid curves vary learning rate; light short-dashed curves vary batch size. Long dashes show the fitted 8-1-1 surrogate and frozen WSD prediction. Use the stage buttons to compare step and intrinsic time. Arrow keys inspect plotted points when the chart has focus.'
+      description:'Blue curves show the two WSD implementations, orange curves show the two 8-1-1 implementations. Darker curves vary the learning rate. Lighter curves vary the batch size. Long dashes show the fitted 8-1-1 surrogate and frozen WSD prediction. Use the stage buttons to compare step and intrinsic time. Arrow keys inspect plotted points when the chart has focus.'
     },
     zh: {
       stages:['Step','Intrinsic time','8-1-1 拟合','WSD 预测','三层展开'],
@@ -39,7 +39,7 @@
       fit:'8-1-1 · 拟合', prediction:'WSD · 冻结参数预测', layers:['Surrogate','LR schedule','Batch schedule'],
       nearest:'最近的绘图数据点', timeline:'动画进度', stageSelect:'选择动画阶段',
       chart:'匹配的 learning-rate 与 batch-size schedule 下的 validation loss',
-      description:'蓝色对应 WSD 的两种实现，橙色对应 8-1-1 的两种实现。深色实线改变 learning rate；浅色短虚线改变 batch size；长虚线显示 8-1-1 拟合及冻结参数后的 WSD 预测。用阶段按钮对比 step 与 intrinsic time；图表获得焦点后可用方向键查看绘图数据点。'
+      description:'蓝色对应 WSD 的两种实现，橙色对应 8-1-1 的两种实现。深色曲线改变学习率，浅色曲线改变 batch size。长虚线显示 8-1-1 拟合及冻结参数后的 WSD 预测。用阶段按钮对比 step 与 intrinsic time；图表获得焦点后可用方向键查看绘图数据点。'
     }
   };
   function el(tag, attrs={}, label) {
@@ -85,12 +85,12 @@
     const prefix=data.observed.prefix.map(p=>[p[1],p[2],p[0]]);
     const fork=data.observed.fork[1];
     const series=[
-      {id:'wsd-lr',label:'WSD · LR',lane:1,color:'#2166AC',dash:'',model:false},
-      {id:'wsd-batch',label:'WSD · Batch',lane:2,color:'#8DB9D8',dash:'4 3',model:false},
-      {id:'811-lr',label:'8-1-1 · LR',lane:1,color:'#D66A00',dash:'',model:false},
-      {id:'811-batch',label:'8-1-1 · Batch',lane:2,color:'#F2B678',dash:'4 3',model:false},
-      {id:'811-model',label:t.fit,lane:0,color:'#A34800',dash:'9 5',model:true},
-      {id:'wsd-model',label:t.prediction,lane:0,color:'#164F83',dash:'9 5',model:true}
+      {id:'wsd-lr',label:'WSD · LR',lane:1,color:'var(--tc-wsd-lr, #2166AC)',dash:'none',model:false},
+      {id:'wsd-batch',label:'WSD · Batch',lane:2,color:'var(--tc-wsd-batch, #8DB9D8)',dash:'none',model:false},
+      {id:'811-lr',label:'8-1-1 · LR',lane:1,color:'var(--tc-811-lr, #D66A00)',dash:'none',model:false},
+      {id:'811-batch',label:'8-1-1 · Batch',lane:2,color:'var(--tc-811-batch, #F2B678)',dash:'none',model:false},
+      {id:'811-model',label:t.fit,lane:0,color:'var(--tc-811-model, #A34800)',dash:'9 5',model:true},
+      {id:'wsd-model',label:t.prediction,lane:0,color:'var(--tc-wsd-model, #164F83)',dash:'9 5',model:true}
     ].map(s=>({...s,points:s.model?data.surrogate.series[s.id.startsWith('wsd')?'wsd':'811']:data.observed.series[s.id].map(p=>[p[1],p[2],p[0]])}));
     const observed=[...prefix,...series.filter(s=>!s.model).flatMap(s=>s.points)];
     const td=bounds(observed,0,.02), sd=bounds(observed,2,.02), yd=bounds(observed,1,.07);
@@ -171,7 +171,7 @@
       }
       // A single shared prefix in 2D; separate measured lanes only during unfolding.
       line(drawing,prefix.map(p=>project(p,1)),{stroke:'#a7afb7','stroke-width':2.2});
-      if(state.layers>0)line(drawing,prefix.map(p=>project(p,2)),{stroke:'#d0d5da','stroke-width':2.2,'stroke-dasharray':'4 3',opacity:state.layers});
+      if(state.layers>0)line(drawing,prefix.map(p=>project(p,2)),{stroke:'#d0d5da','stroke-width':2.2,opacity:state.layers});
       for(const s of [...series].sort((a,b)=>b.lane-a.lane)){
         const fraction=s.model?(s.id.startsWith('811')?state.fit:state.prediction):1;
         if(!fraction)continue;

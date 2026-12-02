@@ -156,12 +156,14 @@
   .research-interactive-figure .spectral-response__colorbar {margin-top:5px;}
 }
 /* Preserve hue and dash semantics while keeping the measured curves readable on the dark article. */
-[data-theme="dark"] .training-clock :is(path,line)[stroke="#2166AC"] {stroke:#80b6e2;}
-[data-theme="dark"] .training-clock :is(path,line)[stroke="#8DB9D8"] {stroke:#accce4;}
-[data-theme="dark"] .training-clock :is(path,line)[stroke="#D66A00"] {stroke:#ef9c51;}
-[data-theme="dark"] .training-clock :is(path,line)[stroke="#F2B678"] {stroke:#f2c694;}
-[data-theme="dark"] .training-clock :is(path,line)[stroke="#A34800"] {stroke:#f5bd85;}
-[data-theme="dark"] .training-clock :is(path,line)[stroke="#164F83"] {stroke:#a9cdee;}
+[data-theme="dark"] .training-clock {
+  --tc-wsd-lr: #5e9fd2;
+  --tc-wsd-batch: #bdddf3;
+  --tc-811-lr: #e58a3b;
+  --tc-811-batch: #ffd3a2;
+  --tc-811-model: #f5bd85;
+  --tc-wsd-model: #a9cdee;
+}
 @media print {
   .research-interactive-figure > .spectral-response__insight {display:none;}
 }
