@@ -654,27 +654,8 @@ $$
   <figcaption><strong>图 4.</strong> 用响应来比较各训练区域。切换区域，可以看到同一条注入路径下，forcing 和单次扰动消退得快慢如何改变总 loss。图中的 \(q_{\mathcal F}\) 和 \(q_{\mathcal K}\) 分别描述这两种衰减。</figcaption>
 </figure>
 
-**为什么用响应指数 \\(q_{\mathcal F},q_{\mathcal K}\\)？** 在幂律随机特征模型中，\\(\alpha\\) 描述数据协方差的特征值怎样随方向编号 \\(j\\) 衰减，\\(\beta\\) 描述目标系数的大小怎样随 \\(j\\) 衰减。在 LM 和 IM 区域，这两组坐标可以互相换算。用响应指数读图，\\(q_{\mathcal F}\\) 直接给出初始误差随内在时间 \\(T\\) 衰减的幂次，\\(q_{\mathcal K}\\) 则给出一次噪声注入的影响随注入后经过的内在时间衰减的幂次。
+\\(\alpha,\beta\\) 描述**不同特征方向之间**的差异：特征值和目标系数怎样随方向编号衰减。\\(q_{\mathcal F},q_{\mathcal K}\\) 描述**训练过程中**的变化：初始误差消退多快，一次噪声注入的影响能持续多久。比较不同训练方案时，直接用到的正是这两种时间响应。即使底层谱和目标系数没有规则的幂律，只要响应有幂律尾部，这两个指数仍然有意义。
 {: #why-response-exponents}
-
-例如，保持学习率不变，中途增大 batch size 会减少新注入的噪声。要预测随后的 loss，仍要用 \\(F(T)\\) 描述剩余的初始误差，并用 \\(k(T-u)\\) 给过去每个时刻 \\(u\\) 注入的噪声加权。即使特征值和目标系数逐项没有规则的幂律，只要它们在慢方向上的累计权重满足前文的幂律判据，两种响应仍有确定的衰减指数。因此，图 4 可以标出从 LLM 训练曲线拟合出的有效指数，无须先为 LLM 指定 \\(\alpha,\beta\\)。
-
-<details markdown="1" id="phase-diagram-comparison">
-<summary><strong>与 4+3 相图的对比</strong></summary>
-
-两张图的横轴都是目标系数的衰减指数 \\(\beta\\)，纵轴都是数据谱的衰减参数 \\(\alpha\\)。Paquette 等人的 4+3 相图按给定算力下的最优模型宽度和可达到的 loss 来分区。我们的 3+3(+2) 相图按初始误差（forcing）和单次噪声注入（memory）在训练中如何衰减来分区。
-
-<figure class="research-figure--phases" style="display:block;">
-  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,24px);align-items:start;width:100%;max-width:780px;margin:0 auto 1rem;">
-    <div><strong>4+3：计算最优区域</strong><img src="./assets/images/paquette-4-plus-3-phases.png" alt="4+3 相图中，Ib 为一个区域，IVa 和 IVb 之间有一条水平分界线。" style="display:block;width:100%;height:auto;margin:.5rem 0 0;"></div>
-    <div><strong>3+3(+2)：误差传播区域</strong><img src="./assets/images/main-fig3-plrf-map.png" alt="3+3(+2) 相图把 Ib 所在范围分为 FB₁、LM₁、LM₂；IVa 和 IVb 的分界落在 LM₃ 内部。" style="display:block;width:100%;height:auto;margin:.5rem 0 0;"></div>
-  </div>
-  <figcaption><a href="https://proceedings.neurips.cc/paper_files/paper/2024/file/1dccfc3ee01871d05e33457c61037d59-Paper-Conference.pdf#page=3">Paquette 等人（2024），节选自图 2(a)</a> · <a href="https://arxiv.org/html/2609.40148v2#S4.F3">Wang 等人（2026），图 3</a></figcaption>
-</figure>
-
-4+3 的 Ib 区域在传播相图中分成 FB₁、LM₁ 和 LM₂。反过来，4+3 中分隔 IVa 与 IVb 的水平线 \\(\alpha=1-1/\sqrt{2}\\) 穿过 LM₃ 的内部。跨过这条线，计算最优的规律变了，误差传播仍属于同一区域。
-
-</details>
 
 ### 退火可以减少新噪声，但不能立即清除旧噪声
 {: #how-training-schedules-transform-the-response}

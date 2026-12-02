@@ -705,9 +705,7 @@ T^{1-q_{\mathcal K}}, &amp; 0&lt;q_{\mathcal K}&lt;1 \quad(\mathrm{LM}),\\
   <figcaption><strong>Figure 4. How the response shapes loss.</strong> An idealized surrogate with matched amplitudes, noise level, and injection factor across regions. The loss view shows \(R=F+M\); the response views show \(F\) and the single-injection kernel \(k\), or their time integrals.</figcaption>
 </figure>
 
-<p id="why-response-exponents"><strong>Why use the response exponents \(q_{\mathcal F},q_{\mathcal K}\)?</strong> In the power-law random-feature model, \(\alpha\) describes how data-covariance eigenvalues decay with direction index \(j\), and \(\beta\) describes how target-coefficient magnitudes decay with \(j\). In the LM and IM regions, we can convert between the two pairs of coordinates. The response exponents tell us directly how quickly initial error decays with intrinsic time \(T\) (\(q_{\mathcal F}\)) and how quickly the effect of a single noise injection fades with elapsed intrinsic time (\(q_{\mathcal K}\)).</p>
-
-<p>For example, increasing the batch size midway through training at a fixed learning rate reduces newly injected noise. To predict the subsequent loss, we still need \(F(T)\) for the remaining initial error and \(k(T-u)\) to weight the noise injected at each earlier time \(u\). Even when individual eigenvalues and target coefficients follow irregular sequences, the two response exponents remain well defined if the cumulative weights on slow directions satisfy the power-law criterion above. Figure 4 can therefore show effective exponents fitted to LLM loss curves without first assigning the LLM values of \(\alpha\) and \(\beta\).</p>
+<p id="why-response-exponents">\(\alpha,\beta\) describe differences <strong>across feature directions</strong>: how eigenvalues and target coefficients decay with the direction index. \(q_{\mathcal F},q_{\mathcal K}\) describe changes <strong>over the course of training</strong>: how quickly the initial error decays and how long the effect of a single noise injection lasts. Comparing training schedules uses these two time responses directly. Even if the underlying spectrum and target coefficients do not follow regular power laws, the two exponents remain meaningful as long as the responses have power-law tails.</p>
 
 <details>
   <summary>From a power-law spectrum and target to the response exponents</summary>
@@ -727,23 +725,6 @@ T^{1-q_{\mathcal K}}, &amp; 0&lt;q_{\mathcal K}&lt;1 \quad(\mathrm{LM}),\\
 q_{\mathcal K}=2-\frac{1}{2\alpha}.\]
 
   <p>When the spectrum decays more slowly, with \(0&lt;\alpha&lt;1/4\), the single-injection memory weights \(\lambda_j^2\), summed over the many small-eigenvalue directions, still grow with model width. Width then affects the memory response itself, as well as when a power law ends. This is <strong>finite bulk (FB)</strong>: a width-independent positive decay exponent alone cannot describe it.</p>
-
-</details>
-
-<details id="phase-diagram-comparison">
-  <summary><strong>Comparison with the 4+3 phase diagram</strong></summary>
-
-  <p>Both diagrams plot the target-coefficient decay exponent \(\beta\) horizontally and the spectral decay parameter \(\alpha\) vertically. The 4+3 diagram of Paquette et al. classifies how the optimal model width and achievable loss scale with a compute budget. Our 3+3(+2) diagram classifies how initial error (forcing) and the effect of a single noise injection (memory) decay during training.</p>
-
-  <figure class="research-figure--phases" style="display:block;">
-  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,24px);align-items:start;width:100%;max-width:780px;margin:0 auto 1rem;">
-    <div><strong>4+3 compute-optimal regimes</strong><img src="./assets/images/paquette-4-plus-3-phases.png" alt="The 4+3 diagram shows phase Ib as one region and separates IVa from IVb by a horizontal line." style="display:block;width:100%;height:auto;margin:.5rem 0 0;" /></div>
-    <div><strong>3+3(+2) propagation regimes</strong><img src="./assets/images/main-fig3-plrf-map.png" alt="The propagation diagram splits Ib into FB₁, LM₁ and LM₂. The IVa–IVb boundary falls inside LM₃." style="display:block;width:100%;height:auto;margin:.5rem 0 0;" /></div>
-  </div>
-  <figcaption><a href="https://proceedings.neurips.cc/paper_files/paper/2024/file/1dccfc3ee01871d05e33457c61037d59-Paper-Conference.pdf#page=3">Paquette et al. (2024), cropped from Fig. 2(a)</a> · <a href="https://arxiv.org/html/2609.40148v2#S4.F3">Wang et al. (2026), Fig. 3</a></figcaption>
-</figure>
-
-  <p>Phase Ib of 4+3 splits into FB₁, LM₁, and LM₂ in the propagation diagram. Conversely, the 4+3 boundary \(\alpha=1-1/\sqrt{2}\) between IVa and IVb runs through the interior of LM₃. Crossing this line changes the compute-optimal scaling while keeping the same propagation regime.</p>
 
 </details>
 
