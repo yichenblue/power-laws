@@ -6441,40 +6441,40 @@ L 381.02261 236.729541
   </g>
   <g id="legend_1">
    <g id="line2d_16">
-    <path d="M 61.940547 15.063203 
-L 73.440547 15.063203 
-L 84.940547 15.063203 
+    <path d="M 5.977773 15.063203 
+L 17.477773 15.063203 
+L 28.977773 15.063203 
 " style="fill: none; stroke: #2166ac; stroke-width: 2.4; stroke-linecap: square"/>
    </g>
    <g id="text_10">
-    <text style="font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #253746" x="94.140547" y="19.088203" transform="rotate(-0 94.140547 19.088203)">WSD · LR</text>
+    <text style="font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #253746" x="38.177773" y="19.088203" transform="rotate(-0 38.177773 19.088203)">WSD · LR schedule, fixed batch size</text>
    </g>
    <g id="line2d_17">
-    <path d="M 170.029766 15.063203 
-L 181.529766 15.063203 
-L 193.029766 15.063203 
-" style="fill: none; stroke: #8db9d8; stroke-width: 2.4; stroke-linecap: square"/>
-   </g>
-   <g id="text_11">
-    <text style="font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #253746" x="202.229766" y="19.088203" transform="rotate(-0 202.229766 19.088203)">WSD · Batch</text>
-   </g>
-   <g id="line2d_18">
-    <path d="M 296.777734 15.063203 
-L 308.277734 15.063203 
-L 319.777734 15.063203 
+    <path d="M 5.977773 32.314102 
+L 17.477773 32.314102 
+L 28.977773 32.314102 
 " style="fill: none; stroke: #d66a00; stroke-width: 2.4; stroke-linecap: square"/>
    </g>
+   <g id="text_11">
+    <text style="font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #253746" x="38.177773" y="36.339102" transform="rotate(-0 38.177773 36.339102)">8-1-1 · LR schedule, fixed batch size</text>
+   </g>
+   <g id="line2d_18">
+    <path d="M 269.43918 15.063203 
+L 280.93918 15.063203 
+L 292.43918 15.063203 
+" style="fill: none; stroke: #8db9d8; stroke-width: 2.4; stroke-linecap: square"/>
+   </g>
    <g id="text_12">
-    <text style="font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #253746" x="328.977734" y="19.088203" transform="rotate(-0 328.977734 19.088203)">8-1-1 · LR</text>
+    <text style="font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #253746" x="301.63918" y="19.088203" transform="rotate(-0 301.63918 19.088203)">WSD · Batch size schedule, fixed learning rate</text>
    </g>
    <g id="line2d_19">
-    <path d="M 407.589219 15.063203 
-L 419.089219 15.063203 
-L 430.589219 15.063203 
+    <path d="M 269.43918 32.314102 
+L 280.93918 32.314102 
+L 292.43918 32.314102 
 " style="fill: none; stroke: #f2b678; stroke-width: 2.4; stroke-linecap: square"/>
    </g>
    <g id="text_13">
-    <text style="font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #253746" x="439.789219" y="19.088203" transform="rotate(-0 439.789219 19.088203)">8-1-1 · Batch</text>
+    <text style="font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #253746" x="301.63918" y="36.339102" transform="rotate(-0 301.63918 36.339102)">8-1-1 · Batch size schedule, fixed learning rate</text>
    </g>
   </g>
  </g>

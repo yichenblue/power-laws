@@ -14,7 +14,7 @@
     en: {
       stages:['Step','Intrinsic time','8-1-1 fit','WSD prediction','Three layers'],
       facts:[
-        'Against optimizer step, the LR and batch implementations trace different curves.',
+        'WSD (blue) and 8-1-1 (orange) each have two runs. The darker curve lowers the learning rate at fixed batch size. The lighter curve holds the learning rate fixed and increases the batch size by the matching factor. The larger batches process the same tokens in fewer updates, so the two loss curves of each color separate on the optimizer-step axis.',
         'Each WSD pair and each 8-1-1 pair nearly coincide in intrinsic time; blue and orange remain distinct.',
         'The orange dashed curve shows the surrogate fitted to the darker orange 8-1-1 LR run.',
         'Freeze every fitted parameter and change only the schedule: the blue dashed curve predicts WSD.',
@@ -24,12 +24,12 @@
       fit:'8-1-1 · fit', prediction:'WSD · frozen prediction', layers:['Surrogate','LR schedule','Batch schedule'],
       nearest:'Nearest plotted points', timeline:'Animation progress', stageSelect:'Choose an animation stage',
       chart:'Validation loss under matched learning-rate and batch-size schedules',
-      description:'Blue curves show the two WSD implementations, orange curves show the two 8-1-1 implementations. Darker curves vary the learning rate. Lighter curves vary the batch size. Long dashes show the fitted 8-1-1 surrogate and frozen WSD prediction. Use the stage buttons to compare step and intrinsic time. Arrow keys inspect plotted points when the chart has focus.'
+      description:'Blue curves show the two WSD implementations, orange curves show the two 8-1-1 implementations. Darker curves lower the learning rate at fixed batch size. Lighter curves increase the batch size at fixed learning rate. Long dashes show the fitted 8-1-1 surrogate and frozen WSD prediction. Use the stage buttons to compare step and intrinsic time. Arrow keys inspect plotted points when the chart has focus.'
     },
     zh: {
       stages:['Step','Intrinsic time','8-1-1 拟合','WSD 预测','三层展开'],
       facts:[
-        '以 optimizer step 为横轴，同一 schedule 的 LR 与 batch 两种实现呈现不同轨迹。',
+        'WSD（蓝色）和 8-1-1（橙色）各有一对实验。深色分支固定 batch size、降低学习率，浅色分支固定学习率、按对应倍数增大 batch size。浅色分支读完相同数量的 token 所需的更新步数更少，因此同色的两条 loss 曲线在 Step 横轴上错开。',
         '换成 intrinsic time 后，蓝色 WSD 与橙色 8-1-1 各自成对接近重合，两组之间仍有区别。',
         '用 8-1-1 的 LR 轨迹拟合 surrogate，橙色长虚线显示拟合结果。',
         '冻结全部拟合参数，只替换 schedule：蓝色长虚线预测 WSD。',
@@ -39,7 +39,7 @@
       fit:'8-1-1 · 拟合', prediction:'WSD · 冻结参数预测', layers:['Surrogate','LR schedule','Batch schedule'],
       nearest:'最近的绘图数据点', timeline:'动画进度', stageSelect:'选择动画阶段',
       chart:'匹配的 learning-rate 与 batch-size schedule 下的 validation loss',
-      description:'蓝色对应 WSD 的两种实现，橙色对应 8-1-1 的两种实现。深色曲线改变学习率，浅色曲线改变 batch size。长虚线显示 8-1-1 拟合及冻结参数后的 WSD 预测。用阶段按钮对比 step 与 intrinsic time；图表获得焦点后可用方向键查看绘图数据点。'
+      description:'蓝色对应 WSD 的两种实现，橙色对应 8-1-1 的两种实现。深色曲线固定 batch size、降低学习率，浅色曲线固定学习率、增大 batch size。长虚线显示 8-1-1 拟合及冻结参数后的 WSD 预测。用阶段按钮对比 step 与 intrinsic time；图表获得焦点后可用方向键查看绘图数据点。'
     }
   };
   function el(tag, attrs={}, label) {
@@ -85,10 +85,10 @@
     const prefix=data.observed.prefix.map(p=>[p[1],p[2],p[0]]);
     const fork=data.observed.fork[1];
     const series=[
-      {id:'wsd-lr',label:'WSD · LR',lane:1,color:'var(--tc-wsd-lr, #2166AC)',dash:'none',model:false},
-      {id:'wsd-batch',label:'WSD · Batch',lane:2,color:'var(--tc-wsd-batch, #8DB9D8)',dash:'none',model:false},
-      {id:'811-lr',label:'8-1-1 · LR',lane:1,color:'var(--tc-811-lr, #D66A00)',dash:'none',model:false},
-      {id:'811-batch',label:'8-1-1 · Batch',lane:2,color:'var(--tc-811-batch, #F2B678)',dash:'none',model:false},
+      {id:'wsd-lr',label:'WSD · LR schedule, fixed batch size',lane:1,color:'var(--tc-wsd-lr, #2166AC)',dash:'none',model:false},
+      {id:'wsd-batch',label:'WSD · Batch size schedule, fixed learning rate',lane:2,color:'var(--tc-wsd-batch, #8DB9D8)',dash:'none',model:false},
+      {id:'811-lr',label:'8-1-1 · LR schedule, fixed batch size',lane:1,color:'var(--tc-811-lr, #D66A00)',dash:'none',model:false},
+      {id:'811-batch',label:'8-1-1 · Batch size schedule, fixed learning rate',lane:2,color:'var(--tc-811-batch, #F2B678)',dash:'none',model:false},
       {id:'811-model',label:t.fit,lane:0,color:'var(--tc-811-model, #A34800)',dash:'9 5',model:true},
       {id:'wsd-model',label:t.prediction,lane:0,color:'var(--tc-wsd-model, #164F83)',dash:'9 5',model:true}
     ].map(s=>({...s,points:s.model?data.surrogate.series[s.id.startsWith('wsd')?'wsd':'811']:data.observed.series[s.id].map(p=>[p[1],p[2],p[0]])}));

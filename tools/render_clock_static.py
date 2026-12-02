@@ -16,8 +16,8 @@ from matplotlib.lines import Line2D
 SITE = Path(__file__).resolve().parents[1]
 COLORS = {"wsd-lr": "#2166AC", "wsd-batch": "#8DB9D8",
           "811-lr": "#D66A00", "811-batch": "#F2B678"}
-LABELS = {"wsd-lr": "WSD · LR", "wsd-batch": "WSD · Batch",
-          "811-lr": "8-1-1 · LR", "811-batch": "8-1-1 · Batch"}
+LABELS = {"wsd-lr": "WSD · LR schedule, fixed batch size", "wsd-batch": "WSD · Batch size schedule, fixed learning rate",
+          "811-lr": "8-1-1 · LR schedule, fixed batch size", "811-batch": "8-1-1 · Batch size schedule, fixed learning rate"}
 
 
 def render(data, kind, filename, hero=False):
@@ -55,8 +55,9 @@ def render(data, kind, filename, hero=False):
     ax.set_title("Different step counts" if kind == "step" else "Each pair nearly overlaps",
                  fontsize=13, loc="left", pad=17, color="#182B3A", weight="medium")
     if hero:
-        handles=[Line2D([0],[0],color=COLORS[k],lw=2.4,label=LABELS[k]) for k in COLORS]
-        fig.legend(handles=handles,ncol=4,frameon=False,loc="upper center",fontsize=11.5)
+        order = ("wsd-lr", "811-lr", "wsd-batch", "811-batch")
+        handles = [Line2D([0], [0], color=COLORS[k], lw=2.4, label=LABELS[k]) for k in order]
+        fig.legend(handles=handles,ncol=2,frameon=False,loc="upper center",fontsize=11.5)
         ax.set_title("")
         fig.subplots_adjust(left=.12,right=.98,bottom=.16,top=.85)
     else:
