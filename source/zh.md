@@ -78,8 +78,6 @@ Yichen Wang · Fanghui Liu · Yudong Chen
   <figcaption id="training-clock-setup"><strong>图 1. 只拟合一种训练方案，再预测另一种。</strong> 灰线是 300M nanoGPT 以固定学习率和 batch size 进行 SGD 训练的最后一段。从同一检查点出发，8-1-1 分两次降学习率（橙色），WSD 逐渐降学习率（蓝色）。每组的深色曲线固定 batch、降低学习率，浅色曲线固定学习率、按对应倍数增大 batch，使两条轨迹的 \(B/\eta\) 匹配。把横轴从更新步数换成累计学习率（intrinsic time），同色的两条验证 loss 曲线就接近重合。沿用 <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a> 的方法，我们只用 8-1-1 的深橙色曲线拟合 FSL。固定这组参数，只把输入的 schedule 换成 WSD，模型也能预测 WSD 的验证 loss 轨迹（蓝色长虚线）。</figcaption>
 </figure>
 
-几条轨迹在分叉前共享同一段训练。检验跨 schedule 预测时，要看蓝色长虚线能否跟随分叉后实测的 WSD 轨迹。
-
 训练一边消除已有误差，一边通过随机梯度引入新的扰动。当前 loss 同时包含尚未学会的信号和过去扰动留下的影响。学习率与 batch size 会改变两者之间的平衡。
 
 我们先在可解析的随机特征模型中研究这套机制，再把得到的响应结构用于 LLM。本文围绕两个问题展开：什么条件会产生幂律？如果改变训练方式，哪些量能帮助我们预测新的 loss 曲线？
