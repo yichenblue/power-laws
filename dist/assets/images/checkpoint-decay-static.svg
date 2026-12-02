@@ -33077,9 +33077,6 @@ Q 433.487797 186.199451 433.487797 189.201059
    <g id="text_8">
     <text style="font-size: 8.8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #304553" x="433.487797" y="177.084353" transform="rotate(-0 433.487797 177.084353)">5.20B</text>
    </g>
-   <g id="text_9">
-    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #304553" x="46.6128" y="17.92" transform="rotate(-0 46.6128 17.92)">Validation loss</text>
-   </g>
    <g id="checkpoint-fork-h0">
     <defs>
      <path id="m1ea019b6d0" d="M 0 2.25 

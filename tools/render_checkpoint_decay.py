@@ -75,7 +75,6 @@ def main():
     loss.set_xlim(xmin, xmax)
     loss.yaxis.set_major_locator(MaxNLocator(5))
     loss.tick_params(axis="x", labelbottom=False, bottom=False)
-    loss.set_title("Validation loss", loc="left", pad=8, fontsize=10)
     loss.legend(handles=[Line2D([], [], color=TRUNK, lw=1.5, label="Shared constant-LR run"),
                          Line2D([], [], color=ORANGE, lw=1.5, label="8-1-1 branches")],
                 loc="upper right", frameon=False, fontsize=8.5, handlelength=2.3,
@@ -86,14 +85,14 @@ def main():
     lr.xaxis.set_major_formatter(FuncFormatter(lambda x, _: f"{x:g}"))
     lr.set_title("Learning rate", loc="left", pad=8, fontsize=10)
     lr.set_xlabel("Tokens (B)", loc="right", labelpad=7, fontsize=10)
-    for ax in [loss, lr]:
+    for ax, grid_name in [(loss, "Validation-loss"), (lr, "Learning-rate")]:
         ax.spines[["top", "right", "left"]].set_visible(False)
         ax.grid(axis="y", color=GRID, linewidth=.65, alpha=.75)
         ax.tick_params(axis="y", length=0, pad=5)
         ax.tick_params(axis="x", length=3, width=.65, pad=4)
         ax.set_axisbelow(True)
         for i, line in enumerate(ax.get_ygridlines()):
-            line.set_gid(f"checkpoint-grid-{ax.get_title(loc='left').replace(' ', '-')}-{i}")
+            line.set_gid(f"checkpoint-grid-{grid_name}-{i}")
     dest = SITE / "dist/assets/images/checkpoint-decay-static.svg"
     fig.savefig(dest, format="svg", transparent=True, metadata={"Date": None})
     if args.preview_png:

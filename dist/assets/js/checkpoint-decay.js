@@ -5,18 +5,17 @@
   const names = {sgd: 'SGD', adam: 'Adam'};
   const COPY = {
     en: {optimizer: 'Optimizer', both: 'Both', select: 'Decay starts at', all: 'All', trunk: 'Constant LR',
-      tail: '8-1-1', loss: 'Validation loss', lr: 'Learning rate', relative: 'Learning rate / peak LR',
+      tail: '8-1-1', lr: 'Learning rate', relative: 'Learning rate / peak LR',
       tokens: 'Tokens (B)', overview: 'Select a checkpoint to inspect its two LR drops.',
-      focused: 'The hollow marker shows the nearest measured constant-LR loss.',
-      last: 'The constant-LR runs end at 5.20B tokens.', end: 'end', drop: 'Drop since fork',
+      last: 'The constant-LR runs end at 5.20B tokens.', end: 'end',
       replay: '↻ Replay', play: '▶ Play', pause: 'Ⅱ Pause', read: 'Inspect a measured point',
       chart: 'Validation loss and learning rate by optimizer and checkpoint.', zoom: 'Inspect decay from',
       failed: 'The Adam data could not be loaded. Select Adam or Both to retry.'},
     zh: {optimizer: '优化器', both: '两者', select: '开始衰减时的 tokens', all: '全部', trunk: '恒定 LR',
-      tail: '8-1-1', loss: 'Validation loss', lr: 'Learning rate', relative: '学习率 / 峰值学习率',
+      tail: '8-1-1', lr: 'Learning rate', relative: '学习率 / 峰值学习率',
       tokens: 'Tokens（B）', overview: '选择 checkpoint 查看两次学习率下降。',
-      focused: '空心点标出最近一次实测的恒定 LR loss。', last: '恒定 LR 主线在 5.20B tokens 处结束。',
-      end: '终点', drop: '分叉后降幅', replay: '↻ 重播', play: '▶ 播放', pause: 'Ⅱ 暂停',
+      last: '恒定 LR 主线在 5.20B tokens 处结束。',
+      end: '终点', replay: '↻ 重播', play: '▶ 播放', pause: 'Ⅱ 暂停',
       read: '读取实测点', chart: '各优化器在所选 checkpoint 的验证损失与学习率。', zoom: '查看分叉点',
       failed: 'Adam 数据加载失败。可再次选择 Adam 或两者重试。'}
   };
@@ -76,9 +75,9 @@
     host.innerHTML = '<div class="cd-filters">' + toolbar(c.optimizer, 'optimizer', [...Object.entries(names), ['both', c.both]]) +
       toolbar(c.select, 'choice', [['all', c.all], ...grid.branches.map(b => [b.id, checkpointLabel(b)])]) +
       '</div><div class="cd-legend"></div><svg class="cd-chart" role="group" aria-label="' + c.chart + '"></svg>' +
-      '<div class="cd-transport" hidden><button type="button" class="cd-play"></button><input type="range" min="0" step="1" aria-label="' + c.read + '"><output class="cd-readout"></output></div><div class="cd-status" aria-live="polite"></div>';
+      '<div class="cd-transport" hidden><button type="button" class="cd-play"></button><input type="range" min="0" step="1" aria-label="' + c.read + '"></div><div class="cd-status" aria-live="polite"></div>';
     const svg = host.querySelector('svg'), transport = host.querySelector('.cd-transport');
-    const slider = host.querySelector('input'), play = host.querySelector('.cd-play'), readout = host.querySelector('output');
+    const slider = host.querySelector('input'), play = host.querySelector('.cd-play');
     const status = host.querySelector('.cd-status'), legend = host.querySelector('.cd-legend');
 
     function stop() {
@@ -95,7 +94,7 @@
       legend.innerHTML = active().flatMap(key => ['trunk', 'tail'].map(role =>
         '<span class="cd-key cd-' + key + ' cd-key-' + role + '">' + names[key] + ' · ' + c[role] + '</span>')).join('');
       transport.hidden = !branch;
-      status.textContent = branch ? (branchIndex === grid.branches.length - 1 ? c.last : c.focused) : c.overview;
+      status.textContent = branch ? (branchIndex === grid.branches.length - 1 ? c.last : '') : c.overview;
       if (branch) slider.max = branch.points.length - 1;
       render();
     }
@@ -133,7 +132,7 @@
       if (w < 120) return;
       const branch = selected(), keys = active(), first = runs[keys[0]];
       const relative = mode === 'both', peak = relative ? 1 : first.meta.peakLR;
-      const l = mode === 'adam' ? 55 : 47, r = w - 16, top = branch ? 56 : 38;
+      const l = mode === 'adam' ? 55 : 47, r = w - 16, top = branch ? 40 : 18;
       const bottom = h - 177, lrTop = bottom + 68, lrBottom = h - 37;
       const tail = branch ? branch.endTokens - branch.forkTokens : 0;
       const min = branch ? branch.forkTokens - tail * .28 : grid.meta.overviewStartTokens;
@@ -184,7 +183,6 @@
       [peak, peak / 2, 0].forEach(v => {
         line(bg, l, ly(v), r, ly(v), 'cd-grid'); label(svg, l - 7, ly(v) + 4, fmtLR(v), '', 'end');
       });
-      label(svg, l, 14, c.loss, 'cd-axis-title');
       label(svg, l, lrTop - 13, relative ? c.relative : c.lr, 'cd-axis-title');
       label(svg, r, h - 1, c.tokens, '', 'end');
       const trunkEnd = first.trunk.at(-1).tokens;
@@ -254,7 +252,7 @@
       a.progress.setAttribute('width', Math.max(0, a.x(branch.points[index].tokens) - a.l));
       cursor.replaceChildren();
       line(cursor, xx, a.top, xx, a.lrBottom, 'cd-cursor');
-      const marks = [], readings = [], accessible = [];
+      const marks = [], accessible = [];
       function mark(key, kind, p, ended = false) {
         const cx = a.x(p.tokens), cy = a.y(p.loss);
         const group = add(cursor, 'g', {class: 'cd-' + key, 'data-role': kind, 'data-tokens': p.tokens, 'data-loss': p.loss});
@@ -277,10 +275,8 @@
           const lr = mode === 'both' ? s.meanLR / run.meta.peakLR : s.meanLR;
           add(cursor, 'circle', {cx: xx, cy: a.ly(lr), r: 3.3, class: 'cd-observation ' + (mode === 'both' ? 'cd-relative' : 'cd-' + key)});
         }
-        const tailValue = p.loss.toFixed(3), delta = (b.forkLoss - p.loss).toFixed(3);
+        const tailValue = p.loss.toFixed(3);
         const trunkValue = ended ? '—' : trunkPoint.loss.toFixed(3);
-        readings.push('<span class="cd-reading cd-' + key + '"><b>' + names[key] + '</b> · ' + c.trunk + ' <strong>' + trunkValue +
-          '</strong> · 8-1-1 <strong>' + tailValue + '</strong> · ' + c.drop + ' ' + delta + ' · η ≈ ' + fmtLR(s.meanLR) + '</span>');
         accessible.push(names[key] + ', ' + c.trunk + ' ' + trunkValue + ', 8-1-1 ' + tailValue);
       }
       // Separate nearby labels (especially the two equal readings at the fork).
@@ -305,7 +301,6 @@
           line(m.group, m.cx + m.side * 3, m.cy, tx, m.y - 3, 'cd-leader');
         label(m.group, tx, m.y, m.text, 'cd-cursor-label cd-label-' + m.kind, m.side > 0 ? 'start' : 'end');
       }
-      readout.innerHTML = '<span class="cd-tokens">' + tokenText(focus) + '</span>' + readings.join('');
       slider.value = index;
       slider.setAttribute('aria-valuetext', tokenText(branch.points[index]) + (i === index ? ', ' + accessible.join('. ') : ''));
       Object.assign(root.dataset, {selectedTokens: focus.tokens, selectedStep: focus.step,
