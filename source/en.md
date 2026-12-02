@@ -808,17 +808,12 @@ In the numerator, \\(A_0\\) is the constant part of the noise source and \\(A_1(
 This result supports the forcing–memory description as a predictive model in these runs. It leaves open what spectrum a trained LLM has and how its learned representation evolves during pretraining.
 {: .research-takeaway #prediction-takeaway}
 
-<details markdown="1">
-<summary>Explore how the surrogate parameters and schedules change a 124M trajectory</summary>
-
 In [Figure](#surrogate-parameter-explorer), change one parameter at a time to see how it affects the predicted loss under each schedule.
 
 <figure class="surrogate-parameters research-interactive-figure" id="surrogate-parameter-explorer" data-surrogate-parameters data-lang="en" data-src="./assets/data/surrogate-parameters.json?v=h3-a0-zero">
   <div class="surrogate-parameters__mount"></div>
   <figcaption><strong>How parameters and LR schedules shape the surrogate.</strong> Defaults come from the 6.5B-token 8-1-1 trajectory in our 124M OpenWebText multi-checkpoint SGD experiment, with \(A_0\) fixed to zero. Its fit error is nearly unchanged from the seven-parameter free fit: a constant source is not needed to fit this trajectory well. The curves evaluate these parameters under ideal schedules. Switch between total loss, forcing (including the floor), and accumulated memory; the lower panel shows LR at the same step. Batch size is 16, and base LR starts at 0.1. The plot starts at step 1,000 but retains memory from step 0. In a single-schedule view, a dotted reference shows the initial fit when it differs from the selected curve. Slider marks indicate initial values.</figcaption>
 </figure>
-
-</details>
 
 ## Why is the fitted memory exponent so close to one?
 {: #why-does-the-memory-exponent-keep-landing-near-one}

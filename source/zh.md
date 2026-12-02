@@ -734,26 +734,12 @@ $$
 这些结果支持 forcing–memory 作为有效预测结构，但没有证明 LLM 的表示被冻结，或其真实谱满足随机特征模型的假设。这里转移的是可检验的响应描述，而不是把简单模型与 LLM 直接等同。
 {: #prediction-takeaway}
 
-<details markdown="1">
-<summary>互动：改变参数或学习率方案，查看预测曲线</summary>
-
 在[图](#surrogate-parameter-explorer)中，选择一条学习率方案，可以分别查看总 loss、forcing 和累积 memory 的预测曲线。
 
 <figure class="surrogate-parameters research-interactive-figure" id="surrogate-parameter-explorer" data-surrogate-parameters data-lang="zh" data-src="./assets/data/surrogate-parameters.json?v=h3-a0-zero">
   <div class="surrogate-parameters__mount"></div>
   <figcaption><strong>参数与 LR schedule 如何改变 surrogate。</strong>初值来自多 checkpoint SGD 实验中，124M OpenWebText 模型的 6.5B-token 8-1-1 轨迹拟合，其中 \(A_0\) 固定为零。与七参数自由拟合相比，拟合误差几乎不变：不加恒定源项，也能很好地拟合这条轨迹。图中曲线是这些参数在理想 schedule 下的计算结果，可切换总 loss、forcing（含 floor）和累积 memory；下方面板显示同一步数下的 LR。固定 batch size 为 16，基准 LR 初始为 0.1。图从第 1,000 步开始，但保留从第 0 步起的 memory。单条 schedule 视图中的点线显示与当前曲线有差异的初始拟合；滑条短线标出初值。</figcaption>
 </figure>
-
-</details>
-
-<details markdown="1">
-<summary>训练匹配与 surrogate 的七个参数</summary>
-
-**训练与匹配。**初步的 30M 实验从一个已充分训练的普通 SGD checkpoint 出发，沿十一条比值路径继续训练，全部在相同的 intrinsic time 结束。在 300M 比较中，每组 learning rate／batch size 配对的运行都以若干次更新为一组，匹配数据量、intrinsic time 增量和 \\(B/\eta\\)。
-
-**Surrogate 参数。**七个参数分别是 loss floor \\(L_\infty\\)、forcing 项幅度 \\(A_{\mathcal F}\\)、噪声源幅度 \\(A_0,A_1\\)、memory 项的时间尺度参数 \\(c_{\mathcal K}\\)，以及指数 \\(q_{\mathcal F},q_{\mathcal K}\\)。这一近似将有效响应分离为 \\(K(n,s)\approx J(T_s)k(T_n-T_s)\\)，其中 \\(J\\) 是噪声源幅度，\\(k\\) 是传播 kernel。
-
-</details>
 
 ## 一个尚未解释的现象：记忆指数接近一
 {: #why-does-the-memory-exponent-keep-landing-near-one}
