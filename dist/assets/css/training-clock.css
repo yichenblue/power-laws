@@ -13,7 +13,7 @@
 .training-clock__badge { flex-shrink:0; color:var(--tc-accent); font-size:13px; font-weight:600; white-space:nowrap; }
 .training-clock [hidden] { display:none !important; }
 .training-clock .training-clock__badge[hidden] { display:inline-block !important; visibility:hidden; }
-.training-clock__legend { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px 14px; padding:16px 0 8px; font-size:13px; color:var(--tc-muted); }
+.training-clock__legend { display:grid; grid-template-columns:auto auto auto; gap:4px 14px; padding:16px 0 8px; font-size:13px; color:var(--tc-muted); }
 .training-clock__legend-item { display:flex; align-items:center; gap:7px; min-width:0; }
 .training-clock__legend-item svg { width:25px; height:12px; flex-shrink:0; background:transparent; }
 .training-clock__legend-item[data-clock-legend="wsd-lr"] { grid-area:1 / 1; }
@@ -43,6 +43,14 @@
 .training-clock__play:disabled { opacity:.55; cursor:default; }
 .training-clock__progress { display:block; min-width:35px; flex:1; margin:0; accent-color:var(--tc-accent); cursor:pointer; }
 .training-clock__count { width:30px; text-align:right; font-size:13px; color:var(--tc-muted); font-variant-numeric:tabular-nums; }
+@media(min-width:601px) {
+  .training-clock { container-type:inline-size; }
+  @container (max-width:740px) {
+    .training-clock__legend { grid-template-columns:max-content 1fr; }
+    .training-clock__legend-item[data-clock-legend="811-model"] { grid-area:3 / 1; }
+    .training-clock__legend-item[data-clock-legend="wsd-model"] { grid-area:3 / 2; }
+  }
+}
 @media(max-width:600px) {
   .training-clock__stages { grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 8px; }
   .training-clock__stage { min-height:44px; font-size:14px; }
