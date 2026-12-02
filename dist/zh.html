@@ -29,6 +29,8 @@
   <link rel="stylesheet" href="./assets/css/checkpoint-decay.css?v=20261201">
   <link rel="stylesheet" href="./assets/css/schedule-explorer.css?v=20261129-sliders">
   <link rel="stylesheet" href="./assets/css/qk-profile.css?v=20261130-811">
+  <link rel="stylesheet" href="./assets/css/article-editor.css?v=1">
+  <script src="./assets/js/article-editor.js?v=1" defer></script>
   <script src="./assets/js/qk-profile.js?v=near-one-005" defer></script>
   <link rel="stylesheet" href="./assets/css/corpus-zipf.css?v=20261130">
   <script src="./assets/js/corpus-zipf.js?v=20261130" defer></script>
@@ -45,7 +47,7 @@
   <script src="./assets/js/reading-guide.js" defer></script>
   <script src="./assets/js/research-article.js" defer></script>
   <script src="./assets/js/interactive-figures.js" defer></script>
-  <script src="./assets/js/training-clock.js?v=20261201-labels" defer></script>
+  <script src="./assets/js/training-clock.js?v=20261202-copy" defer></script>
   <script src="./assets/js/spectral-response.js?v=response-hues" defer></script>
   <script src="./assets/js/phase-explorer.js?v=20261127-hover" defer></script>
   <script src="./assets/js/curvature-landscape.js?v=20261125-trails" defer></script>
@@ -58,7 +60,7 @@
       <div class="page__inner-wrap">
         <header id="article-start" tabindex="-1">
           <h1 class="page__title">学习曲线何时遵循幂律？</h1>
-          <p class="reading-guide-note">正文约 25 分钟；可选内容约 17 分钟</p>
+          <p class="reading-guide-note">正文约 25 分钟；可选内容约 17 分钟 · <button id="copy-edit" class="copy-launch" type="button" hidden>编辑文字</button></p>
         </header>
         <aside class="reading-guide" aria-label="文章导航">
           <details class="reading-guide__disclosure" open>
@@ -975,5 +977,25 @@ aT^{-q_{\mathcal K}}\!\left[1+q_{\mathcal K}\displaystyle\int_1^T u^{-\vartheta}
       </div>
     </article>
   </main>
+  <div class="copy-toolbar" id="copy-toolbar" role="region" aria-label="文字编辑" hidden>
+    <span role="status"></span>
+    <button type="button" id="copy-publish" disabled>发布…</button>
+    <button type="button" id="copy-discard" hidden>放弃草稿</button>
+    <button type="button" id="copy-done">退出编辑</button>
+  </div>
+  <dialog class="copy-dialog" id="copy-publish-dialog" aria-labelledby="copy-publish-title">
+    <form>
+      <h2 id="copy-publish-title">发布中文修改</h2>
+      <p>提交后，读者将看到这个语言版本的修改。请使用对 yichenblue/power-laws 有 Contents 读写权限的 GitHub 细粒度令牌。
+        <a href="https://github.com/settings/personal-access-tokens/new?target_name=yichenblue&amp;name=Power+laws+editor&amp;contents=write" target="_blank" rel="noopener noreferrer">创建令牌</a>
+      </p>
+      <label>GitHub 令牌（仅用于本次发布）
+        <input type="password" required autocomplete="off" spellcheck="false">
+      </label>
+      <p role="status"></p>
+      <button type="button" data-close>取消</button>
+      <button type="submit">提交并发布</button>
+    </form>
+  </dialog>
 </body>
 </html>

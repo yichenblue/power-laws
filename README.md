@@ -31,6 +31,11 @@ Deploy standalone article 工作流。页面已设置独立地址的 canonical �
 
 ## 编辑
 
+点击文章标题下的「编辑文字」，或在地址中加入 `?edit=1`。直接修改正文、图注、开场动画的图例和阶段说明。修改会保存为该浏览器、该语言的本机草稿。「退出编辑」返回公开版本，再次进入编辑器即可继续。
+
+「发布」用有仓库 Contents 写权限的 GitHub 细粒度令牌，将该语言的文字修改提交到 main。令牌只在本次请求中使用。发布使用 GitHub 返回的文件 SHA 并核对每段文字的原值，避免覆盖他人的修改。可编辑文案记录在 `dist/assets/data/article-text-{en,zh}.json`，这两个独立版本控制的数据文件不计入静态构建的 MANIFEST。构建页面时会保留它们。直接改 Markdown 后，原文已变更的片段将采用新的源文字。
+
+
 - 英文正文：source/en.md
 - 中文正文：source/zh.md
 - 页面结构：source/template.html.erb

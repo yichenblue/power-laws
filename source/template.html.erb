@@ -29,6 +29,8 @@
   <link rel="stylesheet" href="./assets/css/checkpoint-decay.css?v=20261201">
   <link rel="stylesheet" href="./assets/css/schedule-explorer.css?v=20261129-sliders">
   <link rel="stylesheet" href="./assets/css/qk-profile.css?v=20261130-811">
+  <link rel="stylesheet" href="./assets/css/article-editor.css?v=1">
+  <script src="./assets/js/article-editor.js?v=1" defer></script>
   <script src="./assets/js/qk-profile.js?v=near-one-005" defer></script>
   <link rel="stylesheet" href="./assets/css/corpus-zipf.css?v=20261130">
   <script src="./assets/js/corpus-zipf.js?v=20261130" defer></script>
@@ -45,7 +47,7 @@
   <script src="./assets/js/reading-guide.js" defer></script>
   <script src="./assets/js/research-article.js" defer></script>
   <script src="./assets/js/interactive-figures.js" defer></script>
-  <script src="./assets/js/training-clock.js?v=20261201-labels" defer></script>
+  <script src="./assets/js/training-clock.js?v=20261202-copy" defer></script>
   <script src="./assets/js/spectral-response.js?v=response-hues" defer></script>
   <script src="./assets/js/phase-explorer.js?v=20261127-hover" defer></script>
   <script src="./assets/js/curvature-landscape.js?v=20261125-trails" defer></script>
@@ -58,7 +60,7 @@
       <div class="page__inner-wrap">
         <header id="article-start" tabindex="-1">
           <h1 class="page__title"><%= title %></h1>
-          <p class="reading-guide-note"><%= reading %></p>
+          <p class="reading-guide-note"><%= reading %> · <button id="copy-edit" class="copy-launch" type="button" hidden><%= zh ? '编辑文字' : 'Edit text' %></button></p>
         </header>
         <aside class="reading-guide" aria-label="<%= zh ? '文章导航' : 'Article navigation' %>">
           <details class="reading-guide__disclosure" open>
@@ -86,5 +88,25 @@
       </div>
     </article>
   </main>
+  <div class="copy-toolbar" id="copy-toolbar" role="region" aria-label="<%= zh ? '文字编辑' : 'Text editor' %>" hidden>
+    <span role="status"></span>
+    <button type="button" id="copy-publish" disabled><%= zh ? '发布…' : 'Publish…' %></button>
+    <button type="button" id="copy-discard" hidden><%= zh ? '放弃草稿' : 'Discard draft' %></button>
+    <button type="button" id="copy-done"><%= zh ? '退出编辑' : 'Exit editor' %></button>
+  </div>
+  <dialog class="copy-dialog" id="copy-publish-dialog" aria-labelledby="copy-publish-title">
+    <form>
+      <h2 id="copy-publish-title"><%= zh ? '发布中文修改' : 'Publish English edits' %></h2>
+      <p><%= zh ? '提交后，读者将看到这个语言版本的修改。请使用对 yichenblue/power-laws 有 Contents 读写权限的 GitHub 细粒度令牌。' : 'These edits will go live in this language. Use a fine-grained GitHub token with Contents read and write access to yichenblue/power-laws.' %>
+        <a href="https://github.com/settings/personal-access-tokens/new?target_name=yichenblue&amp;name=Power+laws+editor&amp;contents=write" target="_blank" rel="noopener noreferrer"><%= zh ? '创建令牌' : 'Create a token' %></a>
+      </p>
+      <label><%= zh ? 'GitHub 令牌（仅用于本次发布）' : 'GitHub token (for this publication only)' %>
+        <input type="password" required autocomplete="off" spellcheck="false">
+      </label>
+      <p role="status"></p>
+      <button type="button" data-close><%= zh ? '取消' : 'Cancel' %></button>
+      <button type="submit"><%= zh ? '提交并发布' : 'Commit and publish' %></button>
+    </form>
+  </dialog>
 </body>
 </html>

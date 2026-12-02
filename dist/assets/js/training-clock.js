@@ -81,6 +81,11 @@
       if(!data.observed?.series||!data.surrogate?.series)throw new Error('Invalid clock data');
     } catch(error) { delete root.dataset.clockMounted; return; } // Keep the static fallback usable.
     const t=text[root.dataset.lang==='zh'?'zh':'en'];
+    const copy=window.articleCopy;
+    const factKey=i=>'clock.note.'+i;
+    const legendKey=s=>'clock.legend.'+s.id;
+    const labelFor=s=>copy ? copy.value(legendKey(s),s.label) : s.label;
+    t.facts.forEach((message,i)=>copy?.define(factKey(i),message));
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     const prefix=data.observed.prefix.map(p=>[p[1],p[2],p[0]]);
     const fork=data.observed.fork[1];
@@ -113,7 +118,9 @@
       const item=el('span',{class:'training-clock__legend-item','data-clock-legend':s.id});
       const swatch=svgEl('svg',{viewBox:'0 0 28 12','aria-hidden':'true'});
       swatch.append(svgEl('line',{x1:1,x2:27,y1:6,y2:6,stroke:s.color,'stroke-width':2.5,'stroke-dasharray':s.dash}));
-      item.append(swatch,document.createTextNode(s.label));legend.append(item);legendNodes.set(s.id,item);
+      const label=el('span',{},s.label);
+      copy?.bind(label,legendKey(s),s.label);
+      item.append(swatch,label);legend.append(item);legendNodes.set(s.id,item);
     }
     const plot=el('div',{class:'training-clock__plot'});
     const svg=svgEl('svg',{class:'training-clock__svg',role:'img',tabindex:'0','aria-labelledby':`clock-title-${index} clock-desc-${index}`});
@@ -143,7 +150,9 @@
     function updateControls(){
       const next=stageAt(timeline);
       if(next!==stage){
-        stage=next;fact.textContent=t.facts[stage];
+        stage=next;
+        if(copy) copy.bind(fact,factKey(stage),t.facts[stage]);
+        else fact.textContent=t.facts[stage];
         stageButtons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===stage)));
       }
       badge.hidden=stage<3;slider.value=String(timeline);counter.textContent=`${stage+1}/5`;
@@ -206,7 +215,10 @@
       const probeFact=probe.querySelector('.training-clock__fact');probeFact.removeAttribute('aria-live');
       panel.append(probe);
       let noteHeight=0;
-      for(const message of t.facts){probeFact.textContent=message;noteHeight=Math.max(noteHeight,probe.getBoundingClientRect().height);}
+      t.facts.forEach((message,i)=>{
+        probeFact.textContent=copy ? copy.value(factKey(i),message) : message;
+        noteHeight=Math.max(noteHeight,probe.getBoundingClientRect().height);
+      });
       probe.remove();note.style.minHeight=`${Math.ceil(noteHeight)}px`;
       left=66;right=width-20;top=28;bottom=height-62;
       depthX=width<470?16:42;depthY=width<470?30:44;tilt=width<470?12:20;
@@ -264,7 +276,7 @@
       inspection.replaceChildren(svgEl('line',{x1:px,x2:px,y1:top,y2:bottom,class:'tc-guide','stroke-width':1,'stroke-dasharray':'2 4'}));
       for(const {s,p} of rows){
         const point=project(p,s.lane);inspection.append(svgEl('circle',{cx:point[0],cy:point[1],r:3.5,class:'tc-inspection-dot',fill:s.color,'stroke-width':1}));
-        const row=el('div',{class:'training-clock__tooltip-row'});row.append(el('span',{},s.label),el('span',{},p[1].toFixed(4)));tooltip.append(row);
+        const row=el('div',{class:'training-clock__tooltip-row'});row.append(el('span',{},labelFor(s)),el('span',{},p[1].toFixed(4)));tooltip.append(row);
       }
       tooltip.hidden=false;tooltip.style.left=`${Math.max(10,Math.min(px+12,width-tooltip.offsetWidth-10))}px`;
     }
@@ -280,6 +292,8 @@
     document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();draw();}});
     if('IntersectionObserver' in window)new IntersectionObserver(entries=>{if(!entries[0].isIntersecting&&playing)stop();},{threshold:0}).observe(root);
     reduced.addEventListener?.('change',()=>{stop();timeline=STOPS[stage];draw();});
+    fact.addEventListener('focus',()=>{ if (fact.isContentEditable && (playing || transitioning)) stop(); });
+    document.addEventListener('article-copy-change',layout);
     new ResizeObserver(layout).observe(plot);layout();
     document.dispatchEvent(new Event('research-figure-ready'));
     document.fonts?.ready.then(layout);
