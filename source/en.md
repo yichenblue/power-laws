@@ -61,7 +61,7 @@ header:
 [Paper (arXiv)](https://arxiv.org/abs/2609.40148) · [Code (GitHub)](https://github.com/yichenblue/spectra-to-schedules-in-pretraining) · [中文版](./zh.html)
 {: .research-links}
 
-We show a sufficient and necessary condition of scaling laws (partially), point out that the scaling laws can be controlled by the intrinsic time and the ratio between the batch size and learning rate, and validate a successful prediction on 300M nano-GPT training. It can be a good example of how a simple model sparks LLM pre-training.
+In a random-feature model, we give necessary and sufficient conditions for power-law decay in both the learnable part of the initial error and the effect of a single noise injection on later loss. Intrinsic time measures training progress, and the ratio of batch size to learning rate controls how much noise enters per unit of intrinsic time. The animation below shows how these two quantities help predict validation loss for a 300M nanoGPT. We fit the surrogate only on 8-1-1, then give it the WSD schedule. With the same parameters, the prediction (long blue dashes) closely follows the measured WSD curve.
 {: .research-lead}
 
 <figure id="training-clock-animation" class="research-interactive-figure">
@@ -70,8 +70,6 @@ We show a sufficient and necessary condition of scaling laws (partially), point 
   </div>
   <figcaption id="training-clock-setup">We trained 300M nanoGPT with SGD at constant learning rate and batch size (gray). Four runs branch from the same checkpoint under two schedules, 8-1-1 (two drops, orange) and WSD (gradual decay, blue). Within each pair, the darker curve lowers the learning rate at fixed batch size. The lighter curve holds the learning rate fixed and increases the batch size by the matching factor, giving both runs the same \(B/\eta\). Switch from steps to cumulative learning rate (intrinsic time) and the two validation loss curves of each color nearly overlap. Following <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a>, we fit FSL using only the darker orange 8-1-1 curve. With those parameters fixed, switching only the input schedule to WSD lets the model predict the WSD validation loss trajectory as well (long blue dashes).</figcaption>
 </figure>
-
-To draw the dashed blue curve, we kept both power-law exponents from the 8-1-1 fit. In the model, one exponent describes how the initial error decays as training proceeds. The other describes how the effect of noise from a single update fades over time. We assumed these power-law forms when fitting the curves. Under what conditions would they follow from the SGD updates themselves? Combining the initial error with the contributions of noise from all past updates leads to a scaling-law question about training data. For a model of fixed size, when does the gap between validation loss and its limiting value decay as a power of the number of tokens processed?
 
 Scaling laws describe how language-model loss changes with model size, training data, and compute. In many experiments, these relationships are well approximated by power laws. They help us estimate the gains from scaling up and choose a model size and token budget within a fixed compute budget.
 

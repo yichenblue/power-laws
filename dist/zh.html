@@ -125,7 +125,7 @@
         </aside>
         <section class="page__content"><p class="research-links"><a href="https://arxiv.org/abs/2609.40148">论文（arXiv）</a> · <a href="https://github.com/yichenblue/spectra-to-schedules-in-pretraining">代码（GitHub）</a> · <a href="./index.html">English</a></p>
 
-<p class="research-lead">我们（部分地）给出了幂律 scaling law 成立的充要条件，指出 intrinsic time 以及 batch size 与 learning rate 的比值可以调控这些规律，并在 300M nano-GPT 的训练中成功预测了 loss 曲线。这也展示了一个简单模型如何为 LLM 预训练提供思路。</p>
+<p class="research-lead">我们在随机特征模型中给出了两类幂律衰减的充要条件，分别对应可学习的初始误差和一次噪声注入对后续 loss 的影响。Intrinsic time 衡量训练进度，batch size 与学习率的比值控制每单位 intrinsic time 的噪声注入强度。下方动画展示了如何用这两个量预测 300M nanoGPT 的验证 loss。我们只在 8-1-1 上拟合代理模型，再输入 WSD，用同一组参数得到的预测（蓝色长虚线）与实测的 WSD 曲线接近重合。</p>
 
 <figure id="training-clock-animation" class="research-interactive-figure">
   <div data-training-clock="" data-clock-src="./assets/data/training-clock.json" data-lang="zh">
@@ -133,8 +133,6 @@
   </div>
   <figcaption id="training-clock-setup">灰线是 300M nanoGPT 以固定学习率和 batch size 进行 SGD 训练的最后一段。从同一检查点出发，8-1-1 分两次降学习率（橙色），WSD 逐渐降学习率（蓝色）。每组的深色曲线固定 batch、降低学习率，浅色曲线固定学习率、按对应倍数增大 batch，使两条轨迹的 \(B/\eta\) 匹配。把横轴从更新步数换成累计学习率（intrinsic time），同色的两条验证 loss 曲线就接近重合。沿用 <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a> 的方法，我们只用 8-1-1 的深橙色曲线拟合 FSL。固定这组参数，只把输入的 schedule 换成 WSD，模型也能预测 WSD 的验证 loss 轨迹（蓝色长虚线）。</figcaption>
 </figure>
-
-<p>画出蓝色长虚线时，我们沿用了在 8-1-1 上拟合的两个幂律指数。在模型里，一个指数描述初始误差如何随训练推进而衰减，另一个描述一次更新引入的噪声对后续 loss 的影响如何随时间减弱。拟合时，我们把幂律写进了公式。如果从 SGD 的更新过程出发，在什么条件下能推导出这样的幂律？这两种衰减共同塑造了模型的验证 loss 曲线，也引出了一个关于训练数据量的 scaling law 问题。模型大小固定时，验证 loss 与其极限值的差距何时也会随训练 token 数按幂律缩小？</p>
 
 <p>Scaling law 描述了语言模型的 loss 如何随模型规模、训练数据量和计算量变化。在许多实验中，这些关系可以用幂律近似描述。借助这些规律，我们可以估计扩大训练规模能带来多少收益，并在有限的计算预算下决定模型该做多大、该训练多少 token。</p>
 
