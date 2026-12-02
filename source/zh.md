@@ -533,12 +533,12 @@ $$
 
 而且，forcing 与 memory 使用的权重不同。Forcing 看目标在慢方向上有多少能量；在我们的模型中，单次 memory 的谱权重与特征值的平方有关。一个方向可能几乎没有初始信号需要学习，却依然承载随机更新带来的误差。
 
-先跟踪一次 SGD 更新。点选左侧的特征方向，就能在右侧看到它最初分到多少，以及这部分扰动经过各步后还剩多少。
+拖动内在时间滑条，可以看到 32 组中哪些先衰减、哪些在后期仍有贡献。切换到「八方向示例」，可以单独跟踪一个方向在 20 步内的变化。
 
 <figure id="spectral-response-explorer" class="spectral-response research-interactive-figure" data-spectral-response data-src="./assets/data/spectral-response.json?v=20261202-eight-directions" data-lang="zh">
-  <img class="spectral-response__fallback" src="./assets/images/spectral-response-static.svg?v=20261202-eight-directions" alt="八个特征方向的初始占比及其在随后 20 步内的衰减；堆叠色带的上边界是总响应。" loading="lazy" decoding="async">
+  <img class="spectral-response__fallback" src="./assets/images/spectral-response-static.svg?v=20261202-spectral-views" alt="32 组谱贡献按特征值大小着色，相加得到单次 memory response，并展示 T = 10 时各组的剩余权重。" loading="lazy" decoding="async">
   <div class="spectral-response__interactive" hidden></div>
-  <figcaption class="spectral-response__fallback-note">八方向理论示例。左图给出一次更新的初始分配。右图按同一初始总量归一化，色带的上边界是各方向剩余贡献之和。</figcaption>
+  <figcaption class="spectral-response__fallback-note">小步长极限下的对角模型示例：\(W=I\)，\(\lambda_j=j^{-0.8}\)，\(\theta_j^\star=j^{-0.7}\)，共 262,144 个方向。两种响应均归一化为从 1 开始；memory 指单次注入的响应。</figcaption>
 </figure>
 
 <figure id="rapid-target-explorer" class="rapid-target research-interactive-figure" data-rapid-target data-src="./assets/data/rapid-target-response.json?v=20261202-single-updates" data-lang="zh">

@@ -365,7 +365,15 @@ Reproduce from the bundled snapshot, from the enclosing repository root:
 
 ## Spectral weights
 
-The default single-injection memory view tracks one SGD update for 20 steps.
+The single-injection memory view opens with 32 logarithmic eigenvalue groups
+at intrinsic time T = 10. Its blue curve sums their remaining contributions.
+Forcing displays the same groups in orange with the initial-error weights.
+Both views use the small-step approximation with diagonal fixed features,
+262,144 directions, eigenvalues `j^(-0.8)` and target coefficients `j^(-0.7)`.
+The slider moves through intrinsic time, and selecting a group highlights
+its contribution. The static and print versions show the initial memory view.
+
+The eight-direction example in the third tab tracks one SGD update for 20 steps.
 The eight initial percentages are 69.8, 19, 6.4, 2.7, 1.3, 0.5, 0.2 and 0.1.
 The generator reconstructs relative eigenvalues from these rounded shares and
 uses a fixed illustrative learning rate of 0.15 and batch size of 16.
@@ -379,14 +387,7 @@ K(ell) / K(0) = sum_j a_j q_j^ell / sum_j a_j
 
 Each blue band contributes to the same initial total. Selecting a direction
 highlights its band while the upper boundary continues to show the sum over
-all eight directions. The static fallback shows the same calculation.
-
-The Forcing tab uses the small-step approximation with diagonal fixed
-features and zero initial output weights. It sums 262,144 directions with
-eigenvalues `j^(-0.8)` and target coefficients `j^(-0.7)` in 32 logarithmic
-groups. The intrinsic-time slider reveals their decay up to the selected
-time. Selecting a group highlights its contribution. The composition strip
-gives each group's fraction of the response remaining at that time.
+all eight directions.
 
 Reproduce the JSON and static SVG from the enclosing research repository:
 

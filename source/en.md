@@ -554,10 +554,12 @@ At intrinsic time \\(T\\), directions with \\(\lambda\gg 1/T\\) have lost most o
 
 For forcing, the weight of a slow direction is the energy the target places there. For the response to a single noise injection, the relevant spectral weight in our model is the squared eigenvalue. A direction that carries almost no initial signal can still carry error from a stochastic update.
 
+Follow the 32 groups through intrinsic time, or select the eight-direction example to trace one direction over 20 updates.
+
 <figure id="spectral-response-explorer" class="spectral-response research-interactive-figure" data-spectral-response data-src="./assets/data/spectral-response.json?v=20261202-eight-directions" data-lang="en">
-  <img class="spectral-response__fallback" src="./assets/images/spectral-response-static.svg?v=20261202-eight-directions" alt="Initial shares across eight directions and the contributions remaining over 20 steps. The upper edge of the stacked bands is their total." loading="lazy" decoding="async">
+  <img class="spectral-response__fallback" src="./assets/images/spectral-response-static.svg?v=20261202-spectral-views" alt="32 color-coded groups of spectral contributions add up to the single-injection memory response, with their remaining weights shown at T = 10." loading="lazy" decoding="async">
   <div class="spectral-response__interactive" hidden></div>
-  <figcaption class="spectral-response__fallback-note">Eight-direction theoretical example. The left panel shows how one update is distributed. In the right panel, the bands use the same initial total as their denominator. The outline is their sum.</figcaption>
+  <figcaption class="spectral-response__fallback-note">Diagonal theoretical example with \(W=I\), \(\lambda_j=j^{-0.8}\), \(\theta_j^\star=j^{-0.7}\), and 262,144 directions, in the small-step limit. Both responses are normalized to start at one; memory is the response to a single injection.</figcaption>
 </figure>
 
 In Figure 3 we use eigenvalues \\(\lambda_j=j^{-0.8}\\) and target coefficients with \\(|\theta_j^\star|^2\propto e^{-j}\\). Forcing decays faster than every inverse power because there is so little target energy in the slow directions. The single-injection response still has a \\(T^{-3/4}\\) tail. Small-batch SGD enters a memory-controlled power-law regime in the window shown; the risk curve averages 20 runs.

@@ -9,7 +9,6 @@ SGD multiplier. The two examples have independent parameters and spectra.
 """
 from pathlib import Path
 import json
-from io import StringIO
 import numpy as np
 
 SITE = Path(__file__).resolve().parents[1]
@@ -110,57 +109,58 @@ out = SITE / 'dist/assets/data/spectral-response.json'
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(json.dumps(payload, separators=(',', ':'), allow_nan=False) + '\n')
 
-# Script-free / print fallback for the default single-injection view.
+# The default script-free / print view shows the 32-band memory response at T=10.
 import os
 import tempfile
 os.environ.setdefault('MPLCONFIGDIR', str(Path(tempfile.gettempdir()) / 'power-laws-spectral-matplotlib'))
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from matplotlib.colors import to_rgb
-from matplotlib.ticker import PercentFormatter
-
-plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 12,
-                     'svg.fonttype': 'none', 'svg.hashsalt': 'power-laws-spectral'})
-fig, (left, right) = plt.subplots(1, 2, figsize=(10.4, 4),
-                                  gridspec_kw={'width_ratios': [1, 1.4]})
-fig.subplots_adjust(left=.07, right=.97, bottom=.17, top=.84, wspace=.32)
-ink, muted = '#173b58', '#486174'
-colors = np.linspace(to_rgb('#17548a'), to_rgb('#a7d9ef'), len(amplitudes))
-positions = np.arange(len(amplitudes))
-
-left.set_title(r'$a_j/K(0)$', loc='left', pad=14, fontsize=16, color=ink)
-left.barh(positions, 100, color='#eff4f7', height=.44)
-left.barh(positions, 100 * contributions[:, 0], color=colors, height=.44)
-left.scatter(np.full(len(positions), -17), positions, marker='s', s=42,
-             color=colors, clip_on=False)
-for i, share in enumerate(contributions[:, 0]):
-    left.text(-3.5, i, rf'$\hat{{u}}_{{{i+1}}}$', ha='right', va='center', color=ink)
-    left.text(103, i, f'{100 * share:g}%', ha='left', va='center', color=ink)
-left.set(xlim=(-21, 131), ylim=(len(positions) - .5, -.5))
-left.axis('off')
-
-right.set_title(r'$K(ℓ)/K(0)$', loc='left', pad=14, fontsize=16, color=ink)
-# Fill bottom-up, placing the first (largest initial) mode at the top.
-right.stackplot(lags, contributions[::-1], colors=colors[::-1], linewidth=0)
-right.plot(lags, single_total, color=ink, lw=1.9)
-right.scatter([max_lag], [single_total[-1]], color=ink, s=17, clip_on=False, zorder=3)
-right.annotate(f'{100 * single_total[-1]:.1f}%', (max_lag, single_total[-1]),
-               xytext=(-1, 7), textcoords='offset points', ha='right', color=ink)
-right.set(xlim=(0, max_lag), ylim=(0, 1), xlabel='ℓ', xticks=range(0, max_lag + 1, 5),
-          yticks=np.linspace(0, 1, 5))
-right.yaxis.set_major_formatter(PercentFormatter(xmax=1, decimals=0))
-right.spines[['top', 'right']].set_visible(False)
-for side in ['left', 'bottom']:
-    right.spines[side].set_color('#9aadb9')
-right.tick_params(colors=muted, length=3)
-right.xaxis.label.set_color(ink)
-right.set_axisbelow(True)
-right.grid(axis='y', color='#dce5eb', linewidth=.8)
+from matplotlib.ticker import LogLocator, NullFormatter
+from matplotlib.colors import LinearSegmentedColormap, LogNorm
+from matplotlib.cm import ScalarMappable
+plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 13, 'svg.fonttype': 'none', 'svg.hashsalt': 'power-laws-spectral'})
+fig, (left, right) = plt.subplots(1, 2, figsize=(10.8, 5.3), gridspec_kw={'wspace': .29})
+color = '#2166ac'
+initial = np.array(responses['memory']['bands'][0])
+remaining = np.array(responses['memory']['bands'][t10])
+left.bar(edges[:-1], initial, width=np.diff(edges), align='edge', color=group_colors, alpha=.2,
+         edgecolor=group_colors, linewidth=.8, label='Initial weight')
+left.bar(edges[:-1], remaining, width=np.diff(edges)*.8, align='edge', color=group_colors, alpha=.9,
+         label='Remaining at T = 10')
+left.set(xscale='log', yscale='log', xlim=(edges[0],1), ylim=(1e-6,1), xlabel='Eigenvalue λ', ylabel='Normalized weight')
+left.set_title('Where the weight lies', loc='left', fontsize=16, weight='bold', pad=18)
+left.legend(loc='upper left', frameon=False, fontsize=11)
+for b in range(BINS):
+    right.plot(times[1:], np.array(responses['memory']['bands'])[1:,b], color=group_colors[b], alpha=.72, lw=1,
+               label='Eigenvalue bands' if b == 0 else None)
+    right.scatter([10], [remaining[b]], s=10, color=group_colors[b], zorder=4)
+right.plot(times[1:], responses['memory']['total'][1:], color=color, lw=2.8, label='Their sum: memory response')
+right.axvline(10,color='#607280',lw=1,alpha=.6)
+right.scatter([10],[responses['memory']['total'][t10]],s=42,color=color,zorder=5)
+right.set(xscale='log',yscale='log',xlim=(.1,100),ylim=(1e-6,1),xlabel='Intrinsic time T',ylabel='Normalized response')
+right.set_title('How it adds up', loc='left', fontsize=16, weight='bold', pad=18)
+right.legend(loc='lower left', frameon=False, fontsize=11)
+for ax in [left,right]:
+    ax.spines[['top','right']].set_visible(False)
+    for spine in ax.spines.values(): spine.set_color('#a8b5bf')
+    ax.tick_params(colors='#607280', which='both')
+    ax.set_yticks([1,1e-2,1e-4,1e-6])
+    ax.yaxis.set_minor_locator(LogLocator(base=10,subs=[]))
+    ax.xaxis.set_minor_formatter(NullFormatter())
+    ax.grid(axis='y',alpha=.17)
+fig.subplots_adjust(bottom=.32,top=.87,left=.08,right=.98)
+colorbar_ax = fig.add_axes([.23, .14, .6, .025])
+cmap = LinearSegmentedColormap.from_list('spectral-eigenvalue', COLOR_ANCHORS, N=256)
+colorbar = fig.colorbar(ScalarMappable(norm=LogNorm(vmin=edges[0], vmax=1), cmap=cmap),
+                       cax=colorbar_ax, orientation='horizontal', ticks=[1e-4, 1e-3, 1e-2, 1e-1, 1])
+colorbar.set_label('Eigenvalue λ', fontsize=12, color='#607280', labelpad=6)
+colorbar.ax.tick_params(labelsize=11, colors='#607280')
+colorbar.ax.minorticks_off()
+colorbar.outline.set_visible(False)
+fig.text(.08,.015,'Theoretical example · all 262,144 directions · normalized response at T = 0 is 1',fontsize=11,color='#607280')
 image = SITE / 'dist/assets/images/spectral-response-static.svg'
-svg = StringIO()
-fig.savefig(svg, format='svg', facecolor='white', metadata={'Date': None})
-image.write_text('\n'.join(line.rstrip() for line in svg.getvalue().splitlines()) + '\n')
+fig.savefig(image,format='svg',facecolor='white',metadata={'Date':None})
 plt.close(fig)
 print(f'Wrote {out}; {out.stat().st_size:,} bytes')
 print(f'Wrote {image}')
