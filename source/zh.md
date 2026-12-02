@@ -74,7 +74,7 @@ header:
   <div data-training-clock data-clock-src="./assets/data/training-clock.json" data-lang="zh">
     <img class="training-clock__fallback" src="./assets/images/training-clock-static.svg" alt="Intrinsic time 下的 WSD 与 8-1-1 配对曲线；选择阶段可以对比时钟、拟合和冻结参数后的预测。" width="800" height="460" loading="eager" fetchpriority="high" decoding="async">
   </div>
-  <figcaption id="training-clock-setup">灰线是 300M nanoGPT 以固定学习率和 batch size 进行 SGD 训练的最后一段。从同一检查点出发，8-1-1 分两次降学习率（橙色），WSD 逐渐降学习率（蓝色）。每组的深色曲线固定 batch、降低学习率，浅色曲线固定学习率、按对应倍数增大 batch，使两条轨迹的 \(B/\eta\) 匹配。把横轴从更新步数换成累计学习率（intrinsic time），同色的两条验证 loss 曲线就接近重合。沿用 <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a> 的方法，我们只用深橙色曲线拟合 FSL，再用同一组参数预测 WSD（蓝色长虚线）。</figcaption>
+  <figcaption id="training-clock-setup">灰线是 300M nanoGPT 以固定学习率和 batch size 进行 SGD 训练的最后一段。从同一检查点出发，8-1-1 分两次降学习率（橙色），WSD 逐渐降学习率（蓝色）。每组的深色曲线固定 batch、降低学习率，浅色曲线固定学习率、按对应倍数增大 batch，使两条轨迹的 \(B/\eta\) 匹配。把横轴从更新步数换成累计学习率（intrinsic time），同色的两条验证 loss 曲线就接近重合。沿用 <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a> 的方法，我们只用 8-1-1 的深橙色曲线拟合 FSL。固定这组参数，只把输入的 schedule 换成 WSD，模型也能预测 WSD 的验证 loss 轨迹（蓝色长虚线）。</figcaption>
 </figure>
 
 Scaling law 描述了语言模型的 loss 如何随模型规模、训练数据量和计算量变化。在许多实验中，这些关系可以用幂律近似描述。借助这些规律，我们可以估计扩大训练规模能带来多少收益，并在有限的计算预算下决定模型该做多大、该训练多少 token。
