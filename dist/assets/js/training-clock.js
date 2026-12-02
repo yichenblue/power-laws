@@ -133,7 +133,9 @@
     const replay=el('button',{type:'button',class:'training-clock__replay figure-action','data-clock-replay':''},t.replay);
     const slider=el('input',{type:'range',class:'training-clock__progress',min:'0',max:String(END),step:'.01',value:String(timeline),'aria-label':t.timeline});
     const counter=el('span',{class:'training-clock__count','aria-hidden':'true'});
-    transport.append(play,replay,slider,counter);panel.append(stages,legend,plot,transport,note);
+    const navigation=el('div',{class:'training-clock__navigation'});
+    navigation.append(stages,counter);
+    transport.append(play,replay,slider);panel.append(navigation,note,plot,legend,transport);
     root.append(panel);
     // Hide fallbacks only after both data and controls are ready.
     [...root.children].filter(n=>n!==panel).forEach(n=>{n.hidden=true;});
@@ -153,7 +155,10 @@
         stage=next;
         if(copy) copy.bind(fact,factKey(stage),t.facts[stage]);
         else fact.textContent=t.facts[stage];
-        stageButtons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===stage)));
+        stageButtons.forEach((button,i)=>{
+          button.setAttribute('aria-pressed',String(i===stage));
+          button.classList.toggle('is-past',i<stage);
+        });
       }
       badge.hidden=stage<3;slider.value=String(timeline);counter.textContent=`${stage+1}/5`;
       slider.setAttribute('aria-valuetext',t.stages[stage]);

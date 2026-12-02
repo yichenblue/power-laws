@@ -78,3 +78,16 @@
   .checkpoint-decay.is-ready > .checkpoint-decay__fallback {display:block;}
   .checkpoint-decay .checkpoint-decay__interactive {display:none;}
 }
+
+.checkpoint-decay .cd-filters {display:flex;align-items:flex-start;flex-wrap:wrap;gap:12px 36px;margin-bottom:18px;}
+.checkpoint-decay .cd-filters .cd-toolbar {display:grid;gap:5px;margin:0;max-width:100%;}
+.checkpoint-decay .cd-filters .cd-choices {display:flex;gap:0;justify-content:flex-start;padding:2px;border:1px solid var(--research-rule);border-radius:6px;background:var(--research-wash);}
+.checkpoint-decay .cd-filters .cd-choice {border:0;min-height:30px;padding:4px 12px;border-radius:4px;}
+.checkpoint-decay .cd-filters .cd-choice[aria-pressed="true"] {background:var(--research-link);color:var(--research-paper);}
+.checkpoint-decay .cd-legend[hidden] {display:none;}
+.checkpoint-decay .cd-chart .cd-grid {stroke-width:.8;stroke-opacity:.7;}
+.checkpoint-decay .cd-chart .cd-direct text {paint-order:stroke;stroke:var(--research-paper);stroke-width:3px;}
+.checkpoint-decay .cd-chart text.cd-direct-trunk {fill:var(--cd-soft);}
+.checkpoint-decay .cd-chart text.cd-direct-tail {fill:var(--cd-series);}
+.checkpoint-decay .cd-chart line.cd-direct-tail {stroke:var(--cd-series);}
+.checkpoint-decay .cd-status {border-top:1px solid var(--research-rule);padding-top:6px;}

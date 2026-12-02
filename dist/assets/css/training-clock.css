@@ -68,3 +68,26 @@
   [data-training-clock] > .training-clock__fallback,
   [data-training-clock] > .training-clock__fallback[hidden] { display:block !important; visibility:visible !important; }
 }
+
+.training-clock__navigation {display:flex;align-items:center;gap:12px;}
+.training-clock .training-clock__navigation .training-clock__stages {display:flex;flex:1;min-width:0;flex-wrap:nowrap;gap:0;margin:0;}
+.training-clock__navigation .training-clock__stages .training-clock__stage {
+  position:relative;flex:1;min-width:0;padding:4px 2px 19px;border:0;text-align:center;
+}
+.training-clock__stage::before,.training-clock__stage::after {position:absolute;content:"";pointer-events:none;}
+.training-clock__stage::before {bottom:6px;left:50%;width:100%;height:1px;background:var(--tc-rule);}
+.training-clock__stage:last-child::before {display:none;}
+.training-clock__stage::after {bottom:3px;left:50%;transform:translateX(-50%);width:7px;height:7px;border:1px solid var(--tc-muted);border-radius:50%;background:var(--tc-paper);}
+.training-clock__stage.is-past::before,.training-clock__stage.is-past::after {background:var(--tc-accent);}
+.training-clock__stage[aria-pressed="true"]::after {background:var(--tc-accent);border-color:var(--tc-paper);outline:1.5px solid var(--tc-accent);}
+.training-clock__navigation .training-clock__count {align-self:center;padding-bottom:12px;}
+.training-clock .training-clock__legend {grid-template-columns:max-content 1fr;gap:4px 20px;padding:8px 0;}
+.training-clock .training-clock__legend-item[data-clock-legend="811-model"] {grid-area:3/1;}
+.training-clock .training-clock__legend-item[data-clock-legend="wsd-model"] {grid-area:3/2;}
+.training-clock .training-clock__legend-item[data-inactive="true"] {display:none;}
+.research-interactive-figure .training-clock .training-clock__transport {border-top:1px solid var(--tc-rule);padding-top:8px;margin-top:8px;}
+.training-clock__svg .tc-grid {stroke-opacity:.65;}
+@container (max-width:560px) {
+  .training-clock .training-clock__legend {grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;}
+  .training-clock__navigation {gap:4px;}
+}

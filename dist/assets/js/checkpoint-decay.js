@@ -73,9 +73,9 @@
     const toolbar = (label, attr, choices) => '<div class="cd-toolbar"><span class="cd-control-label">' + label +
       '</span><div class="cd-choices" role="group" aria-label="' + label + '">' +
       choices.map(([key, text]) => '<button type="button" class="cd-choice" data-' + attr + '="' + key + '">' + text + '</button>').join('') + '</div></div>';
-    host.innerHTML = toolbar(c.optimizer, 'optimizer', [...Object.entries(names), ['both', c.both]]) +
+    host.innerHTML = '<div class="cd-filters">' + toolbar(c.optimizer, 'optimizer', [...Object.entries(names), ['both', c.both]]) +
       toolbar(c.select, 'choice', [['all', c.all], ...grid.branches.map(b => [b.id, checkpointLabel(b)])]) +
-      '<div class="cd-legend"></div><svg class="cd-chart" role="group" aria-label="' + c.chart + '"></svg>' +
+      '</div><div class="cd-legend"></div><svg class="cd-chart" role="group" aria-label="' + c.chart + '"></svg>' +
       '<div class="cd-transport" hidden><button type="button" class="cd-play"></button><input type="range" min="0" step="1" aria-label="' + c.read + '"><output class="cd-readout"></output></div><div class="cd-status" aria-live="polite"></div>';
     const svg = host.querySelector('svg'), transport = host.querySelector('.cd-transport');
     const slider = host.querySelector('input'), play = host.querySelector('.cd-play'), readout = host.querySelector('output');
@@ -222,6 +222,21 @@
               if (e.key === 'Enter' || e.key === ' ') {e.preventDefault(); choose(b.id); host.querySelector('[data-choice="' + b.id + '"]').focus();}
             });
           }
+        }
+      }
+      const directLabels = !branch && !relative && w >= 560;
+      legend.hidden = directLabels;
+      if (directLabels) {
+        const group = add(svg, 'g', {class: 'cd-' + mode + ' cd-direct'});
+        const point = first.trunk[near(first.trunk, min + .57 * (max - min))];
+        const end = first.branches.at(-1);
+        for (const [role, tokens, loss, offset] of [
+          ['trunk', point.tokens, point.loss, 14], ['tail', end.endTokens, end.endLoss, -14]
+        ]) {
+          const px = x(tokens), py = y(loss);
+          line(group, px, py - 3, px + offset, py - 18, 'cd-leader cd-direct-' + role);
+          label(group, px + offset + Math.sign(offset) * 4, py - 18, names[mode] + ' · ' + c[role],
+            'cd-direct-' + role, offset > 0 ? 'start' : 'end');
         }
       }
       if (branch) {
