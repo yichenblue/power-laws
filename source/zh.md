@@ -79,7 +79,7 @@ header:
 
 Scaling law 描述了语言模型的 loss 如何随模型规模、训练数据量和计算量变化。在许多实验中，这些关系可以用幂律近似描述。借助这些规律，我们可以估计扩大训练规模能带来多少收益，并在有限的计算预算下决定模型该做多大、该训练多少 token。
 
-在每个计算预算下，对不同规模模型的训练所能达到的 loss 取最小值，就得到 compute-optimal frontier。要理解它何时遵循幂律、何时不遵循，需要先研究构成它的单模型训练曲线：模型和数据固定后，loss 在什么条件下呈幂律下降，训练 schedule 又怎样改变这一规律。
+要理解 scaling law 何时遵循幂律、何时不遵循，我们先看单个模型的训练曲线。固定模型和数据后，是什么机制让 loss 呈幂律下降（[Liu and Gore (2026)](https://arxiv.org/abs/2606.25008)）？数据特征、任务结构和训练 schedule 又如何共同影响衰减指数（[Maloney et al. (2022)](https://arxiv.org/abs/2210.16859)）？我们从随机梯度下降（SGD）的更新过程看起。
 
 <details id="scaling-law-background" markdown="1">
 <summary><strong>背景：跨模型、数据与训练方案的 scaling law</strong></summary>
@@ -176,8 +176,6 @@ $$
 比较两个面板中的 144M 模型：cosine decay 将训练后期的拟合指数从 **0.023 提高到 0.036**。拟合斜率不仅取决于模型和数据，也取决于训练 schedule。
 
 </details>
-
-我们要回答的问题是：loss 何时呈幂律下降，幂律为什么会出现（[Liu and Gore (2026)](https://arxiv.org/abs/2606.25008)），以及数据与任务结构和训练 schedule 如何共同影响它的指数（[Maloney et al. (2022)](https://arxiv.org/abs/2210.16859)）。要回答这些问题，我们从随机梯度下降（SGD）的更新过程看起。
 
 ## 1. 幂律衰减的来源
 {: #where-power-law-decay-comes-from}

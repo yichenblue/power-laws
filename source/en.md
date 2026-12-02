@@ -73,7 +73,7 @@ We show a sufficient and necessary condition of scaling laws (partially), point 
 
 Scaling laws describe how language-model loss changes with model size, training data, and compute. In many experiments, these relationships are well approximated by power laws. They help us estimate the gains from scaling up and choose a model size and token budget within a fixed compute budget.
 
-A compute-optimal frontier selects the lowest loss attainable across model sizes at each compute budget. To understand when this frontier follows a power law—and when it does not—we first need to understand the individual training curves that make it up: with model and data fixed, when does loss decay as a power law, and how does the training schedule change it?
+To understand when scaling laws take a power-law form, we start with the training curve of a single model. With the model and data fixed, what makes loss decay as a power law ([Liu and Gore (2026)](https://arxiv.org/abs/2606.25008))? How do the data, the task, and the training schedule together shape the decay exponent ([Maloney et al. (2022)](https://arxiv.org/abs/2210.16859))? We begin with the updates of stochastic gradient descent (SGD).
 
 <details id="scaling-law-background" markdown="1">
 <summary><strong>Background: scaling laws across models, data, and training recipes</strong></summary>
@@ -170,8 +170,6 @@ where \\(t\\) counts training steps, \\(a\\) is the fitted amplitude, and \\(p\\
 Compare the 144M model across the two panels: cosine decay raises its fitted late-training exponent from **0.023 to 0.036**. The fitted slope depends on the training schedule, not just the model and dataset.
 
 </details>
-
-We ask when loss follows a power law, why power laws arise ([Liu and Gore (2026)](https://arxiv.org/abs/2606.25008)), and how data and task structure interact with the training schedule to determine the exponent ([Maloney et al. (2022)](https://arxiv.org/abs/2210.16859)). To answer these questions, we start with the updates of stochastic gradient descent (SGD).
 
 ## 1. Where power-law decay comes from
 {: #where-power-law-decay-comes-from}

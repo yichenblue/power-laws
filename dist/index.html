@@ -136,7 +136,7 @@
 
 <p>Scaling laws describe how language-model loss changes with model size, training data, and compute. In many experiments, these relationships are well approximated by power laws. They help us estimate the gains from scaling up and choose a model size and token budget within a fixed compute budget.</p>
 
-<p>A compute-optimal frontier selects the lowest loss attainable across model sizes at each compute budget. To understand when this frontier follows a power law—and when it does not—we first need to understand the individual training curves that make it up: with model and data fixed, when does loss decay as a power law, and how does the training schedule change it?</p>
+<p>To understand when scaling laws take a power-law form, we start with the training curve of a single model. With the model and data fixed, what makes loss decay as a power law (<a href="https://arxiv.org/abs/2606.25008">Liu and Gore (2026)</a>)? How do the data, the task, and the training schedule together shape the decay exponent (<a href="https://arxiv.org/abs/2210.16859">Maloney et al. (2022)</a>)? We begin with the updates of stochastic gradient descent (SGD).</p>
 
 <details id="scaling-law-background">
   <summary><strong>Background: scaling laws across models, data, and training recipes</strong></summary>
@@ -229,8 +229,6 @@
   <p>Compare the 144M model across the two panels: cosine decay raises its fitted late-training exponent from <strong>0.023 to 0.036</strong>. The fitted slope depends on the training schedule, not just the model and dataset.</p>
 
 </details>
-
-<p>We ask when loss follows a power law, why power laws arise (<a href="https://arxiv.org/abs/2606.25008">Liu and Gore (2026)</a>), and how data and task structure interact with the training schedule to determine the exponent (<a href="https://arxiv.org/abs/2210.16859">Maloney et al. (2022)</a>). To answer these questions, we start with the updates of stochastic gradient descent (SGD).</p>
 
 <h2 id="where-power-law-decay-comes-from">1. Where power-law decay comes from</h2>
 
