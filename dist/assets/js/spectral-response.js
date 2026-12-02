@@ -78,7 +78,12 @@
       <div class="spectral-response__colors"><span>${c.colorLabel}</span><div data-color-scale></div></div>
       </section>`;
     const q=s=>host.querySelector(s),qa=s=>host.querySelectorAll(s);
-    const caption=document.createElement('figcaption');caption.className='spectral-response__insight';caption.id=`${id}-insight`;root.append(caption);
+    const caption=document.createElement('figcaption');caption.className='spectral-response__insight';caption.id=`${id}-insight`;
+    const label=root.querySelector('figcaption [data-figure-number]');
+    if (label) caption.append(label.cloneNode(true), ' ');
+    const insight=document.createElement('span');
+    caption.append(insight);
+    root.append(caption);
     const scaleSvg=el('svg',{viewBox:'0 0 780 45',class:'spectral-response__colorbar',role:'img','aria-label':c.colorLabel});
     const scaleDefs=el('defs'),gradient=el('linearGradient',{id:`${id}-gradient`});
     palette().stops.forEach(stop=>gradient.append(el('stop',{offset:`${stop.offset*100}%`,'stop-color':stop.color})));
@@ -190,14 +195,14 @@
       root.style.setProperty('--spectral-selected',mode==='forcing'?'var(--spectral-forcing)':'var(--spectral-memory)');
       qa('[data-weight]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.weight===mode)));
       if (directions) {
-        caption.textContent=c.directionsInsight;
+        insight.textContent=c.directionsInsight;
         return;
       }
 
       spectralView.setAttribute('aria-label',c[mode]);
       left.svg.setAttribute('aria-label',`${c.left}: ${c[mode]}. ${c.keyboard}`);
       right.svg.setAttribute('aria-label',`${c.right}: ${c[mode]}. ${c.description}`);
-      caption.textContent=mode==='forcing'?c.forcingInsight:c.sumInsight;
+      insight.textContent=mode==='forcing'?c.forcingInsight:c.sumInsight;
       updatePalette();
       layoutScale();
       const target=mode==='forcing'?1:0;

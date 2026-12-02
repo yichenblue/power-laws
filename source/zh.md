@@ -75,10 +75,10 @@ Yichen Wang · Fanghui Liu · Yudong Chen
   <div data-training-clock data-clock-src="./assets/data/training-clock.json" data-lang="zh">
     <img class="training-clock__fallback" src="./assets/images/training-clock-static.svg" alt="Intrinsic time 下的 WSD 与 8-1-1 配对曲线；选择阶段可以对比时钟、拟合和冻结参数后的预测。" width="800" height="460" loading="eager" fetchpriority="high" decoding="async">
   </div>
-  <figcaption id="training-clock-setup"><strong>图 1. 只拟合一种训练方案，再预测另一种。</strong> 灰线是 300M nanoGPT 以固定学习率和 batch size 进行 SGD 训练的最后一段。从同一检查点出发，8-1-1 分两次降学习率（橙色），WSD 逐渐降学习率（蓝色）。每组的深色曲线固定 batch、降低学习率，浅色曲线固定学习率、按对应倍数增大 batch，使两条轨迹的 \(B/\eta\) 匹配。把横轴从更新步数换成累计学习率（intrinsic time），同色的两条验证 loss 曲线就接近重合。沿用 <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a> 的方法，我们只用 8-1-1 的深橙色曲线拟合 FSL。固定这组参数，只把输入的 schedule 换成 WSD，模型也能预测 WSD 的验证 loss 轨迹（蓝色长虚线）。</figcaption>
+  <figcaption id="training-clock-setup"><strong>只拟合一种训练方案，再预测另一种。</strong> 灰线是 300M nanoGPT 以固定学习率和 batch size 进行 SGD 训练的最后一段。从同一检查点出发，8-1-1 分两次降学习率（橙色），WSD 逐渐降学习率（蓝色）。每组的深色曲线固定 batch、降低学习率，浅色曲线固定学习率、按对应倍数增大 batch，使两条轨迹的 \(B/\eta\) 匹配。把横轴从更新步数换成累计学习率（intrinsic time），同色的两条验证 loss 曲线就接近重合。沿用 <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a> 的方法，我们只用 8-1-1 的深橙色曲线拟合 FSL。固定这组参数，只把输入的 schedule 换成 WSD，模型也能预测 WSD 的验证 loss 轨迹（蓝色长虚线）。</figcaption>
 </figure>
 
-训练一边消除已有误差，一边通过随机梯度引入新的扰动。当前 loss 同时包含尚未学会的信号和过去扰动留下的影响。学习率与 batch size 会改变两者之间的平衡。
+[图](#training-clock-animation)展示了这样的尝试，它背后的出发点并不复杂：训练一边消除已有误差，一边通过随机梯度引入新的扰动。当前 loss 同时包含尚未学会的信号和过去扰动留下的影响。学习率与 batch size 会改变两者之间的平衡。
 
 我们先在可解析的随机特征模型中研究这套机制，再把得到的响应结构用于 LLM。本文围绕两个问题展开：什么条件会产生幂律？如果改变训练方式，哪些量能帮助我们预测新的 loss 曲线？
 
@@ -91,7 +91,7 @@ Yichen Wang · Fanghui Liu · Yudong Chen
 
 因此，一条学习曲线变陡，并不一定说明模型更快地学会了信号，也可能是训练新制造的误差减少了。只看一个拟合指数，很难区分这两种情况。
 
-我们也在 124M nanoGPT 的四个训练阶段做了类似的干预。从任一 checkpoint 出发，将两次降低学习率的 8-1-1 分支与恒定学习率的轨迹对照，可以看到拐点出现在什么时候。
+我们也在 124M nanoGPT 的四个训练阶段做了类似的干预（见[图](#checkpoint-decay)）。从任一 checkpoint 出发，将两次降低学习率的 8-1-1 分支与恒定学习率的轨迹对照，可以看到拐点出现在什么时候。
 
 <figure class="checkpoint-decay research-interactive-figure" id="checkpoint-decay" data-checkpoint-decay data-source="./assets/data/checkpoint-decay.json?v=20261126" data-adam-source="./assets/data/checkpoint-decay-adam.json?v=20261201" data-lang="zh">
   <div class="checkpoint-decay__fallback"><img src="./assets/images/checkpoint-decay-static.svg" width="780" height="480" alt="SGD 在 OpenWebText 上训练 124M nanoGPT 时，四条 8-1-1 分支的 validation loss 和学习率。"></div>
@@ -102,7 +102,7 @@ Yichen Wang · Fanghui Liu · Yudong Chen
 <details markdown="1">
 <summary>实验设置</summary>
 
-两组实验使用相同的初始化、训练 tokens、大小为 16 的 batch 和含 1,024 个 contexts 的验证集。SGD 和 Adam 的峰值学习率分别为 0.1 和 0.0003。四条分支分别从 0.65B、1.30B、2.60B 和 5.20B tokens 开始。8-1-1 将完整训练时长按 80%、10%、10% 分为三段，各段目标学习率为峰值的 1、1/√10 和 1/10。下图显示实际执行的分段平均学习率。同时选择两种优化器时，纵轴显示该段学习率与各自峰值之比。
+两组实验使用相同的初始化、训练 tokens、大小为 16 的 batch 和含 1,024 个 contexts 的验证集。SGD 和 Adam 的峰值学习率分别为 0.1 和 0.0003。四条分支分别从 0.65B、1.30B、2.60B 和 5.20B tokens 开始。8-1-1 将完整训练时长按 80%、10%、10% 分为三段，各段目标学习率为峰值的 1、1/√10 和 1/10。[图](#checkpoint-decay)的下方面板显示实际执行的分段平均学习率。同时选择两种优化器时，纵轴显示该段学习率与各自峰值之比。
 
 总览从 0.4B tokens 开始。实心点标出分支的实测 loss，空心点标在恒定 LR 主线上距游标最近的实际评估位置。两条恒定 LR 主线均在 5.20B tokens 处结束。分叉后降幅等于分叉点的 loss 减去分支当前的 loss。[SGD 数据与 token 网格](./assets/data/checkpoint-decay.json) · [相同网格上的 Adam 数据](./assets/data/checkpoint-decay-adam.json)。
 
@@ -113,7 +113,7 @@ Yichen Wang · Fanghui Liu · Yudong Chen
 <details id="scaling-law-background" markdown="1">
 <summary><strong>背景：跨模型、数据与训练方案的 scaling law</strong></summary>
 
-[Kaplan et al. (2020)](https://arxiv.org/html/2001.08361v1#S1.F1) 的实验展示了计算量、数据量与模型规模上的幂律关系：
+[Kaplan et al. (2020)](https://arxiv.org/html/2001.08361v1#S1.F1) 的实验展示了计算量、数据量与模型规模上的幂律关系（见[图](#scaling-law-overview)）。
 
 <figure id="scaling-law-overview" style="display:block;max-width:680px;margin:1.4em auto;">
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;background:#fff;padding:6px;border-radius:4px;">
@@ -139,7 +139,7 @@ $$
 
 其中，\\(L_\infty\\) 是拟合得到的 loss floor。两个额外 loss 项都按幂律下降：模型规模项按 \\(N^{-\alpha}\\) 下降，训练 token 数项按 \\(D^{-\beta}\\) 下降，其中 \\(A_N,A_D\\) 是拟合幅度，\\(\alpha,\beta\\) 是拟合指数。
 
-把拟合曲线延伸到已有观测范围之外很容易，难的是判断什么时候可以相信它。模型、数据和训练方案都可能改变这些规律。
+把拟合曲线延伸到已有观测范围之外很容易，难的是判断什么时候可以相信它。模型、数据和训练方案都可能改变这些规律，如[图](#scaling-frontier-triptych)所示。
 
 在 [Qiu et al. (2024)](https://www.opt-ml.org/papers/2024/paper78.pdf#page=6) 的合成回归实验中，MLP 学习一个频率分布呈指数衰减的目标时，得到的 compute–loss frontier 无法用幂律很好地描述。训练方案同样重要。在 [Porian et al. (2024)](https://arxiv.org/html/2406.19146v4#A9) 的语言模型实验中，幂律在调优后的训练方案下能够较好地外推，但在其他方案下，外推效果明显变差。
 
@@ -185,7 +185,7 @@ $$
     <div style="min-width:0;text-align:center;">
       <p style="margin:0 0 8px;font-size:0.85em;font-weight:600;">warmup + constant learning rate</p>
       <a href="https://arxiv.org/html/2506.05447v1#S2.F2" aria-label="查看 Mircea 等人的图 2">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 456" role="img" aria-label="图 2：14M–472M 模型在 warmup 后采用 constant learning rate 的 log–log loss 曲线及分段幂律拟合。" style="display:block;width:100%;height:330px;margin:0;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 456" role="img" aria-label="Mircea 等人论文的图 2：14M–472M 模型在 warmup 后采用 constant learning rate 的 log–log loss 曲线及分段幂律拟合。" style="display:block;width:100%;height:330px;margin:0;">
           <image href="./assets/images/mircea-2025-constant-lr.svg" width="278.56315" height="411.96699" transform="translate(13.973956 16.79999)" />
         </svg>
       </a>
@@ -193,7 +193,7 @@ $$
     <div style="min-width:0;text-align:center;">
       <p style="margin:0 0 8px;font-size:0.85em;font-weight:600;">warmup + cosine decay</p>
       <a href="https://arxiv.org/html/2506.05447v1#A3.SS3" aria-label="查看 Mircea 等人的图 29 及 learning rate 对比">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 456" role="img" aria-label="图 29：采用余弦 learning rate 衰减的 log–log loss 曲线及分段幂律拟合；14M–472M 模型在训练后期的拟合斜率更陡。" style="display:block;width:100%;height:330px;margin:0;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 456" role="img" aria-label="Mircea 等人论文的图 29：采用余弦 learning rate 衰减的 log–log loss 曲线及分段幂律拟合；14M–472M 模型在训练后期的拟合斜率更陡。" style="display:block;width:100%;height:330px;margin:0;">
           <image href="./assets/images/mircea-2025-cosine-lr.svg" width="216" height="360" transform="matrix(1.3333333333333333 0 0 1.25 2.4 1.5)" />
         </svg>
       </a>
@@ -202,7 +202,7 @@ $$
   <figcaption><strong>schedule 改变，拟合指数也会改变。</strong><a href="https://arxiv.org/html/2506.05447v1#A3.SS3">Mircea et al. (2025), Figures 2 and 29</a>。</figcaption>
 </figure>
 
-比较两个面板中的 144M 模型：cosine decay 将训练后期的拟合指数从 **0.023 提高到 0.036**。拟合斜率不仅取决于模型和数据，也取决于训练 schedule。
+比较[图](#learning-rate-scaling-exponents)两个面板中的 144M 模型：cosine decay 将训练后期的拟合指数从 **0.023 提高到 0.036**。拟合斜率不仅取决于模型和数据，也取决于训练 schedule。
 
 </details>
 
@@ -424,7 +424,7 @@ $$
 ## 每个方向都指数衰减，为什么总和会出现幂律？
 {: #where-power-law-decay-comes-from}
 
-先暂时忽略新注入的噪声。在一个二次损失中，不同方向有不同曲率。较陡的方向梯度较大，同样的参数偏差通常消除得更快；较平的方向则需要更长时间。
+先暂时忽略新注入的噪声。在[图](#fast-slow-landscape)的二次损失中，不同方向有不同曲率。较陡的方向梯度较大，同样的参数偏差通常消除得更快；较平的方向则需要更长时间。
 {: #different-directions-learn-at-different-speeds}
 
 <figure id="fast-slow-landscape" class="research-interactive-figure curvature-landscape" data-curvature-landscape data-lang="zh">
@@ -432,7 +432,7 @@ $$
     <img src="./assets/images/fast-slow-landscape.png" alt="左图为同一二次 loss landscape 的蓝色陡截面与橙色平缓截面；右图在相同坐标尺度下比较两个方向，从相同参数偏差出发、以相同 learning rate 进行四次全梯度更新。蓝色方向的误差缩小较多，橙色方向缩小较少。" width="2271" height="1091" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;">
   </a>
   <div class="curvature-landscape__interactive" hidden></div>
-  <figcaption><strong>图 2. 相同步长下，较陡的方向每次消除更大比例的误差。</strong><span class="curvature-landscape__interactive-note">粗彩线表示已走过的轨迹，空心圆表示起点。</span></figcaption>
+  <figcaption><strong>相同步长下，较陡的方向每次消除更大比例的误差。</strong><span class="curvature-landscape__interactive-note">粗彩线表示已走过的轨迹，空心圆表示起点。</span></figcaption>
 </figure>
 
 将一个方向的曲率记为 \\(\lambda\\)，并把学习率累加成 intrinsic time（内在时间）\\(T=\sum_{s<t}\eta_s\\)。这一方向的平方误差，在小步长近似下按 \\(e^{-2\lambda T}\\) 衰减。于是，在时刻 \\(T\\)，\\(\lambda\\) 远大于 \\(1/T\\) 的方向大多已经学会，\\(\lambda\\) 小于或接近 \\(1/T\\) 的方向仍有误差留下。Lei Wu 与合作者的 FSL 论文也用这一指数衰减因子刻画了不同特征方向的学习速度（[Li et al., 2025，式 (30)](https://proceedings.neurips.cc/paper_files/paper/2025/file/92abec9d3f278c648dfe99c8b8f35954-Paper-Conference.pdf#page=31)）。
@@ -537,7 +537,7 @@ $$
   <figcaption class="spectral-response__fallback-note">小步长极限下的对角模型示例：\(W=I\)，\(\lambda_j=j^{-0.8}\)，\(\theta_j^\star=j^{-0.7}\)，共 262,144 个方向。两种响应均归一化为从 1 开始；memory 指单次注入的响应。</figcaption>
 </figure>
 
-上图把各特征方向的贡献相加，得到随时间衰减的响应。图 3 检验论文对响应衰减的预测。左图和中图分别考察 forcing 和单次注入的 memory。每幅图的浅色阶梯线累加特征值 \\(\lambda_j\le 1/T\\) 的慢方向上的权重。如果这一累计谱权重在理论适用的尺度范围内按 \\(T^{-q}\\) 衰减，对应的深色响应曲线也应具有相同的幂律指数 \\(q\\)。
+[图](#spectral-response-explorer)把各特征方向的贡献相加，得到随时间衰减的响应。[图](#rapid-target-explorer)检验论文对响应衰减的预测。左侧和中间的面板分别考察 forcing 和单次注入的 memory。两个面板中的浅色阶梯线累加特征值 \\(\lambda_j\le 1/T\\) 的慢方向上的权重。如果这一累计谱权重在理论适用的尺度范围内按 \\(T^{-q}\\) 衰减，对应的深色响应曲线也应具有相同的幂律指数 \\(q\\)。
 {: #from-one-update-to-loss}
 
 <figure id="rapid-target-explorer" class="rapid-target research-interactive-figure" data-rapid-target data-src="./assets/data/rapid-target-response.json?v=20261202-single-updates" data-lang="zh">
@@ -547,7 +547,7 @@ $$
     <img src="./assets/images/main-fig2-loss.png" alt="小 batch size 下的 SGD 风险逐渐进入由 memory 项控制的幂律尾部。">
   </div>
   <div class="rapid-target__interactive" hidden></div>
-  <figcaption><strong>图 3. 累计谱权重与响应的衰减。</strong> 本例取 \(\lambda_j=j^{-0.8}\)、\(\lvert\theta_j^\star\rvert^2\propto e^{-j}\)。左图中，慢方向上的目标能量很小，橙色的累计权重和 forcing 都比任意负幂衰减得快。中图按 \(\lambda_j^2\) 加权，蓝色阶梯线与单次响应 \(k(T)\) 在图示幂律区间近似平行，斜率约为 \(-3/4\)。右图显示累积 memory 主导后期的 loss。空心点是 20 次 SGD 运行的均值。</figcaption>
+  <figcaption><strong>累计谱权重与响应的衰减。</strong> 本例取 \(\lambda_j=j^{-0.8}\)、\(\lvert\theta_j^\star\rvert^2\propto e^{-j}\)。左图中，慢方向上的目标能量很小，橙色的累计权重和 forcing 都比任意负幂衰减得快。中图按 \(\lambda_j^2\) 加权，蓝色阶梯线与单次响应 \(k(T)\) 在图示幂律区间近似平行，斜率约为 \(-3/4\)。右图显示累积 memory 主导后期的 loss。空心点是 20 次 SGD 运行的均值。</figcaption>
 </figure>
 
 这组例子说明了一个容易被忽略的问题：观测到 loss 呈幂律，并不足以反推出它的来源。未学会的信号可以形成幂律，训练噪声的历史影响也可以形成幂律。不同机制可能给出相近的斜率，这就是仅凭总 loss 指数无法识别机制的原因。
@@ -596,7 +596,7 @@ $$
 <details id="spectral-examples-details" markdown="1">
 <summary>更多例子：幂律何时成立，何时不成立</summary>
 
-下面的六种构造对比幂律、对数修正、周期起伏和指数衰减，展示改变谱与目标会如何影响学习曲线。
+[图](#spectral-examples-explorer)中的六种构造对比幂律、对数修正、周期起伏和指数衰减，展示改变谱与目标会如何影响学习曲线。
 
 <figure id="spectral-examples-explorer" class="spectral-examples rapid-target research-interactive-figure" data-spectral-examples data-src="./assets/data/spectral-examples.json?v=20261127-spectra" data-lang="zh">
   <div class="spectral-examples__fallback">
@@ -644,14 +644,14 @@ $$
 
 假设 \\(k(v)\\) 在长时间按 \\(v^{-q_{\mathcal K}}\\) 衰减。若 \\(0<q_{\mathcal K}<1\\)，持续等强度注入的累积影响会随时间增长，称为 long memory（LM，长期记忆）；若 \\(q_{\mathcal K}>1\\)，kernel 可积，等强度注入的累积响应可以保持有限，称为 integrable memory（IM，可积记忆）。\\(q_{\mathcal K}=1\\) 是边界，对应对数累积。
 
-对于衰减更慢的某些数据谱，memory 的总体权重还显式依赖有限宽度，不能只用一个与宽度无关的正衰减指数概括。这是 finite bulk（FB）区域。进一步比较 forcing 的衰减、其可积性与 memory 的衰减，就得到论文中的三类 LM、三类 IM 和两类 FB，也就是 \\(3+3(+2)\\) 相图。
+对于衰减更慢的某些数据谱，memory 的总体权重还显式依赖有限宽度，不能只用一个与宽度无关的正衰减指数概括。这是 finite bulk（FB）区域。进一步比较 forcing 的衰减、其可积性与 memory 的衰减，就得到论文中的三类 LM、三类 IM 和两类 FB，也就是 \\(3+3(+2)\\) 相图（见[图](#phase-explorer)）。
 
 <figure class="phase-explorer research-interactive-figure" id="phase-explorer" data-phase-explorer data-map-source="./assets/images/phase-map-paper.svg" data-source="./assets/data/phase-explorer.json?v=20261126-paired" data-lang="zh">
   <div class="phase-explorer__fallback">
     <img src="./assets/images/phase-explorer-static.svg" width="780" height="376" alt="相图与 LM1 示例：loss 由 forcing 和累积的 memory 相加而成。" loading="lazy">
   </div>
   <div class="phase-explorer__interactive" hidden></div>
-  <figcaption><strong>图 4.</strong> 用响应来比较各训练区域。切换区域，可以看到同一条注入路径下，forcing 和单次扰动消退得快慢如何改变总 loss。图中的 \(q_{\mathcal F}\) 和 \(q_{\mathcal K}\) 分别描述这两种衰减。</figcaption>
+  <figcaption>用响应来比较各训练区域。切换区域，可以看到同一条注入路径下，forcing 和单次扰动消退得快慢如何改变总 loss。图中的 \(q_{\mathcal F}\) 和 \(q_{\mathcal K}\) 分别描述这两种衰减。</figcaption>
 </figure>
 
 \\(\alpha,\beta\\) 描述**不同特征方向之间**的差异：特征值和目标系数怎样随方向编号衰减。\\(q_{\mathcal F},q_{\mathcal K}\\) 描述**训练过程中**的变化：初始误差消退多快，一次噪声注入的影响能持续多久。比较不同训练方案时，直接用到的正是这两种时间响应。即使底层谱和目标系数没有规则的幂律，只要响应有幂律尾部，这两个指数仍然有意义。
@@ -664,7 +664,7 @@ $$
 
 因此，schedule 可能保持 clean-label SGD 的下降指数，也可能让更慢的噪声响应主导，改变指数；如果额外响应不再以正幂次衰减，原来的下降幂律就被破坏。这里 clean-label SGD 仍有 minibatch noise，它的指数一般不等于 forcing 指数。
 
-下图比较了 clean-label SGD 的 excess-loss 指数 \\(q_0\\)（描述 loss 高于其 floor 的部分按 \\(T^{-q_0}\\) 衰减）与比值增长指数 \\(\vartheta\\)（由 \\(r(T)\sim T^\vartheta\\) 定义）。clean-label SGD 仍包含 minibatch noise，因此 \\(q_0\\) 一般不等于 forcing 指数 \\(q_{\mathcal F}\\)。
+[图](#schedule-explorer)比较了 clean-label SGD 的 excess-loss 指数 \\(q_0\\)（描述 loss 高于其 floor 的部分按 \\(T^{-q_0}\\) 衰减）与比值增长指数 \\(\vartheta\\)（由 \\(r(T)\sim T^\vartheta\\) 定义）。clean-label SGD 仍包含 minibatch noise，因此 \\(q_0\\) 一般不等于 forcing 指数 \\(q_{\mathcal F}\\)。
 
 <figure class="schedule-explorer research-interactive-figure" id="schedule-explorer" data-schedule-explorer data-map-source="./assets/images/schedule-map-paper.svg" data-lang="zh">
   <div class="schedule-explorer__fallback"><img src="./assets/images/main-fig4-schedule-map.png" alt="相图展示了 schedule 何时保持、改变或破坏 clean-label SGD 的幂律。" style="display:block;width:min(100%,570px);height:auto;margin-inline:auto;"></div>
@@ -673,11 +673,11 @@ $$
 </figure>
 
 <details markdown="1">
-<summary>图中画的是什么</summary>
+<summary>三条误差曲线的定义与尾部示例</summary>
 
 三条曲线分别是 clean excess loss \\(E_0=R_0-R_{\mathrm{app}}\\)、加入 label noise 后的额外误差 \\(\Delta R=R_\sigma-R_0\\)，以及两者之和 \\(E_\sigma=E_0+\Delta R\\)。clean-label SGD 本身包含采样效应，因此 \\(E_0\\) 不是 forcing 项，\\(\Delta R\\) 也不是全部 memory。
 
-右图采用归一化的尾部示例，取 \\(T\geq1\\)，并固定 \\(a=0.35\\)：
+[图](#schedule-explorer)的右侧面板采用归一化的尾部示例，取 \\(T\geq1\\)，并固定 \\(a=0.35\\)：
 
 $$
 E_0(T)=T^{-q_0},
@@ -714,28 +714,7 @@ LM 示例保留了 \\(\vartheta=1\\) 时的对数因子。两个预设分别取 
 
 WSD 与 8-1-1 提供两条不同路径：前者在尾段逐渐降低学习率，后者分成两个较低学习率的阶段。对每条路径，我们各比较上述两种实现。
 
-<figure id="matched-paths-by-clock" class="loss-figure">
-  <div class="loss-figure__ylabel">验证 loss</div>
-  <div class="loss-figure__panels">
-    <div>
-      <img src="./assets/images/figure5-step.svg" alt="以更新步数对齐时，每组深浅两条验证 loss 曲线在分叉后逐渐分开。" width="376" height="222" loading="lazy" decoding="async">
-      <div class="loss-figure__xlabel">更新步数</div>
-    </div>
-    <div>
-      <img src="./assets/images/figure5-intrinsic.svg" alt="以内在时间对齐时，每组深浅两条曲线近乎重合。" width="376" height="222" loading="lazy" decoding="async">
-      <div class="loss-figure__xlabel">内在时间 <i>T</i></div>
-    </div>
-  </div>
-  <div class="loss-figure__legend loss-figure__legend--paired">
-    <span style="--swatch: var(--wsd-lr)">WSD · 调学习率，固定 batch size</span>
-    <span style="--swatch: var(--wsd-batch)">WSD · 调 batch size，固定学习率</span>
-    <span style="--swatch: var(--eight-lr)">8-1-1 · 调学习率，固定 batch size</span>
-    <span style="--swatch: var(--eight-batch)">8-1-1 · 调 batch size，固定学习率</span>
-  </div>
-  <figcaption><strong>图 5.</strong> 同一条比值路径，两种实现。左图按 optimizer step 比较，右图按 intrinsic time 比较。蓝色表示 WSD，橙色表示 8-1-1。竖虚线标出共同的分叉点。</figcaption>
-</figure>
-
-[开场动画](#training-clock-animation)可以在这两种横轴之间切换。以更新步数为横轴时，配对曲线相互分离；换成内在时间后，同一条比值路径的两种实现近乎重合。但 WSD 与 8-1-1 之间仍然存在差异。也就是说，在这些运行中，改变路径会改变 loss，而只改变路径的学习率与 batch-size 实现方式，影响小得多。
+[图](#training-clock-animation)可以在更新步数和内在时间两种横轴之间切换。以更新步数为横轴时，配对曲线相互分离；换成内在时间后，同一条比值路径的两种实现近乎重合。但 WSD 与 8-1-1 之间仍然存在差异。也就是说，在这些运行中，改变路径会改变 loss，而只改变路径的学习率与 batch-size 实现方式，影响小得多。
 
 ### 改变路径，参数不动还能预测吗？
 {: #fit-one-schedule-and-predict-another}
@@ -757,44 +736,7 @@ $$
 
 在主要的 300M 检验中，我们固定 \\(q_{\mathcal K}=1\\)，仅用固定 batch 的 8-1-1 原始 validation loss 拟合其余六个参数。随后冻结参数，只换入已知的 WSD 路径，预测它在分叉后的 loss。拟合不使用 WSD 分叉后的观测。
 
-开场动画展示的是同一 300M 实验的另一种拟合，七个参数全部由 8-1-1 确定；下面的误差对应固定 \\(q_{\mathcal K}=1\\) 的检验。
-
-<figure id="fixed-memory-transfer" class="loss-figure loss-figure--transfer">
-  <div class="loss-figure__panels">
-    <div>
-      <div class="loss-figure__title">8-1-1 拟合</div>
-      <div class="loss-figure__ylabel">验证 loss</div>
-      <img src="./assets/images/figure6-fit.svg" alt="8-1-1 的实测 loss 与拟合曲线在两次学习率下降处都贴近。" width="248" height="168" loading="lazy" decoding="async">
-      <div class="loss-figure__xlabel">内在时间 <i>T</i></div>
-      <div class="loss-figure__legend">
-        <span style="--swatch: var(--fit-observed)">实测 loss</span>
-        <span class="model" style="--swatch: var(--fit-model)">拟合曲线</span>
-      </div>
-    </div>
-    <div>
-      <div class="loss-figure__title">WSD 预测</div>
-      <div class="loss-figure__ylabel">验证 loss</div>
-      <img src="./assets/images/figure6-wsd.svg" alt="换入 WSD 后，冻结参数的预测曲线跟随实测 loss 逐渐下降。" width="248" height="168" loading="lazy" decoding="async">
-      <div class="loss-figure__xlabel">内在时间 <i>T</i></div>
-      <div class="loss-figure__legend">
-        <span style="--swatch: var(--wsd-observed)">实测 loss</span>
-        <span class="model" style="--swatch: var(--wsd-model)">冻结参数的预测</span>
-      </div>
-    </div>
-    <div>
-      <div class="loss-figure__title">记忆指数敏感性</div>
-      <div class="loss-figure__ylabel">相对误差 · 对数轴</div>
-      <img src="./assets/images/figure6-profile.svg" alt="三条归一化误差曲线都在记忆指数为 1 附近达到最低值。" width="248" height="168" loading="lazy" decoding="async">
-      <div class="loss-figure__xlabel">记忆指数 <i>q</i><sub>𝒦</sub></div>
-      <div class="loss-figure__legend">
-        <span style="--swatch: var(--fit-model)">8-1-1 拟合</span>
-        <span style="--swatch: var(--wsd-batch)">WSD · 调 batch size</span>
-        <span style="--swatch: var(--wsd-lr)">WSD · 调学习率</span>
-      </div>
-    </div>
-  </div>
-  <figcaption><strong>图 6.</strong> 左图比较 8-1-1 的实测 loss 与拟合值，中图比较 WSD 的实测 loss 与冻结参数后的预测值。右图依次固定记忆指数，每次都只用 8-1-1 重新拟合其余参数。橙线给出 8-1-1 的拟合误差，两条蓝线给出两种 WSD 实现的尾段预测误差。每条误差曲线均除以自身在扫描范围内的最小值。</figcaption>
-</figure>
+[图](#training-clock-animation)展示的是同一 300M 实验的另一种拟合，七个参数全部由 8-1-1 确定；下面的误差对应固定 \\(q_{\mathcal K}=1\\) 的检验。
 
 8-1-1 拟合的 RMSE 为 \\(1.31\times10^{-3}\\) nats/token；固定 batch size 的 WSD 运行在分叉后尾段的预测 RMSE 为 \\(1.58\times10^{-3}\\) nats/token。前者衡量对已知曲线的描述，后者检验换 schedule 后是否还能预测。我们最关心的是后者。
 
@@ -804,9 +746,11 @@ $$
 <details markdown="1">
 <summary>互动：改变参数或学习率方案，查看预测曲线</summary>
 
+在[图](#surrogate-parameter-explorer)中，选择一条学习率方案，可以分别查看总 loss、forcing 和累积 memory 的预测曲线。
+
 <figure class="surrogate-parameters research-interactive-figure" id="surrogate-parameter-explorer" data-surrogate-parameters data-lang="zh" data-src="./assets/data/surrogate-parameters.json?v=h3-a0-zero">
   <div class="surrogate-parameters__mount"></div>
-  <figcaption><strong>参数与 LR schedule 如何改变 surrogate。</strong>初值来自多 checkpoint SGD 实验中，124M OpenWebText 模型的 6.5B-token 8-1-1 轨迹拟合，其中 \(A_0\) 固定为零。与七参数自由拟合相比，拟合误差几乎不变：不加恒定源项，也能很好地拟合这条轨迹。图中曲线是这些参数在理想 schedule 下的计算结果，可切换总 loss、forcing（含 floor）和累积 memory；下图显示同一步数下的 LR。固定 batch size 为 16，基准 LR 初始为 0.1。图从第 1,000 步开始，但保留从第 0 步起的 memory。单条 schedule 视图中的点线显示与当前曲线有差异的初始拟合；滑条短线标出初值。</figcaption>
+  <figcaption><strong>参数与 LR schedule 如何改变 surrogate。</strong>初值来自多 checkpoint SGD 实验中，124M OpenWebText 模型的 6.5B-token 8-1-1 轨迹拟合，其中 \(A_0\) 固定为零。与七参数自由拟合相比，拟合误差几乎不变：不加恒定源项，也能很好地拟合这条轨迹。图中曲线是这些参数在理想 schedule 下的计算结果，可切换总 loss、forcing（含 floor）和累积 memory；下方面板显示同一步数下的 LR。固定 batch size 为 16，基准 LR 初始为 0.1。图从第 1,000 步开始，但保留从第 0 步起的 memory。单条 schedule 视图中的点线显示与当前曲线有差异的初始拟合；滑条短线标出初值。</figcaption>
 </figure>
 
 </details>
@@ -825,7 +769,7 @@ $$
 
 如果不预先固定 \\(q_{\mathcal K}\\)，而只用 8-1-1 让七个参数自由拟合，会得到什么？当前实验中，124M 模型在 OpenWebText、FineWeb 和 peS2o 上分别给出 1.017、0.952 和 0.995；300M OpenWebText 实验给出 0.989。这些指数都接近 1。每个数据集分别训练和拟合；跨 schedule 预测时，同一数据集内沿用同一组参数。
 
-还可以对每个指定的记忆指数重新拟合其余六个参数。下图比较三个 124M 数据集上 8-1-1 分叉后的拟合误差。要看同一个指数对跨 schedule 预测的影响，可以对照<a href="#fixed-memory-transfer">图 6</a> 中 300M 模型的两条蓝色 WSD 误差曲线。
+还可以对每个指定的记忆指数重新拟合其余六个参数。[图](#qk-profile-explorer)比较三个 124M 数据集上 8-1-1 分叉后的拟合误差。
 
 <figure class="qk-profile research-interactive-figure" id="qk-profile-explorer" data-qk-profile data-lang="zh" data-src="./assets/data/qk-profiles-124m.json?v=near-one-005">
   <div class="qk-profile__mount"></div>
@@ -848,9 +792,9 @@ OpenWebText、FineWeb 和 peS2o 的 8-1-1 尾部误差分别在 \\(q_{\mathcal K
 
 扫描将 \\(q_{\mathcal K}\\) 在 0.4 到 1.6 之间取值，其中 0.85 到 1.15 的间隔为 0.005，其余区间为 0.025。对每个值，我们在原来的 8-1-1 拟合窗口内，最小化 log validation CE 残差的 Huber loss，Huber 阈值为 \\(10^{-3}\\)，每个记录的 evaluation 等权。
 
-图中评估的是 8-1-1 在 checkpoint 之后的尾部，包含 checkpoint 本身。由于这只是拟合窗口的一部分，橙色曲线的最低点可以与完整拟合目标的最低点不同。按 OpenWebText、FineWeb、peS2o 的顺序，完整窗口的网格最优点分别为 \\(1.015,\,0.950,\,0.995\\)，橙色尾部误差的最优点则为 \\(1.020,\,0.935,\,0.985\\)。
+[图](#qk-profile-explorer)评估的是 8-1-1 在 checkpoint 之后的尾部，包含 checkpoint 本身。由于这只是拟合窗口的一部分，橙色曲线的最低点可以与完整拟合目标的最低点不同。按 OpenWebText、FineWeb、peS2o 的顺序，完整窗口的网格最优点分别为 \\(1.015,\,0.950,\,0.995\\)，橙色尾部误差的最优点则为 \\(1.020,\,0.935,\,0.985\\)。
 
-每条误差曲线都除以自身在所测试网格上的最小值，因此图中比较的是误差对指数的敏感性，而不是不同数据集之间的绝对误差。
+每条误差曲线都除以自身在所测试网格上的最小值，因此这些曲线比较的是误差对指数的敏感性，而不是不同数据集之间的绝对误差。
 
 其中，原来的三个 124M 拟合在经 Huber 优化的多个初值结果中，选择 log 残差平方和最小的一组；新的固定指数扫描则按 Huber loss 选择，因此将网格最优点单独列出。这些是有限训练窗口内的 surrogate 比较，并不是对物理 kernel 指数的独立测量。
 
@@ -865,7 +809,7 @@ OpenWebText、FineWeb 和 peS2o 的 8-1-1 尾部误差分别在 \\(q_{\mathcal K
 <details markdown="1">
 <summary>补充实验：三个训练语料中的 token 频率</summary>
 
-下图比较这三个训练语料中的 token 频率。
+[图](#corpus-zipf-explorer)比较这三个训练语料中的 token 频率。
 
 <figure class="corpus-zipf research-interactive-figure" id="corpus-zipf-explorer" data-corpus-zipf data-lang="zh" data-src="./assets/data/corpus-zipf.json">
   <div class="corpus-zipf__mount"></div>
@@ -888,7 +832,7 @@ OpenWebText、FineWeb 和 peS2o 的 8-1-1 尾部误差分别在 \\(q_{\mathcal K
 
 我们也考察论文中报告的 ImageNet-32 实验。带 GroupNorm 的 ResNet-18 使用 plain SGD 从随机初始化开始训练。只用其 8-1-1 validation loss 拟合七参数 surrogate，得到 \\(q_{\mathcal F}\approx0.533\\)、\\(q_{\mathcal K}\approx1.440\\)，对应 \\(\mathrm{IM}_1\\) 区域。相较于 LLM 中接近 1 的拟合，这个 surrogate 中的 memory 消退得更快。随后保持同一组参数不变，预测 WSD 的 loss。
 
-我们将这个拟合出的 memory exponent 与同一数据集的原始像素协方差谱比较。对 16,000 张类别均衡的训练图像，特征值在秩 16–256 内近似满足 \\(\lambda_j\propto j^{-p}\\)，其中 \\(p\approx1.318\\)。在前面的谱模型中，kernel 按特征值平方加权，因此这一谱斜率对应
+我们将这个拟合出的 memory exponent 与同一数据集的原始像素协方差谱比较（见[图](#imagenet-evidence-explorer)）。对 16,000 张类别均衡的训练图像，特征值在秩 16–256 内近似满足 \\(\lambda_j\propto j^{-p}\\)，其中 \\(p\approx1.318\\)。在前面的谱模型中，kernel 按特征值平方加权，因此这一谱斜率对应
 
 $$
 q_{\mathcal K}^{\mathrm{spec}}=2-\frac{1}{p}\approx1.241.
@@ -904,7 +848,7 @@ $$
 <details markdown="1">
 <summary><strong>图像分类设置与论文采用的拟合流程</strong></summary>
 
-**训练与测量。**模型采用 CIFAR-style stem 和 GroupNorm 的 ResNet-18，从随机初始化开始，在 ImageNet-32 的 1,281,167 张、共 1,000 类图像上训练。Batch size 为 128；SGD 不使用 momentum 或 weight decay。训练共 50 epochs，前 40 epochs 的 learning rate 为 0.01，接下来五个为 \\(0.01/\sqrt{10}\\)，最后五个为 0.001。图中每次测量均为同一组 5,000 张 validation 图像上的平均 cross-entropy，每类五张。WSD 共享前 40 epochs，并在最后十个 epochs 将 learning rate 从 0.01 线性降至 0.001。
+**训练与测量。**模型采用 CIFAR-style stem 和 GroupNorm 的 ResNet-18，从随机初始化开始，在 ImageNet-32 的 1,281,167 张、共 1,000 类图像上训练。Batch size 为 128；SGD 不使用 momentum 或 weight decay。训练共 50 epochs，前 40 epochs 的 learning rate 为 0.01，接下来五个为 \\(0.01/\sqrt{10}\\)，最后五个为 0.001。[图](#imagenet-evidence-explorer)中的每次测量均为同一组 5,000 张 validation 图像上的平均 cross-entropy，每类五张。WSD 共享前 40 epochs，并在最后十个 epochs 将 learning rate 从 0.01 线性降至 0.001。
 
 **Loss 拟合。**这里使用论文采用的拟合版本。10,000 个已记录的 8-1-1 测量点中，拟合排除最早的 1,000 个点，在剩余共享前缀中按排名等距选出 3,193 个点，再保留全部 2,277 个分叉后点，共 5,470 个拟合观测。窗口从第 52,688 次更新开始，约为 epoch 5.264。不做平滑；目标为 log-CE 残差的 Huber loss，阈值为 \\(10^{-3}\\)，每个选中观测等权。Surrogate 保留从第零步开始的完整 learning-rate 与 batch-size 历史。完整训练视图包含拟合窗口之前的观测；默认视图与论文的第 35–50 epoch 展示区间一致。
 

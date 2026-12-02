@@ -100,7 +100,7 @@
       const nodes = [];
       while (walker.nextNode()) nodes.push(walker.currentNode);
       for (const node of nodes) {
-        if (seen.has(node) || node.parentElement.closest('script,style,code,pre,svg,math,button,[data-copy-key]')) continue;
+        if (seen.has(node) || node.parentElement.closest('script,style,code,pre,svg,math,button,[data-copy-key],[data-figure-number],[data-figure-ref]')) continue;
         seen.add(node);
         const pieces = node.data.split(/(\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\])/g);
         const fragment = document.createDocumentFragment();

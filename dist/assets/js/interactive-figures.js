@@ -1,28 +1,87 @@
-/* Keep an initial figure link aligned while fonts, math and figures settle. */
+/* Align a new deep link, or restore the current reading position on reload. */
 (() => {
-  const initialHash = location.hash;
-  if (!initialHash) return;
-  let targetId;
-  try { targetId = decodeURIComponent(initialHash.slice(1)); } catch { return; }
-  let cancelled = false;
-  let frame = 0;
-  const cancel = () => { cancelled = true; cancelAnimationFrame(frame); };
-  ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(type =>
-    window.addEventListener(type, cancel, {once: true, passive: true}));
-  window.addEventListener('hashchange', cancel, {once: true});
-  function align() {
-    if (cancelled || location.hash !== initialHash) return;
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      if (cancelled) return;
+  const article = document.querySelector('.page__content');
+  if (!article) return;
+  // Take these lists before MathJax inserts its generated elements.
+  const blocks = Array.from(article.children);
+  const disclosures = Array.from(article.querySelectorAll('details')).filter(el => !el.closest('figure'));
+  const key = 'power-laws:reading-position:' + location.pathname;
+  const navigation = performance.getEntriesByType('navigation')[0]?.type;
+
+  function savePosition() {
+    // The block's viewport offset stays meaningful when a figure above it changes height.
+    let index = -1;
+    let top = 0;
+    for (const [i, block] of blocks.entries()) {
+      const rect = block.getBoundingClientRect();
+      if (!rect.height) continue;
+      if (rect.top > 0) break;
+      index = i;
+      top = rect.top;
+    }
+    const position = { url: location.href, y: window.scrollY, index, id: blocks[index]?.id,
+      top, open: disclosures.map(el => el.open) };
+    try { sessionStorage.setItem(key, JSON.stringify(position)); } catch { /* Storage is optional. */ }
+  }
+  window.addEventListener('pagehide', savePosition);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') savePosition();
+  });
+
+  const url = location.href;
+  let restore;
+  if (navigation === 'reload') {
+    let saved;
+    try { saved = JSON.parse(sessionStorage.getItem(key)); } catch { /* Use browser restoration. */ }
+    if (saved?.url !== url || !Number.isFinite(saved.y)) return;
+    disclosures.forEach((el, i) => {
+      if (typeof saved.open?.[i] === 'boolean') el.open = saved.open[i];
+    });
+    const block = (saved.id && document.getElementById(saved.id)) || blocks[saved.index];
+    restore = () => {
+      const rect = block?.getBoundingClientRect();
+      const y = rect?.height ? window.scrollY + rect.top - saved.top : saved.y;
+      if (Math.abs(window.scrollY - y) > 1) window.scrollTo({ top: y, behavior: 'instant' });
+    };
+  } else {
+    // History traversal already has a position managed by the browser.
+    if (navigation === 'back_forward' || !location.hash) return;
+    let targetId;
+    try { targetId = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+    restore = () => {
       const target = document.getElementById(targetId);
-      if (target && target.getBoundingClientRect().height) target.scrollIntoView({block:'start', behavior:'auto'});
+      if (target?.getBoundingClientRect().height) target.scrollIntoView({ block: 'start', behavior: 'auto' });
+    };
+  }
+
+  const controller = new AbortController();
+  const options = { signal: controller.signal };
+  let frame = 0;
+  function align() {
+    if (frame || controller.signal.aborted || location.href !== url) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      if (location.href === url) restore();
     });
   }
-  document.addEventListener('research-figure-ready', align);
+  // Charts, fonts and typeset equations can shift text after the browser's initial scroll.
+  const observer = navigation === 'reload' && window.ResizeObserver ? new ResizeObserver(align) : null;
+  observer?.observe(article);
+  function cancel() {
+    controller.abort();
+    observer?.disconnect();
+    cancelAnimationFrame(frame);
+  }
+  for (const event of ['pointerdown', 'wheel', 'touchstart', 'keydown', 'hashchange', 'popstate', 'pagehide']) {
+    window.addEventListener(event, cancel, { ...options, passive: true, capture: true });
+  }
+  document.addEventListener('research-figure-ready', align, options);
+  document.addEventListener('article-copy-change', align, options);
+  window.addEventListener('pageshow', align, options);
   window.addEventListener('load', () => {
     Promise.all([document.fonts?.ready, window.MathJax?.startup?.promise]).then(align, align);
-  }, {once:true});
+  }, options);
+  align();
 })();
 
 // Figure data can arrive after MathJax finishes the article's initial pass.
