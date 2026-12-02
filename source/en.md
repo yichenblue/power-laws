@@ -732,31 +732,20 @@ When the spectrum decays more slowly, with \\(0<\alpha<1/4\\), the single-inject
 
 </details>
 
-<details markdown="1">
-<summary><strong>Model settings and the original phase diagrams</strong></summary>
+<details markdown="1" id="phase-diagram-comparison">
+<summary><strong>Comparison with the 4+3 phase diagram</strong></summary>
 
-All examples use \\(F(0)=k(0)=1\\), label-noise variance \\(\sigma^2=1\\), and the same injection factor \\((1+u)^{-2}\\):
-
-$$
-F(T)=(1+T)^{-q_{\mathcal F}},\qquad
-R(T)=F(T)+\underbrace{\frac14\int_0^T k(T-u)\frac{R(u)+1}{(1+u)^2}\,\mathrm du}_{M(T)}.
-$$
-
-For LM, IM, and the boundary example, \\(k(v)=(1+v)^{-q_{\mathcal K}}\\); the FB examples use \\(k(v)=e^{-v/10^6}\\). The LM row holds \\(q_{\mathcal K}=0.65\\) fixed, and the IM row holds \\(q_{\mathcal K}=1.45\\) fixed. LM₁, the LLM point, and IM₁ share \\(q_{\mathcal F}=0.35\\); LM₃ and IM₃ share \\(q_{\mathcal F}=1.85\\). Finite-width loss floors and feature-distortion terms are omitted. The “LLM” point is an illustrative parameter choice, not a measured training curve.
-
-The original phase diagrams show these regions in response exponents and in spectrum and target parameters.
+Both diagrams plot the target-coefficient decay exponent \\(\beta\\) horizontally and the spectral decay parameter \\(\alpha\\) vertically. The 4+3 diagram of Paquette et al. classifies how the optimal model width and achievable loss scale with a compute budget. Our 3+3(+2) diagram classifies how initial error (forcing) and the effect of a single noise injection (memory) decay during training.
 
 <figure class="research-figure--phases" style="display:block;">
-  <div style="display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(12px,2vw,24px);align-items:center;width:100%;max-width:680px;margin:0 auto 1rem;">
-    <img src="./assets/images/main-fig1-response-map.png" alt="Long-memory, integrable-memory, and finite-bulk regimes in forcing–memory response coordinates." style="display:block;width:100%;height:auto;margin:0;">
-    <img src="./assets/images/main-fig3-plrf-map.png" alt="The corresponding propagation regimes in the spectrum and target parameters of a power-law random-feature model." style="display:block;width:100%;height:auto;margin:0;">
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,24px);align-items:start;width:100%;max-width:780px;margin:0 auto 1rem;">
+    <div><strong>4+3 compute-optimal regimes</strong><img src="./assets/images/paquette-4-plus-3-phases.png" alt="The 4+3 diagram shows phase Ib as one region and separates IVa from IVb by a horizontal line." style="display:block;width:100%;height:auto;margin:.5rem 0 0;"></div>
+    <div><strong>3+3(+2) propagation regimes</strong><img src="./assets/images/main-fig3-plrf-map.png" alt="The propagation diagram splits Ib into FB₁, LM₁ and LM₂. The IVa–IVb boundary falls inside LM₃." style="display:block;width:100%;height:auto;margin:.5rem 0 0;"></div>
   </div>
-  <figcaption><strong>Memory regimes in two coordinate systems.</strong> Left: response exponents. Right: spectrum and target parameters, with FB shown separately. The red band marks LLM fits near the LM/IM boundary, \(q_{\mathcal K}=1\).</figcaption>
+  <figcaption><a href="https://proceedings.neurips.cc/paper_files/paper/2024/file/1dccfc3ee01871d05e33457c61037d59-Paper-Conference.pdf#page=3">Paquette et al. (2024), cropped from Fig. 2(a)</a> · <a href="https://arxiv.org/html/2609.40148v2#S4.F3">Wang et al. (2026), Fig. 3</a></figcaption>
 </figure>
 
-Start with the solid horizontal line in the left panel: it separates LM from IM at \\(q_{\mathcal K}=1\\), matching the two behaviors of the integral above. In the right panel, this boundary corresponds to a spectral decay rate of \\(\alpha=1/2\\); FB occupies the separate region \\(\alpha<1/4\\).
-
-The finer regions compare how quickly target-dependent forcing and the single-injection response decay, and whether the former has a finite time integral. In the left panel, the diagonal dashed line marks \\(q_{\mathcal F}=q_{\mathcal K}\\), and the vertical dashed line marks \\(q_{\mathcal F}=1\\).
+Phase Ib of 4+3 splits into FB₁, LM₁, and LM₂ in the propagation diagram. Conversely, the 4+3 boundary \\(\alpha=1-1/\sqrt{2}\\) between IVa and IVb runs through the interior of LM₃. Crossing this line changes the compute-optimal scaling while keeping the same propagation regime.
 
 </details>
 

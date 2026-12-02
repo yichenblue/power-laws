@@ -656,31 +656,20 @@ $$
 
 为什么使用 \\(q_{\mathcal F}\\)、\\(q_{\mathcal K}\\)，而不一直使用数据谱和目标的参数？因为不同微观结构可能给出相同的响应规律。对于 schedule 而言，直接相关的是信号消退多快、噪声影响持续多久。这两个坐标让我们比较响应，而不必先把真实模型认定为某一种幂律谱模型。
 
-<details markdown="1">
-<summary><strong>模型设置与原始相图</strong></summary>
+<details markdown="1" id="phase-diagram-comparison">
+<summary><strong>与 4+3 相图的对比</strong></summary>
 
-各区固定 \\(F(0)=k(0)=1\\)、label noise 方差 \\(\sigma^2=1\\)，使用同一条注入因子 \\((1+u)^{-2}\\)：
-
-$$
-F(T)=(1+T)^{-q_{\mathcal F}},\qquad
-R(T)=F(T)+\underbrace{\frac14\int_0^T k(T-u)\frac{R(u)+1}{(1+u)^2}\,\mathrm du}_{M(T)}.
-$$
-
-LM、IM 及边界示例使用 \\(k(v)=(1+v)^{-q_{\mathcal K}}\\)，FB 示例使用 \\(k(v)=e^{-v/10^6}\\)。LM 行固定 \\(q_{\mathcal K}=0.65\\)，IM 行固定 \\(q_{\mathcal K}=1.45\\)。LM₁、LLM 点和 IM₁ 共用 \\(q_{\mathcal F}=0.35\\)；LM₃ 和 IM₃ 共用 \\(q_{\mathcal F}=1.85\\)。这里省略了有限宽度 loss floor 和 feature-distortion 项；“LLM” 点是示例参数，并非实测训练曲线。
-
-原论文的两张相图分别使用响应指数和谱、目标参数来表示这些区域。
+两张图的横轴都是目标系数的衰减指数 \\(\beta\\)，纵轴都是数据谱的衰减参数 \\(\alpha\\)。Paquette 等人的 4+3 相图按给定算力下的最优模型宽度和可达到的 loss 来分区。我们的 3+3(+2) 相图按初始误差（forcing）和单次噪声注入（memory）在训练中如何衰减来分区。
 
 <figure class="research-figure--phases" style="display:block;">
-  <div style="display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(12px,2vw,24px);align-items:center;width:100%;max-width:680px;margin:0 auto 1rem;">
-    <img src="./assets/images/main-fig1-response-map.png" alt="在 forcing–memory 响应坐标中表示的 long memory、integrable memory 和 finite bulk 区域。" style="display:block;width:100%;height:auto;margin:0;">
-    <img src="./assets/images/main-fig3-plrf-map.png" alt="在幂律 random feature model 的谱与目标参数坐标中表示的对应传播区域。" style="display:block;width:100%;height:auto;margin:0;">
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,24px);align-items:start;width:100%;max-width:780px;margin:0 auto 1rem;">
+    <div><strong>4+3：计算最优区域</strong><img src="./assets/images/paquette-4-plus-3-phases.png" alt="4+3 相图中，Ib 为一个区域，IVa 和 IVb 之间有一条水平分界线。" style="display:block;width:100%;height:auto;margin:.5rem 0 0;"></div>
+    <div><strong>3+3(+2)：误差传播区域</strong><img src="./assets/images/main-fig3-plrf-map.png" alt="3+3(+2) 相图把 Ib 所在范围分为 FB₁、LM₁、LM₂；IVa 和 IVb 的分界落在 LM₃ 内部。" style="display:block;width:100%;height:auto;margin:.5rem 0 0;"></div>
   </div>
-  <figcaption><strong>两种坐标系下的记忆区域。</strong>左：响应指数。右：谱与目标参数，其中 FB 单独展示。红色带状区域标出 LLM 拟合结果，它们靠近 LM/IM 边界 \(q_{\mathcal K}=1\)。</figcaption>
+  <figcaption><a href="https://proceedings.neurips.cc/paper_files/paper/2024/file/1dccfc3ee01871d05e33457c61037d59-Paper-Conference.pdf#page=3">Paquette 等人（2024），节选自图 2(a)</a> · <a href="https://arxiv.org/html/2609.40148v2#S4.F3">Wang 等人（2026），图 3</a></figcaption>
 </figure>
 
-先看左图的水平实线：它在 \\(q_{\mathcal K}=1\\) 处把 LM 与 IM 分开，对应上面积分的两种行为。右图把这一分界对应到谱的衰减速度 \\(\alpha=1/2\\)；FB 则单独占据 \\(\alpha<1/4\\) 的区域。
-
-更细的区域比较目标相关的 forcing 衰减项与单次响应的衰减速度，以及前者的时间积分是否有限。左图中的斜虚线对应 \\(q_{\mathcal F}=q_{\mathcal K}\\)，竖虚线对应 \\(q_{\mathcal F}=1\\)。
+4+3 的 Ib 区域在传播相图中分成 FB₁、LM₁ 和 LM₂。反过来，4+3 中分隔 IVa 与 IVb 的水平线 \\(\alpha=1-1/\sqrt{2}\\) 穿过 LM₃ 的内部。跨过这条线，计算最优的规律变了，误差传播仍属于同一区域。
 
 </details>
 
