@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>When Do Learning Curves Follow Power Laws?</title>
-  <meta name="description" content="The origins of power-law learning curves, how training schedules reshape them, and a response model that predicts LLM loss across schedules.">
+  <title>Beyond Power Laws: From Explaining Learning Curves to Predicting LLM Training</title>
+  <meta name="description" content="Can a learning curve fitted on one schedule predict what happens under another? A test in 300M nanoGPT leads back to the spectral origins of power laws and the memory of SGD noise.">
   <meta name="author" content="Yichen Wang">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="When Do Learning Curves Follow Power Laws?">
-  <meta property="og:description" content="The origins of power-law learning curves, how training schedules reshape them, and a response model that predicts LLM loss across schedules.">
+  <meta property="og:title" content="Beyond Power Laws: From Explaining Learning Curves to Predicting LLM Training">
+  <meta property="og:description" content="Can a learning curve fitted on one schedule predict what happens under another? A test in 300M nanoGPT leads back to the spectral origins of power laws and the memory of SGD noise.">
   <meta property="og:url" content="https://yichenblue.github.io/power-laws/">
   <link rel="canonical" href="https://yichenblue.github.io/power-laws/">
   <link rel="alternate" hreflang="zh-CN" href="./zh.html">
@@ -17,7 +17,7 @@
   <link rel="preload" href="./assets/fonts/research/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/research/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./assets/css/reading-guide.css">
-  <link rel="stylesheet" href="./assets/css/research-article.css">
+  <link rel="stylesheet" href="./assets/css/research-article.css?v=word-draft-figures">
   <link rel="stylesheet" href="./assets/css/standalone.css?v=20261124-interactives">
   <link rel="stylesheet" href="./assets/css/training-clock.css?v=20261201-legend-width">
   <link rel="stylesheet" href="./assets/css/spectral-response.css?v=response-hues">
@@ -59,8 +59,8 @@
     <article class="page">
       <div class="page__inner-wrap">
         <header id="article-start" tabindex="-1">
-          <h1 class="page__title">When Do Learning Curves Follow Power Laws?</h1>
-          <p class="reading-guide-note">26 min main article; 18 min optional details · <button id="copy-edit" class="copy-launch" type="button" hidden>Edit text</button></p>
+          <h1 class="page__title">Beyond Power Laws: From Explaining Learning Curves to Predicting LLM Training</h1>
+          <p class="reading-guide-note">21 min main article; 24 min optional details · <button id="copy-edit" class="copy-launch" type="button" hidden>Edit text</button></p>
         </header>
         <aside class="reading-guide" aria-label="Article navigation">
           <details class="reading-guide__disclosure" open>
@@ -68,82 +68,110 @@
             <nav aria-label="Article sections">
               <ul>
                 <li><a href="#article-start">Overview</a></li>
-                
+
                 <li>
-                  <a href="#introduction">Introduction</a>
+                  <a href="#why-loss-drops-when-learning-rate-falls">Why can loss fall faster when the learning rate goes down?</a>
 
                 </li>
-                
+
                 <li>
-                  <a href="#where-power-law-decay-comes-from" class="reading-guide__part">1. Where power-law decay comes from</a>
+                  <a href="#why-sgd-has-memory">Why can one disturbance affect loss many steps later?</a>
+
+                </li>
+
+                <li>
+                  <a href="#where-power-law-decay-comes-from">How can exponentially decaying directions add up to a power law?</a>
+
+                </li>
+
+                <li>
+                  <a href="#how-data-and-schedules-change-loss" class="reading-guide__part">Two quantities control learning progress and noise injection</a>
 
                   <ul class="reading-guide__subsections">
 
-                    <li><a href="#why-sgd-has-memory">How SGD noise affects later loss</a></li>
+                    <li><a href="#three-kinds-of-memory">How does the lifetime of a disturbance constrain the schedule?</a></li>
 
-                    <li><a href="#different-directions-learn-at-different-speeds">How curvature sets error-decay rates</a></li>
-
-                    <li><a href="#when-do-these-learning-speeds-produce-a-power-law">How exponential decays add up to a power law</a></li>
+                    <li><a href="#how-training-schedules-transform-the-response">Annealing reduces new noise while earlier noise persists</a></li>
 
                   </ul>
 
                 </li>
-                
+
                 <li>
-                  <a href="#how-data-and-schedules-change-loss" class="reading-guide__part">2. How data and training schedules change loss</a>
+                  <a href="#from-theory-to-llm-pretraining" class="reading-guide__part">Back to the language model: change the schedule to test the prediction</a>
 
                   <ul class="reading-guide__subsections">
 
-                    <li><a href="#three-kinds-of-memory">How noise effects decay and accumulate</a></li>
+                    <li><a href="#two-implementations-of-the-same-ratio-path">Can two implementations follow the same path?</a></li>
 
-                    <li><a href="#how-training-schedules-transform-the-response">How learning rate and batch size change loss</a></li>
+                    <li><a href="#fit-one-schedule-and-predict-another">When the path changes, can the same parameters predict the loss?</a></li>
 
                   </ul>
 
                 </li>
-                
+
                 <li>
-                  <a href="#from-theory-to-llm-pretraining" class="reading-guide__part">3. Tests in language and image models</a>
-
-                  <ul class="reading-guide__subsections">
-
-                    <li><a href="#two-implementations-of-the-same-ratio-path">Lowering learning rate versus increasing batch size</a></li>
-
-                    <li><a href="#fit-one-schedule-and-predict-another">Fit 8-1-1, predict WSD</a></li>
-
-                    <li><a href="#why-does-the-memory-exponent-keep-landing-near-one">The fitted memory exponent is near one</a></li>
-
-                    <li><a href="#image-classification-and-pixel-spectrum">Image classification: loss fit and pixel spectrum</a></li>
-
-                  </ul>
+                  <a href="#why-does-the-memory-exponent-keep-landing-near-one">Why is the fitted memory exponent so close to one?</a>
 
                 </li>
-                
+
                 <li>
-                  <a href="#further-reading">Further reading</a>
+                  <a href="#from-explanation-to-prediction">From explaining a curve to testing a prediction</a>
 
                 </li>
-                
+
+                <li>
+                  <a href="#further-reading">Paper, code, and further reading</a>
+
+                </li>
+
               </ul>
             </nav>
           </details>
         </aside>
         <section class="page__content"><p class="research-links"><a href="https://arxiv.org/abs/2609.40148">Paper (arXiv)</a> · <a href="https://github.com/yichenblue/spectra-to-schedules-in-pretraining">Code (GitHub)</a> · <a href="./zh.html">中文版</a></p>
 
-<p class="research-lead">In a random-feature model, we give necessary and sufficient conditions for power-law decay in both the learnable part of the initial error and the effect of a single noise injection on later loss. Intrinsic time measures training progress, and the ratio of batch size to learning rate controls how much noise enters per unit of intrinsic time. The animation below shows how these two quantities help predict validation loss for a 300M nanoGPT. We fit the surrogate only on 8-1-1, then give it the WSD schedule. With the same parameters, the prediction (long blue dashes) closely follows the measured WSD curve.</p>
+<p>Yichen Wang · Fanghui Liu · Yudong Chen</p>
+
+<p class="research-lead" id="introduction">Suppose a language model has reached a checkpoint. You could lower its learning rate, increase its batch size, or leave both alone. Can you predict what will happen to validation loss before paying to run each continuation?</p>
+
+<p>A power law fitted to the training curve tells us how fast loss fell on the way to this checkpoint. A change in the schedule can alter both the slope and the shape of the curve. To predict what happens next, we need to know which parts of the response carry over when we change how the model trains.</p>
 
 <figure id="training-clock-animation" class="research-interactive-figure">
   <div data-training-clock="" data-clock-src="./assets/data/training-clock.json" data-lang="en">
     <img class="training-clock__fallback" src="./assets/images/training-clock-static.svg" alt="The paired WSD and 8-1-1 validation trajectories in intrinsic time; select a stage to compare clocks, fits, and frozen predictions." width="800" height="460" loading="eager" fetchpriority="high" decoding="async" />
   </div>
-  <figcaption id="training-clock-setup">We trained 300M nanoGPT with SGD at constant learning rate and batch size (gray). Four runs branch from the same checkpoint under two schedules, 8-1-1 (two drops, orange) and WSD (gradual decay, blue). Within each pair, the darker curve lowers the learning rate at fixed batch size. The lighter curve holds the learning rate fixed and increases the batch size by the matching factor, giving both runs the same \(B/\eta\). Switch from steps to cumulative learning rate (intrinsic time) and the two validation loss curves of each color nearly overlap. Following <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a>, we fit FSL using only the darker orange 8-1-1 curve. With those parameters fixed, switching only the input schedule to WSD lets the model predict the WSD validation loss trajectory as well (long blue dashes).</figcaption>
+  <figcaption id="training-clock-setup"><strong>Figure 1.</strong> We trained 300M nanoGPT with SGD at constant learning rate and batch size (gray). Four runs branch from the same checkpoint under two schedules, 8-1-1 (two drops, orange) and WSD (gradual decay, blue). Within each pair, the darker curve lowers the learning rate at fixed batch size. The lighter curve holds the learning rate fixed and increases the batch size by the matching factor, giving both runs the same \(B/\eta\). Switch from steps to cumulative learning rate (intrinsic time) and the two validation loss curves of each color nearly overlap. Following <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a>, we fit FSL using only the darker orange 8-1-1 curve. With those parameters fixed, switching only the input schedule to WSD lets the model predict the WSD validation loss trajectory as well (long blue dashes).</figcaption>
 </figure>
 
-<h2 id="introduction">Introduction</h2>
+<p>The long blue dashes in Figure 1 predict WSD using parameters fitted on 8-1-1. The runs share their entire history up to the fork. The test is what happens <strong>after</strong> they diverge.</p>
 
-<p>Scaling laws describe how language-model loss changes with model size, training data, and compute. In many experiments, these relationships are well approximated by power laws. They help us estimate the gains from scaling up and choose a model size and token budget within a fixed compute budget.</p>
+<p>The idea behind this prediction is simple. Training removes some of the error the model started with, while each stochastic gradient introduces a new disturbance. Today’s loss reflects both the signal the model has yet to learn and the effects of earlier disturbances. Learning rate and batch size can change the balance between them.</p>
 
-<p>To understand when scaling laws take a power-law form, we start with the training curve of a single model. With the model and data fixed, what makes loss decay as a power law (<a href="https://arxiv.org/abs/2606.25008">Liu and Gore (2026)</a>)? How do the data, the task, and the training schedule together shape the decay exponent (<a href="https://arxiv.org/abs/2210.16859">Maloney et al. (2022)</a>)? We begin with the updates of stochastic gradient descent (SGD).</p>
+<p>We first study this mechanism in a random-feature model whose training dynamics we can calculate, then test its predictions in a language model. Two questions guide us. When does a power law emerge? If we change the training schedule, what do we need to know to predict the new loss curve?</p>
+
+<h2 id="why-loss-drops-when-learning-rate-falls">Why can loss fall faster when the learning rate goes down?</h2>
+
+<p>During warmup–stable–decay (WSD) training, the learning rate stays constant after warmup, then falls near the end. In the <a href="https://arxiv.org/abs/2404.06395">MiniCPM experiments</a>, loss had been falling slowly before it bent sharply downward as the learning rate fell. Why would taking smaller steps make loss fall faster?</p>
+
+<p>A minibatch gradient moves the parameters toward a better fit, but sampling a finite batch also perturbs that update. A lower learning rate both slows the full-gradient update and reduces the size of the random perturbation. When the benefit of adding less noise outweighs the cost of slower progress, loss can fall faster. A steeper curve alone cannot tell us how much of that improvement came from learning the signal.</p>
+
+<figure class="checkpoint-decay research-interactive-figure" id="checkpoint-decay" data-checkpoint-decay="" data-source="./assets/data/checkpoint-decay.json?v=20261126" data-adam-source="./assets/data/checkpoint-decay-adam.json?v=20261201" data-lang="en">
+  <div class="checkpoint-decay__fallback"><img src="./assets/images/checkpoint-decay-static.svg" width="780" height="480" alt="SGD validation loss and learning rate for four 8-1-1 branches of a 124M nanoGPT trained on OpenWebText." /></div>
+  <div class="checkpoint-decay__interactive" hidden=""></div>
+  <figcaption><strong>Learning-rate decay changes loss at different training stages.</strong> We trained a 124M nanoGPT on OpenWebText with SGD and Adam. Each optimizer branches from its own constant-LR run at the same four token counts. Select a checkpoint to compare losses as the learning rate drops.</figcaption>
+</figure>
+
+<details>
+  <summary>Experiment details</summary>
+
+  <p>Both runs use the same initialization, training tokens, batch size of 16, and validation set of 1,024 contexts. The peak learning rate is 0.1 for plain SGD and 0.0003 for Adam. The branches start at 0.65B, 1.30B, 2.60B, and 5.20B tokens. Each 8-1-1 schedule spends 80%, 10%, and 10% of its horizon at nominal fractions 1, 1/√10, and 1/10 of peak LR. The lower panel shows the executed segment means. In Both mode it divides each rate by that optimizer’s peak.</p>
+
+  <p>The overview starts at 0.4B tokens. The solid marker reads the measured branch loss. The hollow marker reads the nearest constant-LR observation at its own token count. Both constant-LR runs end at 5.20B. Drop since fork equals the branch loss at its checkpoint minus its current loss. <a href="./assets/data/checkpoint-decay.json">SGD observations and token grid</a> · <a href="./assets/data/checkpoint-decay-adam.json">Adam observations on the same grid</a>.</p>
+
+</details>
+
+<p>This distinction matters whenever we interpret a scaling exponent. Kaplan and Chinchilla fitted empirical power laws to help allocate model size and training data at a given compute budget. Here we look at the individual training runs that go into such comparisons. Even with the model and the data source fixed, how much can the schedule change the curve? <a href="https://arxiv.org/abs/2001.08361">Kaplan et al. (2020)</a> · <a href="https://arxiv.org/abs/2203.15556">Hoffmann et al. (2022)</a></p>
 
 <details id="scaling-law-background">
   <summary><strong>Background: scaling laws across models, data, and training recipes</strong></summary>
@@ -237,13 +265,9 @@
 
 </details>
 
-<h2 id="where-power-law-decay-comes-from">1. Where power-law decay comes from</h2>
+<h2 id="why-sgd-has-memory">Why can one disturbance affect loss many steps later?</h2>
 
-<h3 id="why-sgd-has-memory">How SGD noise affects later loss</h3>
-
-<p>SGD estimates gradients with minibatches. Compared with full-gradient updates, sampling error randomly perturbs the parameters. Later updates continue from those changed parameters, so a perturbation can affect loss for many steps.</p>
-
-<p>For a model \(f_\theta\) with training objective \(\mathcal L\), let \(\eta_t\) be the learning rate, \(B_t\) the batch size, and \(\xi_t\) the minibatch-gradient error. With fresh i.i.d. examples, SGD takes the form</p>
+<p>Let \(\eta_t\) be the learning rate, \(B_t\) the batch size, and \(\xi_t\) the error in the minibatch estimate of the population gradient. With fresh, independent samples, one SGD update is</p>
 
 \[\theta_{t+1}
 =\theta_t-\eta_t\nabla\mathcal L(\theta_t)-\eta_t\xi_t,
@@ -252,9 +276,22 @@
 \qquad
 \operatorname{Cov}_t(\xi_t)=\frac{\Sigma(\theta_t)}{B_t}.\]
 
-<p>Here expectations are conditional on the training history, and \(\Sigma\) is the single-example gradient covariance. The parameter perturbation \(-\eta_t\xi_t\) therefore has variance scale \(\eta_t^2/B_t\): a smaller learning rate or a larger batch reduces its size. What matters for a later loss is how subsequent updates propagate that perturbation.</p>
+<p>Here \(\Sigma(\theta_t)\) is the covariance of a single-example gradient, conditional on the current parameters. The perturbation is \(-\eta_t\xi_t\). Its covariance scales as \(\eta_t^2/B_t\), because the minus sign occurs twice in the covariance product.</p>
 
-<p>A small-noise expansion lets us add up these effects. Write \(F(n)\) for the noise-free validation loss and \(K(n,s)\) for the response at update \(n\) to noise injected at update \(s\):</p>
+<p>The next update starts from parameters that already include this perturbation. So does the update after that. We use <strong>memory</strong> to mean how much a disturbance introduced at one step still affects a later loss.</p>
+
+<p>To calculate that effect, we use linear random features. A fixed random map transforms the input, and SGD trains only the output weights. With Gaussian inputs, squared loss, and online SGD, the expected prediction risk conditional on the representation obeys the exact recursion</p>
+
+\[R_t=F_t+\sum_{s&lt;t}K_{t,s}\bigl(R_s+\sigma^2\bigr).\]
+
+<p>The <strong>forcing</strong> \(F_t\) propagates the initial target error without stochastic feedback. The <strong>memory kernel</strong> \(K_{t,s}\) carries an error injection from step \(s\) to step \(t\). There are two sources for that injection, the remaining prediction error \(R_s\) and the label-noise variance \(\sigma^2\). Minibatch sampling can therefore generate memory even with perfectly clean labels.</p>
+
+<p>So far we have assumed no power laws. The recursion separates three questions we can investigate independently. How does an existing error fade? How does a new one enter? How long do its effects persist? In an LLM the features themselves change during training. We will test whether this response structure helps predict its loss.</p>
+
+<details>
+  <summary>How the forcing–memory description relates to more general SGD and to bias–variance</summary>
+
+  <p>A small-noise expansion lets us add up these effects. Write \(F(n)\) for the noise-free validation loss and \(K(n,s)\) for the response at update \(n\) to noise injected at update \(s\):</p>
 
 \[\mathbb E L_{\mathrm{val}}(\theta_n)
 \approx
@@ -263,20 +300,20 @@
 \underbrace{\frac{\eta_s^2}{B_s}}_{\text{injected variance scale}}
 \underbrace{K(n,s)}_{\text{effect on the final loss}}.\]
 
-<p>The first term follows full-gradient updates from the same initialization and with the same learning-rate schedule; the sum collects the effects of minibatch noise. This is the starting point of the <strong>forcing–memory decomposition</strong>.</p>
+  <p>The first term follows full-gradient updates from the same initialization and with the same learning-rate schedule; the sum collects the effects of minibatch noise. This is the starting point of the <strong>forcing–memory decomposition</strong>.</p>
 
-<details>
-  <summary><strong>Derivation: how SGD noise affects later loss</strong></summary>
+  <details>
+    <summary><strong>Derivation: how SGD noise affects later loss</strong></summary>
 
-  <p>Fix a horizon \(n\), an initialization \(\theta_0\), and deterministic schedules \((\eta_t,B_t)\). Let \(\theta_t\in\mathbb R^p\) be the parameters before update \(t\). Each update uses fresh i.i.d. examples from the same data distribution. Assume the smoothness and moment bounds required by the expansions below.</p>
+    <p>Fix a horizon \(n\), an initialization \(\theta_0\), and deterministic schedules \((\eta_t,B_t)\). Let \(\theta_t\in\mathbb R^p\) be the parameters before update \(t\). Each update uses fresh i.i.d. examples from the same data distribution. Assume the smoothness and moment bounds required by the expansions below.</p>
 
-  <p><strong>1. The size of the sampling noise.</strong> For the model \(f_\theta\) and per-example loss \(\ell(f_\theta;z)\), write \(\mathcal L(\theta)=\mathbb E_z[\ell(f_\theta;z)]\) and \(g(\theta;z)=\nabla_\theta\ell(f_\theta;z)\). At update \(t\), let \(z_{t,i}\) be the \(i\)-th example in the batch. The minibatch gradient \(\widehat g_t\) and its sampling error \(\xi_t\) are</p>
+    <p><strong>1. The size of the sampling noise.</strong> For the model \(f_\theta\) and per-example loss \(\ell(f_\theta;z)\), write \(\mathcal L(\theta)=\mathbb E_z[\ell(f_\theta;z)]\) and \(g(\theta;z)=\nabla_\theta\ell(f_\theta;z)\). At update \(t\), let \(z_{t,i}\) be the \(i\)-th example in the batch. The minibatch gradient \(\widehat g_t\) and its sampling error \(\xi_t\) are</p>
 
 \[\widehat g_t=\frac1{B_t}\sum_{i=1}^{B_t}g(\theta_t;z_{t,i}),
 \qquad
 \xi_t=\widehat g_t-\nabla\mathcal L(\theta_t).\]
 
-  <p>Let \(\mathbb E_t\) denote expectation conditional on the training history, and \(\mathbb E\) expectation over all batches. Define the single-example gradient covariance \(\Sigma(\theta)=\operatorname{Cov}_z(g(\theta;z))\). Conditional independence of the examples gives</p>
+    <p>Let \(\mathbb E_t\) denote expectation conditional on the training history, and \(\mathbb E\) expectation over all batches. Define the single-example gradient covariance \(\Sigma(\theta)=\operatorname{Cov}_z(g(\theta;z))\). Conditional independence of the examples gives</p>
 
 \[\mathbb E_t[\xi_t]=0,
 \qquad
@@ -284,9 +321,9 @@
 =\frac1{B_t^2}\sum_{i=1}^{B_t}\Sigma(\theta_t)
 =\frac{\Sigma(\theta_t)}{B_t}.\]
 
-  <p>The parameter perturbation is \(h_t=-\eta_t\xi_t\), so \(\mathbb E_t\lVert h_t\rVert^2=\eta_t^2\operatorname{Tr}\Sigma(\theta_t)/B_t\). This separates the schedule-dependent variance scale, \(\eta_t^2/B_t\), from the state-dependent gradient covariance.</p>
+    <p>The parameter perturbation is \(h_t=-\eta_t\xi_t\), so \(\mathbb E_t\lVert h_t\rVert^2=\eta_t^2\operatorname{Tr}\Sigma(\theta_t)/B_t\). This separates the schedule-dependent variance scale, \(\eta_t^2/B_t\), from the state-dependent gradient covariance.</p>
 
-  <p><strong>2. How one perturbation travels through later updates.</strong> Define the full-gradient update map \(D_t\) and its reference trajectory \(\bar\theta_t\):</p>
+    <p><strong>2. How one perturbation travels through later updates.</strong> Define the full-gradient update map \(D_t\) and its reference trajectory \(\bar\theta_t\):</p>
 
 \[D_t(\theta)=\theta-\eta_t\nabla\mathcal L(\theta),
 \qquad
@@ -294,7 +331,7 @@
 \qquad
 \bar\theta_0=\theta_0.\]
 
-  <p>Inject \(h_s=-\eta_s\xi_s\) at a single update \(s\), using full-gradient updates otherwise. Let \(\delta_t^{(s)}\) be the displacement from \(\bar\theta_t\). With a locally Lipschitz Hessian, subtracting the two updates and expanding for \(t\ge s+1\) gives</p>
+    <p>Inject \(h_s=-\eta_s\xi_s\) at a single update \(s\), using full-gradient updates otherwise. Let \(\delta_t^{(s)}\) be the displacement from \(\bar\theta_t\). With a locally Lipschitz Hessian, subtracting the two updates and expanding for \(t\ge s+1\) gives</p>
 
 \[\begin{aligned}
 \delta_{t+1}^{(s)}
@@ -303,24 +340,24 @@
 +O\!\left(\eta_t\|\delta_t^{(s)}\|^2\right).
 \end{aligned}\]
 
-  <p>Starting from \(\delta_{s+1}^{(s)}=-\eta_s\xi_s\) and retaining the linear term gives</p>
+    <p>Starting from \(\delta_{s+1}^{(s)}=-\eta_s\xi_s\) and retaining the linear term gives</p>
 
 \[\delta_n^{(s)}\approx-\eta_s A_{n-1}\cdots A_{s+1}\xi_s,
 \qquad
 A_t=I-\eta_t\nabla^2\mathcal L(\bar\theta_t).\]
 
-  <p>Here \(A_t\) is the update Jacobian along the reference trajectory. The product describes how later updates reshape the original perturbation; the empty product is \(I\).</p>
+    <p>Here \(A_t\) is the update Jacobian along the reference trajectory. The product describes how later updates reshape the original perturbation; the empty product is \(I\).</p>
 
-  <p><strong>3. How the perturbation changes the final loss.</strong> Let \(L_{\mathrm{val}}\) be the validation loss. Define \(G_{n,s}(\theta)\) as the final validation loss obtained by starting from \(\theta\) at update \(s\) and following the remaining full-gradient updates:</p>
+    <p><strong>3. How the perturbation changes the final loss.</strong> Let \(L_{\mathrm{val}}\) be the validation loss. Define \(G_{n,s}(\theta)\) as the final validation loss obtained by starting from \(\theta\) at update \(s\) and following the remaining full-gradient updates:</p>
 
 \[G_{n,s}(\theta)
 =L_{\mathrm{val}}\!\left((D_{n-1}\circ\cdots\circ D_s)(\theta)\right),
 \qquad
 G_{n,n}(\theta)=L_{\mathrm{val}}(\theta).\]
 
-  <p>By construction, \(G_{n,s}=G_{n,s+1}\circ D_s\).</p>
+    <p>By construction, \(G_{n,s}=G_{n,s+1}\circ D_s\).</p>
 
-  <p>Write \(\Psi=D_{n-1}\circ\cdots\circ D_{s+1}\) for the map from parameters after update \(s\) to final parameters, with coordinates \(\Psi_i\). Then \(G_{n,s+1}=L_{\mathrm{val}}\circ\Psi\), and the second-order chain rule gives</p>
+    <p>Write \(\Psi=D_{n-1}\circ\cdots\circ D_{s+1}\) for the map from parameters after update \(s\) to final parameters, with coordinates \(\Psi_i\). Then \(G_{n,s+1}=L_{\mathrm{val}}\circ\Psi\), and the second-order chain rule gives</p>
 
 \[\begin{aligned}
 \nabla^2G_{n,s+1}(\theta)
@@ -330,7 +367,7 @@ G_{n,n}(\theta)=L_{\mathrm{val}}(\theta).\]
 \partial_i L_{\mathrm{val}}(\Psi(\theta))\,\nabla^2\Psi_i(\theta).
 \end{aligned}\]
 
-  <p>At \(\bar\theta_{s+1}\), the remaining updates end at \(\bar\theta_n\), and \(\frac{\partial\Psi}{\partial\theta}\) equals \(A_{n-1}\cdots A_{s+1}\). Substituting gives</p>
+    <p>At \(\bar\theta_{s+1}\), the remaining updates end at \(\bar\theta_n\), and \(\frac{\partial\Psi}{\partial\theta}\) equals \(A_{n-1}\cdots A_{s+1}\). Substituting gives</p>
 
 \[\begin{aligned}
 \nabla^2G_{n,s+1}(\bar\theta_{s+1})
@@ -341,9 +378,9 @@ G_{n,n}(\theta)=L_{\mathrm{val}}(\theta).\]
 \partial_i L_{\mathrm{val}}(\bar\theta_n)\,\nabla^2\Psi_i(\bar\theta_{s+1}).
 \end{aligned}\]
 
-  <p>The propagation matrices thus enter the curvature of the future loss. The first term measures how loss responds to the spread in final parameters. The second captures the shift in their mean caused by nonlinear updates: a mean-zero perturbation need not remain mean-zero after nonlinear propagation. Both contribute at second order, so both must be retained.</p>
+    <p>The propagation matrices thus enter the curvature of the future loss. The first term measures how loss responds to the spread in final parameters. The second captures the shift in their mean caused by nonlinear updates: a mean-zero perturbation need not remain mean-zero after nonlinear propagation. Both contribute at second order, so both must be retained.</p>
 
-  <p>Return to the actual SGD trajectory and define \(\theta_s^+=D_s(\theta_s)\), the state after the full-gradient part of update \(s\). Since \(\theta_{s+1}=\theta_s^+ +h_s\), a conditional Taylor expansion gives</p>
+    <p>Return to the actual SGD trajectory and define \(\theta_s^+=D_s(\theta_s)\), the state after the full-gradient part of update \(s\). Since \(\theta_{s+1}=\theta_s^+ +h_s\), a conditional Taylor expansion gives</p>
 
 \[\begin{aligned}
 &amp;\mathbb E_s\!\left[G_{n,s+1}(\theta_s^+ +h_s)-G_{n,s+1}(\theta_s^+)\right]\\
@@ -356,9 +393,9 @@ h_s^{\!\top}\nabla^2G_{n,s+1}(\theta_s^+)h_s\right]
 +O\!\left(\eta_s^3\mathbb E_s\|\xi_s\|^3\right).
 \end{aligned}\]
 
-  <p>The linear term vanishes because \(\mathbb E_s[h_s]=0\), and the second equality uses \(\mathbb E_s[h_sh_s^{\top}]=\eta_s^2\Sigma(\theta_s)/B_s\). The higher-order remainder is controlled by third derivatives of the future loss along the segment from \(\theta_s^+\) to \(\theta_s^+ +h_s\).</p>
+    <p>The linear term vanishes because \(\mathbb E_s[h_s]=0\), and the second equality uses \(\mathbb E_s[h_sh_s^{\top}]=\eta_s^2\Sigma(\theta_s)/B_s\). The higher-order remainder is controlled by third derivatives of the future loss along the segment from \(\theta_s^+\) to \(\theta_s^+ +h_s\).</p>
 
-  <p><strong>4. Adding the effects of all updates.</strong> A telescoping sum cancels the intermediate future-loss values, leaving the difference between the final SGD loss and the noise-free baseline:</p>
+    <p><strong>4. Adding the effects of all updates.</strong> A telescoping sum cancels the intermediate future-loss values, leaving the difference between the final SGD loss and the noise-free baseline:</p>
 
 \[\begin{aligned}
 L_{\mathrm{val}}(\theta_n)-G_{n,0}(\theta_0)
@@ -368,7 +405,7 @@ G_{n,s+1}(\theta_s^+ +h_s)-G_{n,s+1}(\theta_s^+)
 \right].
 \end{aligned}\]
 
-  <p>Taking expectations, define the noise-free baseline \(F(n)=G_{n,0}(\theta_0)\) and the response coefficient</p>
+    <p>Taking expectations, define the noise-free baseline \(F(n)=G_{n,0}(\theta_0)\) and the response coefficient</p>
 
 \[K(n,s)
 :=\frac12\mathbb E\!\left[
@@ -376,34 +413,28 @@ G_{n,s+1}(\theta_s^+ +h_s)-G_{n,s+1}(\theta_s^+)
 \Sigma(\theta_s)\nabla^2G_{n,s+1}(D_s(\theta_s))
 \right)\right].\]
 
-  <p>Let \(\mathcal E_n\) collect the expected higher-order remainders over all updates. Inserting the expansion from step 3 gives</p>
+    <p>Let \(\mathcal E_n\) collect the expected higher-order remainders over all updates. Inserting the expansion from step 3 gives</p>
 
 \[\mathbb E L_{\mathrm{val}}(\theta_n)
 =F(n)
 +\sum_{s&lt;n}\frac{\eta_s^2}{B_s}K(n,s)
 +\mathcal E_n.\]
 
-  <p>Earlier noise has not been removed from this calculation: \(\theta_s\) already depends on all preceding batches. The average defining \(K(n,s)\) therefore includes how earlier noise changes the state reached at update \(s\).</p>
+    <p>Earlier noise has not been removed from this calculation: \(\theta_s\) already depends on all preceding batches. The average defining \(K(n,s)\) therefore includes how earlier noise changes the state reached at update \(s\).</p>
 
-  <p><strong>5. The error left by the approximation.</strong> Let \(M_{n,s}\) uniformly bound \(|\nabla^3G_{n,s+1}|\) along the Taylor segments, over the sampled histories under consideration. Then</p>
+    <p><strong>5. The error left by the approximation.</strong> Let \(M_{n,s}\) uniformly bound \(|\nabla^3G_{n,s+1}|\) along the Taylor segments, over the sampled histories under consideration. Then</p>
 
 \[|\mathcal E_n|
 \le\frac16\sum_{s&lt;n}
 M_{n,s}\eta_s^3\mathbb E\|\xi_s\|^3.\]
 
-  <p>Omitting \(\mathcal E_n\) gives the response approximation in the main text. At fixed horizon, scaling the sampling noise by \(\epsilon\) makes the retained contribution quadratic in \(\epsilon\) to leading order, while the remainder is \(O(\epsilon^3)\), under uniform derivative and third-moment bounds.</p>
+    <p>Omitting \(\mathcal E_n\) gives the response approximation in the main text. At fixed horizon, scaling the sampling noise by \(\epsilon\) makes the retained contribution quadratic in \(\epsilon\) to leading order, while the remainder is \(O(\epsilon^3)\), under uniform derivative and third-moment bounds.</p>
 
-  <p>The calculation tells us what \(K(n,s)\) measures: how noise added at update \(s\) affects loss at update \(n\), including the effects of the states reached during training. Describing how that response changes over time by a power law with a positive decay exponent requires further modeling. The next sections explain how the spectral model produces such a law and how the LLM experiments test whether it predicts loss under a new schedule.</p>
+    <p>The calculation tells us what \(K(n,s)\) measures: how noise added at update \(s\) affects loss at update \(n\), including the effects of the states reached during training. Describing how that response changes over time by a power law with a positive decay exponent requires further modeling. The next sections explain how the spectral model produces such a law and how the LLM experiments test whether it predicts loss under a new schedule.</p>
 
-</details>
+  </details>
 
-<p>In our Gaussian random feature model, the features are fixed, the output weights are trainable, and the loss is squared error. SGD’s expected squared prediction error relative to the noise-free target, \(R_t\), obeys the exact recurrence</p>
-
-\[R_t=F_t+\sum_{s&lt;t}K_{t,s}\bigl(R_s+\sigma^2\bigr).\]
-
-<p>\(F_t\) describes how the initial error propagates, while the history sum describes the accumulated effects of training noise. The remaining prediction error \(R_s\) at step \(s\) and the label-noise variance \(\sigma^2\) both contribute to the noise, and \(K_{t,s}\) describes its effect on loss at step \(t\).</p>
-
-<p><strong>Bias–variance gives another grouping of the same dynamics.</strong> Consider a target the model can represent, and assume label noise is independent of the input and has mean zero. Following the decomposition by error source in <a href="https://arxiv.org/html/2103.12692v3#S4.SS2">Zou et al. (2021)</a>, write \(B_t\) for the error from clean-label SGD and \(V_t\) for the error driven by label noise from zero initial error. Only in this comparison, \(B_t\) denotes bias rather than batch size. At every step,</p>
+  <p><strong>Bias–variance gives another grouping of the same dynamics.</strong> Consider a target the model can represent, and assume label noise is independent of the input and has mean zero. Following the decomposition by error source in <a href="https://arxiv.org/html/2103.12692v3#S4.SS2">Zou et al. (2021)</a>, write \(B_t\) for the error from clean-label SGD and \(V_t\) for the error driven by label noise from zero initial error. Only in this comparison, \(B_t\) denotes bias rather than batch size. At every step,</p>
 
 \[\begin{aligned}
 R_t
@@ -413,63 +444,51 @@ R_t
 +\underbrace{\sum_{s&lt;t}K_{t,s}(B_s+V_s+\sigma^2)}_{\text{memory}}.
 \end{aligned}\]
 
-<p>The first line separates error sources: the initial error and its sampling effects, or label noise and its subsequent effects. The second separates forcing from the accumulated effects of history. In particular, \(\sum_{s&lt;t}K_{t,s}B_s\) belongs to bias in the first line and memory in the second. Clean labels make \(V_t=0\), but do not remove this part of the memory term. The two decompositions group the same effects differently; memory is not the same as label-noise variance.</p>
+  <p>The first line separates error sources: the initial error and its sampling effects, or label noise and its subsequent effects. The second separates forcing from the accumulated effects of history. In particular, \(\sum_{s&lt;t}K_{t,s}B_s\) belongs to bias in the first line and memory in the second. Clean labels make \(V_t=0\), but do not remove this part of the memory term. The two decompositions group the same effects differently; memory is not the same as label-noise variance.</p>
 
-<details>
-  <summary><strong>Derivation: relating bias–variance to forcing–memory</strong></summary>
+  <details>
+    <summary><strong>Derivation: relating bias–variance to forcing–memory</strong></summary>
 
-  <p>Use the Gaussian random feature model, realizable target, and label-noise assumptions from the main text, fixing the features, input distribution, and predetermined learning-rate and batch-size schedules. Here \(K_{t,s}\) does not depend on the initial error or label-noise variance, so the following two processes use the same kernel.</p>
+    <p>Use the Gaussian random feature model, realizable target, and label-noise assumptions from the main text, fixing the features, input distribution, and predetermined learning-rate and batch-size schedules. Here \(K_{t,s}\) does not depend on the initial error or label-noise variance, so the following two processes use the same kernel.</p>
 
-  <p><strong>1. Remove label noise and retain minibatch sampling.</strong> Keep the original initialization and set \(\sigma^2=0\). The Volterra equation gives the error of clean-label SGD:</p>
+    <p><strong>1. Remove label noise and retain minibatch sampling.</strong> Keep the original initialization and set \(\sigma^2=0\). The Volterra equation gives the error of clean-label SGD:</p>
 
 \[B_t=F_t+\sum_{s&lt;t}K_{t,s}B_s.\]
 
-  <p>Source bias therefore includes the sampling effects of clean-label training as well as \(F_t\).</p>
+    <p>Source bias therefore includes the sampling effects of clean-label training as well as \(F_t\).</p>
 
-  <p><strong>2. Remove the initial error and retain label noise.</strong> Starting from zero initial prediction error makes the forcing term zero, giving</p>
+    <p><strong>2. Remove the initial error and retain label noise.</strong> Starting from zero initial prediction error makes the forcing term zero, giving</p>
 
 \[V_t=\sum_{s&lt;t}K_{t,s}(V_s+\sigma^2).\]
 
-  <p>Zero initial error means that the model already makes the correct noise-free predictions at the start of training; it does not mean initializing the parameters to zero. This process isolates label noise and its subsequent effects.</p>
+    <p>Zero initial error means that the model already makes the correct noise-free predictions at the start of training; it does not mean initializing the parameters to zero. This process isolates label noise and its subsequent effects.</p>
 
-  <p><strong>3. Add the two recurrences.</strong> This gives</p>
+    <p><strong>3. Add the two recurrences.</strong> This gives</p>
 
 \[B_t+V_t
 =F_t+\sum_{s&lt;t}K_{t,s}(B_s+V_s+\sigma^2).\]
 
-  <p>This is the same recurrence as for \(R_t\). Since \(B_0=R_0\), \(V_0=0\), and each step depends only on earlier times, induction gives \(R_t=B_t+V_t\). Substituting the expression for \(B_t\) yields the two groupings in the main text.</p>
+    <p>This is the same recurrence as for \(R_t\). Since \(B_0=R_0\), \(V_0=0\), and each step depends only on earlier times, induction gives \(R_t=B_t+V_t\). Substituting the expression for \(B_t\) yields the two groupings in the main text.</p>
+
+  </details>
 
 </details>
 
-<p>These decompositions identify the effects that contribute to loss, but do not yet explain how they decay over time. To understand where power laws come from, we need to look at how quickly error fades in each direction.</p>
+<h2 id="where-power-law-decay-comes-from">How can exponentially decaying directions add up to a power law?</h2>
 
-<h3 id="different-directions-learn-at-different-speeds">How curvature sets error-decay rates</h3>
+<p><span id="different-directions-learn-at-different-speeds"></span></p>
 
-<p>Continue with the model \(f_a(x)=a^\top\phi(x)\), with fixed features \(\phi\) and trainable weights \(a\). We can explicitly calculate how quickly errors fade in each direction, as in the compute-optimal scaling analysis of <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/1dccfc3ee01871d05e33457c61037d59-Abstract-Conference.html">Paquette et al. (2024)</a>.</p>
-
-<p>These differences in speed are visible in the loss landscape: its curvature can vary across Hessian eigenvector directions. The left panel below sketches a quadratic loss, with a steep blue direction and a flatter orange direction.</p>
+<p>Consider the existing error before introducing any new noise. In a quadratic loss, each direction of curvature has its own learning speed. For the same parameter error, a steep direction produces a larger gradient and the error shrinks faster, provided the step size is small and stable. A flat direction takes longer.</p>
 
 <figure id="fast-slow-landscape" class="research-interactive-figure curvature-landscape" data-curvature-landscape="" data-lang="en">
   <a class="curvature-landscape__fallback" href="./assets/images/fast-slow-landscape.png" aria-label="Enlarge the landscape illustration of fast and slow directions">
     <img src="./assets/images/fast-slow-landscape.png" alt="Left: a steep blue cross-section and a flatter orange cross-section of the same quadratic loss landscape. Right: the two directions at the same scale, starting from the same parameter error and taking four full-gradient updates at the same learning rate. The error shrinks much more in the blue direction than in the orange direction." width="2271" height="1091" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;" />
   </a>
   <div class="curvature-landscape__interactive" hidden=""></div>
-  <figcaption><strong>The same step size removes a larger fraction of error in the steeper direction.</strong> <span class="curvature-landscape__interactive-note">Thick colored paths show completed updates; open circles mark the starting points.</span></figcaption>
+  <figcaption><strong>Figure 2. The same step size removes a larger fraction of error in the steeper direction.</strong> <span class="curvature-landscape__interactive-note">Thick colored paths show completed updates; open circles mark the starting points.</span></figcaption>
 </figure>
 
-<p>The right panel places both cross-sections on the same axes: parameter error horizontally and the direction’s contribution to loss vertically. Both start with the same parameter error and use the same learning rate. Advance the updates to see the blue direction approach the minimum much faster than the orange direction.</p>
-
-<p>To see why, write the parameter error in direction \(j\) as \(\rho_j\) and its Hessian eigenvalue as \(\lambda_j\). Its loss contribution is \(\frac12\lambda_j\rho_j^2\), and its gradient component is \(\lambda_j\rho_j\). For the same parameter error, a larger positive eigenvalue means a steeper landscape and a larger gradient. At the same sufficiently small learning rate, each update therefore removes a larger fraction of the error. We call directions where errors fade quickly “fast directions,” and those where errors fade slowly “slow directions.”</p>
-
-<p>Let \(\rho_{j,t}\) denote the parameter error in this direction at step \(t\). Repeated full-gradient updates give, under the small-step approximation,</p>
-
-\[\rho_{j,t}\approx\rho_{j,0}e^{-\lambda_jT_t},
-\qquad
-T_t=\sum_{s&lt;t}\eta_s.\]
-
-<p>The clock \(T_t\) is <strong>intrinsic time</strong>. Reducing a direction’s error by a fixed factor takes intrinsic time proportional to \(1/\lambda_j\).</p>
-
-<p>Loss adds up weighted squared errors across directions. A slow direction contributes little if there was almost no error there to begin with. Learning speed and importance to the loss are different things.</p>
+<p>Write \(\lambda\) for a direction’s curvature and \(T_t=\sum_{s&lt;t}\eta_s\) for <strong>intrinsic time</strong>, the learning rate accumulated over the updates. A small full-gradient step multiplies the error by \(1-\eta_t\lambda\), so by time \(T\) its squared error has decayed approximately as \(\exp(-2\lambda T)\). In Figure 2, advance both directions through the same updates and watch how much error remains in each.</p>
 
 <details>
   <summary><strong>Derivation: how curvature sets error-decay rates</strong></summary>
@@ -538,11 +557,48 @@ t_{\mathrm{learn},j}\asymp\frac1{\eta\lambda_j}.\]
 
 </details>
 
-<h3 id="when-do-these-learning-speeds-produce-a-power-law">How exponential decays add up to a power law</h3>
+<p><span id="when-do-these-learning-speeds-produce-a-power-law"></span></p>
 
-<p>Under a constant, stable schedule, each direction’s contribution decays approximately as \(e^{-2\lambda T}\). By time \(T\), contributions from large-eigenvalue directions have faded substantially, so the remaining response depends mainly on the cumulative weight of eigenvalues near and below \(1/T\).</p>
+<p>At intrinsic time \(T\), directions with \(\lambda\gg 1/T\) have lost most of their initial error, while directions with \(\lambda\lesssim1/T\) still contribute. The threshold moves toward zero with training. How much weight remains in directions below it? If the cumulative weight below a small eigenvalue \(x\) is proportional to \(x^q\), the response left at time \(T\) scales as \(T^{-q}\). Many exponential decays can therefore add up to a power law.</p>
 
-<p>In our random-feature model, we can write these cumulative weights explicitly for forcing and the response to a single noise injection. The fixed features are \(\phi(x)=W^\top x\), the noiseless target is \(x^\top\theta^\star\), and the input covariance is \(\Lambda\). Let \(\widehat\lambda_j,\widehat u_j\) be the eigenvalues and unit eigenvectors of \(\Lambda^{1/2}WW^\top\Lambda^{1/2}\). Starting from zero output weights, the two cumulative weights are</p>
+<p>For forcing, the weight of a slow direction is the energy the target places there. For the response to a single noise injection, the relevant spectral weight in our model is the squared eigenvalue. A direction that carries almost no initial signal can still carry error from a stochastic update.</p>
+
+<figure id="spectral-response-explorer" class="spectral-response research-interactive-figure" data-spectral-response="" data-src="./assets/data/spectral-response.json?v=response-hues" data-lang="en">
+  <img class="spectral-response__fallback" src="./assets/images/spectral-response-static.svg?v=response-hues" alt="32 color-coded groups of spectral contributions add up to the single-injection memory response, with their remaining weights shown at T = 10." loading="lazy" decoding="async" />
+  <div class="spectral-response__interactive" hidden=""></div>
+  <figcaption class="spectral-response__fallback-note">Diagonal theoretical example with \(W=I\), \(\lambda_j=j^{-0.8}\), \(\theta_j^\star=j^{-0.7}\), and 262,144 directions, in the small-step limit. Both responses are normalized to start at one; memory is the response to a single injection.</figcaption>
+</figure>
+
+<table>
+  <tbody>
+    <tr>
+      <td>In Figure 3 we use eigenvalues \(\lambda_j=j^{-0.8}\) and target coefficients with \(</td>
+      <td>\theta_j^\star</td>
+      <td>^2\propto e^{-j}\). Forcing decays faster than every inverse power because there is so little target energy in the slow directions. The single-injection response still has a \(T^{-3/4}\) tail. Small-batch SGD enters a memory-controlled power-law regime in the window shown; the risk curve averages 20 runs.</td>
+    </tr>
+  </tbody>
+</table>
+
+<figure id="rapid-target-explorer" class="rapid-target research-interactive-figure" data-rapid-target="" data-src="./assets/data/rapid-target-response.json?v=20261126" data-lang="en">
+  <div class="rapid-target__fallback">
+    <img src="./assets/images/main-fig2-forcing.png" alt="Target-weighted forcing decaying faster than every inverse power." />
+    <img src="./assets/images/main-fig2-memory.png" alt="The memory of a single noise injection following a three-quarter power-law tail." />
+    <img src="./assets/images/main-fig2-loss.png" alt="Small-batch SGD risk crossing into the memory-controlled power-law tail." />
+  </div>
+  <div class="rapid-target__interactive" hidden=""></div>
+  <figcaption><strong>Figure 3. The weighted mass explains each response’s decay.</strong> Forcing and its weighted mass fall rapidly; the single-injection response and its weighted mass retain a tail close to \(T^{-3/4}\), which SGD loss eventually follows.</figcaption>
+</figure>
+
+<p class="research-takeaway" id="loss-slope-takeaway">The same slope in a measured loss curve can come from slowly fading target error or from the lingering effects of past noise. The slope alone cannot identify which process produced it.</p>
+
+<p>A power law can also end. If there are only finitely many positive eigenvalues, even the slowest positive mode eventually decays exponentially. A spectrum that has scale structure only over a finite range can produce a power law over the corresponding window in time.</p>
+
+<p>Our theorem makes the moving-threshold intuition precise. In the paper’s large-width, long-time limit and under its spectral-window assumptions, each component has a power-law tail <strong>if and only if</strong> its own cumulative low-eigenvalue weight has the corresponding asymptotic form. This applies separately to learnable forcing and single-injection memory. Total loss also includes the accumulation of disturbances and their feedback.</p>
+
+<details>
+  <summary>The two cumulative spectral weights and the precise quantities in the power-law criterion</summary>
+
+  <p>In our random-feature model, we can write these cumulative weights explicitly for forcing and the response to a single noise injection. The fixed features are \(\phi(x)=W^\top x\), the noiseless target is \(x^\top\theta^\star\), and the input covariance is \(\Lambda\). Let \(\widehat\lambda_j,\widehat u_j\) be the eigenvalues and unit eigenvectors of \(\Lambda^{1/2}WW^\top\Lambda^{1/2}\). Starting from zero output weights, the two cumulative weights are</p>
 
 \[\begin{aligned}
 \nu_W^{\mathcal F}((0,x])
@@ -552,9 +608,9 @@ t_{\mathrm{learn},j}\asymp\frac1{\eta\lambda_j}.\]
 &amp;=\sum_{0&lt;\widehat\lambda_j\le x}\widehat\lambda_j^2.
 \end{aligned}\]
 
-<p>The first line adds up the target energy in these directions; the second adds up the weights of a single-injection memory response. When these totals follow power laws near small eigenvalues, denote their positive exponents by \(q_{\mathcal F}\) and \(q_{\mathcal K}\), respectively.</p>
+  <p>The first line adds up the target energy in these directions; the second adds up the weights of a single-injection memory response. When these totals follow power laws near small eigenvalues, denote their positive exponents by \(q_{\mathcal F}\) and \(q_{\mathcal K}\), respectively.</p>
 
-<p>Our theory shows that, in the paper’s large-width, long-time limit and under its spectral-window conditions, forcing and the single-injection memory response decay as power laws if and only if their respective cumulative spectral weights have the corresponding power-law forms. Schematically,</p>
+  <p>Our theory shows that, in the paper’s large-width, long-time limit and under its spectral-window conditions, forcing and the single-injection memory response decay as power laws if and only if their respective cumulative spectral weights have the corresponding power-law forms. Schematically,</p>
 
 \[\begin{aligned}
 \nu_W^{\mathcal F}((0,x])\propto x^{q_{\mathcal F}}
@@ -565,35 +621,11 @@ F_{W,&gt;0}(T)\propto T^{-q_{\mathcal F}},\\
 \frac{B}{\eta^2}K_W(T)\propto T^{-q_{\mathcal K}}.
 \end{aligned}\]
 
-<p>Here \(F_{W,&gt;0}\) is the part of forcing above the loss floor, and \(K_W\) is the single-injection memory kernel under a constant schedule. Multiplying by \(B/\eta^2\) removes the noise-injection scale. For the single-injection memory response, \(T\) is the intrinsic time elapsed since injection.</p>
+  <p>Here \(F_{W,&gt;0}\) is the part of forcing above the loss floor, and \(K_W\) is the single-injection memory kernel under a constant schedule. Multiplying by \(B/\eta^2\) removes the noise-injection scale. For the single-injection memory response, \(T\) is the intrinsic time elapsed since injection.</p>
 
-<p>The intuition is that cumulative weight varies as a power of the threshold, while training lowers that threshold to roughly \(1/T\). The same exponent then appears in the decay over time. For a finite model, this power law can hold over a long intermediate time window without continuing indefinitely.</p>
+  <p>The intuition is that cumulative weight varies as a power of the threshold, while training lowers that threshold to roughly \(1/T\). The same exponent then appears in the decay over time. For a finite model, this power law can hold over a long intermediate time window without continuing indefinitely.</p>
 
-<p>The figure below shows how exponential decays across directions add up to forcing or a single-injection memory response.</p>
-
-<figure id="spectral-response-explorer" class="spectral-response research-interactive-figure" data-spectral-response="" data-src="./assets/data/spectral-response.json?v=response-hues" data-lang="en">
-  <img class="spectral-response__fallback" src="./assets/images/spectral-response-static.svg?v=response-hues" alt="32 color-coded groups of spectral contributions add up to the single-injection memory response, with their remaining weights shown at T = 10." loading="lazy" decoding="async" />
-  <div class="spectral-response__interactive" hidden=""></div>
-  <figcaption class="spectral-response__fallback-note">Diagonal theoretical example with \(W=I\), \(\lambda_j=j^{-0.8}\), \(\theta_j^\star=j^{-0.7}\), and 262,144 directions, in the small-step limit. Both responses are normalized to start at one; memory is the response to a single injection.</figcaption>
-</figure>
-
-<p>The experiment below uses the same spectral decay,</p>
-
-\[\lambda_j=j^{-0.8}.\]
-
-<p>but changes the target to rapidly decaying coefficients, \(\lvert\theta_j^\star\rvert^2\propto e^{-j}\). Directions with smaller eigenvalues therefore carry less of the target. Errors fade slowly in those directions, but there is almost no initial signal to learn there; minibatch sampling can still introduce errors.</p>
-
-<figure id="rapid-target-explorer" class="rapid-target research-interactive-figure" data-rapid-target="" data-src="./assets/data/rapid-target-response.json?v=20261126" data-lang="en">
-  <div class="rapid-target__fallback">
-    <img src="./assets/images/main-fig2-forcing.png" alt="Target-weighted forcing decaying faster than every inverse power." />
-    <img src="./assets/images/main-fig2-memory.png" alt="The memory of a single noise injection following a three-quarter power-law tail." />
-    <img src="./assets/images/main-fig2-loss.png" alt="Small-batch SGD risk crossing into the memory-controlled power-law tail." />
-  </div>
-  <div class="rapid-target__interactive" hidden=""></div>
-  <figcaption><strong>The weighted mass explains each response’s decay.</strong> Forcing and its weighted mass fall rapidly; the single-injection response and its weighted mass retain a tail close to \(T^{-3/4}\), which SGD loss eventually follows.</figcaption>
-</figure>
-
-<p>The loss panel shows how these two contributions shape actual SGD loss: the early decline largely follows forcing, before entering a power-law regime controlled by the history of sampling noise. <strong>The same eigenvalues do not require forcing and memory to follow the same decay law.</strong></p>
+</details>
 
 <details id="spectral-examples-details">
   <summary>More examples: when power laws hold and when they do not</summary>
@@ -620,15 +652,43 @@ F_{W,&gt;0}(T)\propto T^{-q_{\mathcal F}},\\
 
 </details>
 
-<p class="research-takeaway" id="loss-slope-takeaway">A power-law exponent tells us how quickly loss falls, but cannot by itself tell us where the remaining error comes from. Both slowly fading initial error and the lasting effects of training noise can produce power-law tails. Interpreting a learning curve requires separating these contributions, beyond fitting the exponent of their sum.</p>
+<h2 id="how-data-and-schedules-change-loss">Two quantities control learning progress and noise injection</h2>
 
-<p>The equivalences above apply separately to forcing and the single-injection memory response; they do not directly give the exponent of total loss. Recovering the full SGD loss curve also requires accumulating the effects of successive noise injections.</p>
+<p>Return to plain SGD. Each update advances intrinsic time by \(\eta_t\) and injects variance at scale \(\eta_t^2/B_t\). Divide the second quantity by the first to get the noise injected per unit of learning progress:</p>
 
-<h2 id="how-data-and-schedules-change-loss">2. How data and training schedules change loss</h2>
+<p>$
+T_t=\sum_{s&lt;t}\eta_s,\qquad r_t=\frac{B_t}{\eta_t},
+\qquad \frac{\eta_t^2/B_t}{\eta_t}=\frac{1}{r_t}.
+$</p>
 
-<h3 id="three-kinds-of-memory">How noise effects decay and accumulate</h3>
+<p>At fixed batch size, a lower learning rate reduces noise per unit of intrinsic time. At fixed learning rate, a larger batch does the same. This connection underlies work on batch-size scaling and functional scaling laws. <a href="https://arxiv.org/abs/1711.00489">Smith et al. (2018)</a> · <a href="https://arxiv.org/abs/2509.19189">Li et al. (2025)</a></p>
 
-<p>In intrinsic time, write \(k(v)\) for the normalized memory response after a delay \(v\): for the constant reference schedule, \(k(T)=(B/\eta^2)K_W(T)\). The noise-injection strength is supplied separately. To isolate the response itself, first consider a reference setting with the same noise strength injected per unit of intrinsic time. If \(k(v)\asymp(1+v)^{-q_{\mathcal K}}\), the accumulated effects of these injections by time \(T\) have order</p>
+<p>What must match is the <strong>whole ratio path</strong> \(r(T)\). Two schedules can finish at the same batch size and learning rate yet leave different losses if they injected different amounts of noise earlier. Write \(k(v)\) for the response that remains an intrinsic time \(v\) after one injection. The accumulated effect has the form</p>
+
+<p>$
+\int_0^T \frac{\text{noise source at }u}{r(u)}\,k(T-u)\,\mathrm du.
+$</p>
+
+<p>Under the paper’s stability and propagation conditions, this structure follows from the dynamics of the random-feature model. For an LLM it motivates an approximation whose accuracy we can measure.</p>
+
+<details>
+  <summary>How the history integral enters the random-feature risk</summary>
+
+\[R(T)\asymp
+F(T)+
+\int_0^T
+\frac{F(u)+\sigma^2}{r(u)}
+\,k(T-u)\,\mathrm du.\]
+
+  <p>Here \(R\) is prediction risk, and \(F\) is the forcing term in the random-feature model, including the loss floor due to finite width; \(\asymp\) allows multiplicative constants.</p>
+
+  <p>For a past time \(u\), \(F(u)+\sigma^2\) represents the noise sources supplied by remaining prediction error and label noise in this scaling relation. Dividing by \(r(u)\) lets the schedule adjust the injection strength per unit of intrinsic time; multiplying by \(k(T-u)\) gives its contribution at the endpoint \(T\). Even without label noise, remaining prediction error still generates minibatch noise, so the integral does not vanish when \(\sigma^2=0\).</p>
+
+</details>
+
+<h3 id="three-kinds-of-memory">How does the lifetime of a disturbance constrain the schedule?</h3>
+
+<p>Suppose the response to one disturbance decays as \(k(v)\asymp(1+v)^{-q_{\mathcal K}}\). To see the significance of the exponent, imagine injecting noise at constant strength per unit of intrinsic time. How much of it is still present at \(T\)?</p>
 
 \[\int_0^T k(v)\,\mathrm dv
 \asymp
@@ -638,38 +698,40 @@ T^{1-q_{\mathcal K}}, &amp; 0&lt;q_{\mathcal K}&lt;1 \quad(\mathrm{LM}),\\
 1, &amp; q_{\mathcal K}&gt;1 \quad(\mathrm{IM}).
 \end{cases}\]
 
-<ul>
-  <li><strong>Long memory (LM):</strong> Each response fades, but too slowly for the accumulated response to settle under continuing injections. The previous section’s \(q_{\mathcal K}=3/4\) belongs here: equally strong injections yield an accumulated response that grows as \(T^{1/4}\).</li>
-  <li><strong>Integrable memory (IM):</strong> Each response fades fast enough for the accumulated response to approach a finite value even as injections continue.</li>
-</ul>
+<p>For <strong>long memory</strong> (LM), the individual disturbances fade slowly enough that their cumulative effect keeps growing. For <strong>integrable memory</strong> (IM), their cumulative effect stays finite. The boundary \(q_{\mathcal K}=1\) gives logarithmic growth.</p>
 
-<p>At the boundary \(q_{\mathcal K}=1\), the accumulated response grows logarithmically.</p>
-
-<p>To compare responses across different data and targets, now let the target coefficients decay as a power law too:</p>
-
-\[\lambda_j=j^{-2\alpha},
-\qquad
-|\theta_j^\star|=j^{-\beta}.\]
-
-<p>Here \(\lambda_j\) are ordered data-covariance eigenvalues and \(\theta_j^\star\) the corresponding target coefficients. Larger \(\alpha\) steepens the spectrum; larger \(\beta\) reduces target weight in slow directions.</p>
-
-<p>In the LM/IM region with finite target energy, the cumulative spectral-weight criterion from the previous section gives the exponents of target-dependent forcing and the single-injection memory response:</p>
-
-\[q_{\mathcal F}=\frac{2\alpha+2\beta-1}{2\alpha},
-\qquad
-q_{\mathcal K}=2-\frac{1}{2\alpha}.\]
-
-<p>When the spectrum decays more slowly, with \(0&lt;\alpha&lt;1/4\), the single-injection memory weights \(\lambda_j^2\), summed over the many small-eigenvalue directions, still grow with model width. Width then affects the memory response itself, as well as when a power law ends. This is <strong>finite bulk (FB)</strong>: a width-independent positive decay exponent alone cannot describe it.</p>
-
-<p>The explorer below uses the same decaying injection factor in every region. Start by switching between LM₁ and IM₁: their forcing curves are identical, so the change in loss comes from how long noise effects persist.</p>
+<p>For some more slowly decaying spectra, the total weight of the memory response depends explicitly on the width of the representation. This gives the <strong>finite-bulk</strong> (FB) regimes, which require separate treatment. Comparing the decay of forcing, its integrability, and the decay of memory gives three LM regimes, three IM regimes, and two FB regimes: the paper’s \(3+3(+2)\) map.</p>
 
 <figure class="phase-explorer research-interactive-figure" id="phase-explorer" data-phase-explorer="" data-map-source="./assets/images/phase-map-paper.svg" data-source="./assets/data/phase-explorer.json?v=20261126-paired" data-lang="en">
   <div class="phase-explorer__fallback">
     <img src="./assets/images/phase-explorer-static.svg" width="780" height="376" alt="Phase map and the LM1 example: loss is the sum of forcing and accumulated memory." loading="lazy" />
   </div>
   <div class="phase-explorer__interactive" hidden=""></div>
-  <figcaption><strong>How the response shapes loss.</strong> An idealized surrogate with matched amplitudes, noise level, and injection factor across regions. The loss view shows \(R=F+M\); the response views show \(F\) and the single-injection kernel \(k\), or their time integrals.</figcaption>
+  <figcaption><strong>Figure 4. How the response shapes loss.</strong> An idealized surrogate with matched amplitudes, noise level, and injection factor across regions. The loss view shows \(R=F+M\); the response views show \(F\) and the single-injection kernel \(k\), or their time integrals.</figcaption>
 </figure>
+
+<p>Figure 4 organizes these behaviors by what a schedule encounters: how quickly the target error fades and how long an injected disturbance lasts. Different underlying spectra or targets can produce similar response exponents. The red band on the response map marks the effective coordinates fitted to LLM loss. Inferring a spectrum from those two coordinates alone would require additional information.</p>
+
+<details>
+  <summary>From a power-law spectrum and target to the response exponents</summary>
+
+  <p>To compare responses across different data and targets, now let the target coefficients decay as a power law too:</p>
+
+\[\lambda_j=j^{-2\alpha},
+\qquad
+|\theta_j^\star|=j^{-\beta}.\]
+
+  <p>Here \(\lambda_j\) are ordered data-covariance eigenvalues and \(\theta_j^\star\) the corresponding target coefficients. Larger \(\alpha\) steepens the spectrum; larger \(\beta\) reduces target weight in slow directions.</p>
+
+  <p>In the LM/IM region with finite target energy, the cumulative spectral-weight criterion from the previous section gives the exponents of target-dependent forcing and the single-injection memory response:</p>
+
+\[q_{\mathcal F}=\frac{2\alpha+2\beta-1}{2\alpha},
+\qquad
+q_{\mathcal K}=2-\frac{1}{2\alpha}.\]
+
+  <p>When the spectrum decays more slowly, with \(0&lt;\alpha&lt;1/4\), the single-injection memory weights \(\lambda_j^2\), summed over the many small-eigenvalue directions, still grow with model width. Width then affects the memory response itself, as well as when a power law ends. This is <strong>finite bulk (FB)</strong>: a width-independent positive decay exponent alone cannot describe it.</p>
+
+</details>
 
 <details>
   <summary><strong>Model settings and the original phase diagrams</strong></summary>
@@ -697,80 +759,19 @@ R(T)=F(T)+\underbrace{\frac14\int_0^T k(T-u)\frac{R(u)+1}{(1+u)^2}\,\mathrm du}_
 
 </details>
 
-<p>This comparison holds the injection factor fixed; next we ask how learning rate and batch size can change it.</p>
+<h3 id="how-training-schedules-transform-the-response">Annealing reduces new noise while earlier noise persists</h3>
 
-<h3 id="how-training-schedules-transform-the-response">How learning rate and batch size change loss</h3>
+<p>If \(r(T)\) grows more rapidly late in training, the model injects less new noise. But a disturbance introduced early still has to decay according to \(k(T)\). In the paper’s power-law window, under the stated stability and propagation assumptions, the extra risk due to label noise relative to clean-label SGD under the <strong>same</strong> schedule cannot decay with an exponent larger than \(q_{\mathcal K}\). This bound is the <strong>memory ceiling</strong>.</p>
 
-<p>Changing the strength of noise injection can change the shape of a loss curve. In our multi-checkpoint 8-1-1 experiment, starting learning-rate decay from different checkpoints of the same training run produces a downward turn in loss at each stage.</p>
-
-<figure class="checkpoint-decay research-interactive-figure" id="checkpoint-decay" data-checkpoint-decay="" data-source="./assets/data/checkpoint-decay.json?v=20261126" data-adam-source="./assets/data/checkpoint-decay-adam.json?v=20261201" data-lang="en">
-  <div class="checkpoint-decay__fallback"><img src="./assets/images/checkpoint-decay-static.svg" width="780" height="480" alt="SGD validation loss and learning rate for four 8-1-1 branches of a 124M nanoGPT trained on OpenWebText." /></div>
-  <div class="checkpoint-decay__interactive" hidden=""></div>
-  <figcaption><strong>Learning-rate decay changes loss at different training stages.</strong> We trained a 124M nanoGPT on OpenWebText with SGD and Adam. Each optimizer branches from its own constant-LR run at the same four token counts. Select a checkpoint to compare losses as the learning rate drops.</figcaption>
-</figure>
-
-<details>
-  <summary>Experiment details</summary>
-
-  <p>Both runs use the same initialization, training tokens, batch size of 16, and validation set of 1,024 contexts. The peak learning rate is 0.1 for plain SGD and 0.0003 for Adam. The branches start at 0.65B, 1.30B, 2.60B, and 5.20B tokens. Each 8-1-1 schedule spends 80%, 10%, and 10% of its horizon at nominal fractions 1, 1/√10, and 1/10 of peak LR. The lower panel shows the executed segment means. In Both mode it divides each rate by that optimizer’s peak.</p>
-
-  <p>The overview starts at 0.4B tokens. The solid marker reads the measured branch loss. The hollow marker reads the nearest constant-LR observation at its own token count. Both constant-LR runs end at 5.20B. Drop since fork equals the branch loss at its checkpoint minus its current loss. <a href="./assets/data/checkpoint-decay.json">SGD observations and token grid</a> · <a href="./assets/data/checkpoint-decay-adam.json">Adam observations on the same grid</a>.</p>
-
-</details>
-
-<p>Why does taking smaller updates make loss fall faster? These downward turns look as though the model has begun to learn faster, but reducing the error caused by stochastic updates also lowers loss. If annealing helps, why can’t a more aggressive schedule keep making loss fall faster?</p>
-
-<p>To separate the two effects, start with plain SGD and return to intrinsic time. Lowering the learning rate both shortens the full-gradient update and reduces its noise; increasing batch size reduces noise without shortening that update. The relevant clock and batch-to-learning-rate ratio are</p>
-
-\[T_t=\sum_{s&lt;t}\eta_s,
-\qquad
-r_t=\frac{B_t}{\eta_t}.\]
-
-<p>An update advances the clock by \(\eta_t\) and injects variance at scale \(\eta_t^2/B_t\). Dividing by the time elapsed in that update gives the noise scale per unit of intrinsic time:</p>
-
-\[\frac{\eta_t^2/B_t}{\eta_t}
-=\frac{\eta_t}{B_t}
-=\frac{1}{r_t}.\]
-
-<p>\(T_t\) records how far the deterministic learning process described earlier has advanced, while \(1/r_t\) describes the noise scale per unit of progress. Writing \(r(T)\) for the ratio along this clock lets us separate the two effects.</p>
-
-<p>Smaller updates can still make loss fall faster for a while because existing errors fade while new noise keeps adding error. At fixed batch size, lowering the learning rate advances intrinsic time less per update, but also reduces the noise that offsets the decline in loss. If the benefit of noise reduction outweighs the cost of slower progress, loss can drop sharply. This offers one explanation for the 8-1-1 branches above, without implying that the model is learning the signal faster.</p>
-
-<p>This separation also appears in the functional scaling law (FSL) of <a href="https://arxiv.org/html/2509.19189v4#S3">Li et al. (2025)</a>: their kernel-regression theory uses intrinsic time to describe learning progress, the learning-rate-to-batch-size ratio to control noise injection, and a forgetting kernel to track its later effects on loss.</p>
-
-<p>This connects increasing batch size with decaying learning rate (<a href="https://arxiv.org/abs/1711.00489">Smith et al. (2018)</a>): both reduce noise per unit of intrinsic time. Since earlier noise can still affect loss, we must match the whole ratio path, not just its final value.</p>
-
-<p>The explorer kept one injection factor fixed across regions. We now let the schedule determine that envelope, while the kernel weights how much of each injection remains. Returning to the power-law random-feature model, under stable LM/IM schedules and accounting for noise feedback, prediction risk obeys the scaling relation</p>
-
-\[R(T)\asymp
-F(T)+
-\int_0^T
-\frac{F(u)+\sigma^2}{r(u)}
-\,k(T-u)\,\mathrm du.\]
-
-<p>Here \(R\) is prediction risk, and \(F\) is the forcing term in the random-feature model, including the loss floor due to finite width; \(\asymp\) allows multiplicative constants.</p>
-
-<p>For a past time \(u\), \(F(u)+\sigma^2\) represents the noise sources supplied by remaining prediction error and label noise in this scaling relation. Dividing by \(r(u)\) lets the schedule adjust the injection strength per unit of intrinsic time; multiplying by \(k(T-u)\) gives its contribution at the endpoint \(T\). Even without label noise, remaining prediction error still generates minibatch noise, so the integral does not vanish when \(\sigma^2=0\).</p>
-
-<p>Label noise adds loss relative to clean-label SGD under the same schedule. Within the power-law range above, even if later injections become very small, early noise still leaves a tail that decays as \(k(T)\sim T^{-q_{\mathcal K}}\). The decay exponent of the extra loss therefore cannot exceed \(q_{\mathcal K}\). This is the <strong>memory ceiling</strong>.</p>
-
-<p>More aggressive annealing does not guarantee ever-faster loss decay, for two reasons. First, suppressing new noise does not immediately remove earlier noise: the memory ceiling above limits the power-law exponent of this extra loss in intrinsic time, not the short-term rate of decline per token in the figure. Second, lowering the learning rate more aggressively also slows the clock. At fixed batch size and token budget, less intrinsic time accumulates, leaving less progress in both signal learning and the decay of earlier errors. Annealing can therefore reduce new errors, but it cannot bypass the decay of old ones; pushing it too far can slow that decay down.</p>
-
-<p>When both the individual memory response and ratio growth follow power laws, comparing the extra loss with the excess loss of clean-label SGD gives three outcomes:</p>
-
-<ul>
-  <li><strong>Destroy:</strong> the extra loss does not decay as a positive power.</li>
-  <li><strong>Change:</strong> the extra loss decays more slowly than the excess loss of clean-label SGD and sets a new exponent.</li>
-  <li><strong>Preserve:</strong> the extra loss decays at least as fast, leaving the clean-label SGD exponent unchanged.</li>
-</ul>
-
-<p>The diagram compares the clean-label SGD excess-loss exponent \(q_0\), describing decay above its floor as \(T^{-q_0}\), with the ratio-growth exponent \(\vartheta\), defined by \(r(T)\sim T^\vartheta\). Clean-label SGD still includes minibatch noise, so \(q_0\) generally differs from the forcing exponent \(q_{\mathcal F}\).</p>
+<p>A schedule can preserve the decay exponent of clean-label SGD if the extra risk decays at least as fast as the clean excess risk. A slower positive-power tail in the extra risk changes the observed exponent. If that extra risk fails to decay as a positive power, the original decay law breaks down. Clean-label SGD still contains minibatch noise, so its decay exponent generally differs from the forcing exponent.</p>
 
 <figure class="schedule-explorer research-interactive-figure" id="schedule-explorer" data-schedule-explorer="" data-map-source="./assets/images/schedule-map-paper.svg" data-lang="en">
   <div class="schedule-explorer__fallback"><img src="./assets/images/main-fig4-schedule-map.png" alt="Phase diagram showing when a schedule preserves, changes, or destroys the power law of clean-label SGD." style="display:block;width:min(100%,570px);height:auto;margin-inline:auto;" /></div>
   <div class="schedule-explorer__interactive" hidden=""></div>
   <figcaption><strong>Preserve, change, or destroy.</strong> Select a region or boundary for an example, or adjust the sliders. The loss curves are asymptotic illustrations.</figcaption>
 </figure>
+
+<p>At a fixed batch size and token budget, a more aggressive learning-rate decay also leaves less intrinsic time. The model may then make less progress on the signal, and earlier disturbances have less time to fade. Choosing a schedule means accounting for both effects.</p>
 
 <details>
   <summary>What is plotted</summary>
@@ -796,72 +797,79 @@ aT^{-q_{\mathcal K}}\!\left[1+q_{\mathcal K}\displaystyle\int_1^T u^{-\vartheta}
 
 </details>
 
-<p>Fix \(q_0\) and move horizontally to the right, increasing \(\vartheta\). If \(q_0&lt;q_{\mathcal K}\), we eventually cross from <strong>change</strong> into <strong>preserve</strong>: the extra loss now decays at least as fast as the excess loss of clean-label SGD. If \(q_0&gt;q_{\mathcal K}\), our horizontal line stays above the memory ceiling, no matter how far right we go. The extra loss has a decay exponent capped at \(q_{\mathcal K}\), so more aggressive noise suppression cannot recover the clean-label SGD exponent.</p>
+<h2 id="from-theory-to-llm-pretraining">Back to the language model: change the schedule to test the prediction</h2>
 
-<h2 id="from-theory-to-llm-pretraining">3. Tests in language and image models</h2>
+<p>We can now return to the checkpoint in the opening animation. If the response model captures something useful about real training, it should survive two interventions. First, keep the ratio path fixed and implement it in two different ways. Then change the path itself and see whether the response fitted on the old path predicts the new loss.</p>
 
-<p>The analysis above separated two effects of a schedule: intrinsic time records how far learning has progressed, and \(r(T)\) controls noise injection along the way. Are these quantities still useful for an LLM whose representations keep changing? We first compare different implementations of the same ratio path, then test whether changing that path lets us predict a new loss curve. Finally, we compare an image-classification fit with the input spectrum.</p>
+<h3 id="two-implementations-of-the-same-ratio-path">Can two implementations follow the same path?</h3>
 
-<h3 id="two-implementations-of-the-same-ratio-path">Lowering learning rate versus increasing batch size</h3>
+<p>We trained a 300M nanoGPT with plain SGD on 6.5B OpenWebText tokens. All runs share the first 80% of training and branch from the same checkpoint. In one run of each pair, batch size stays fixed while the learning rate changes. In the other, the learning rate stays fixed while batch size changes. Over groups of updates, both runs process the same amount of data, advance intrinsic time by the same amount, and match \(B/\eta\).</p>
 
-<p>We first compare two implementations of the same ratio path: we lower the learning rate at fixed batch size in one run and increase the batch size at fixed learning rate in another. We match their clocks and ratio paths.</p>
+<p>WSD and 8-1-1 give two distinct ratio paths. Over the final 20% of training, WSD reduces the learning rate gradually. The 8-1-1 schedule spends the last two tenths of training at two successively lower rates. Each path has a fixed-batch run and a fixed-learning-rate run.</p>
 
-<p>We made this comparison with a 300M LLM trained using plain SGD on 6.5B OpenWebText tokens. All runs share the first 80% of the token budget, then branch from the same checkpoint for the remaining 20%. In the fixed-batch runs, WSD lowers the learning rate gradually over that tail, while 8-1-1 uses two lower-rate stages of 10% each. If intrinsic time and the ratio path capture the main schedule effects, each learning-rate/batch-size pair should follow nearly the same loss curve.</p>
+<figure id="paired-ratio-paths" class="research-interactive-figure">
+  <div class="research-result-pair__panels">
+    <a class="research-result-pair__panel" href="./assets/images/training-clock-step.svg"><img src="./assets/images/training-clock-step.svg" alt="Paired fixed-batch and fixed-learning-rate validation curves separate against optimizer step." loading="lazy" /></a>
+    <a class="research-result-pair__panel" href="./assets/images/training-clock-intrinsic.svg"><img src="./assets/images/training-clock-intrinsic.svg" alt="On an intrinsic-time axis the two implementations of each ratio path nearly coincide." loading="lazy" /></a>
+  </div>
+  <figcaption><strong>Figure 5. One ratio path, two implementations.</strong> Compare the two blue WSD curves with each other, then the two orange 8-1-1 curves with each other. The <a href="#training-clock-animation">opening animation</a> switches between the two horizontal axes.</figcaption>
+</figure>
 
-<p>The opening interactive figure shows the result: each WSD pair and each 8-1-1 pair separates when plotted against optimizer step, but nearly coincides in intrinsic time. The two implementations need different numbers of updates to process the same data, so comparing them directly by step misaligns their training progress.</p>
+<p>Plotted against optimizer step, the two implementations of each path separate. In intrinsic time, they nearly coincide. The difference between WSD and 8-1-1 remains visible: in these runs, changing the path has a much larger effect on loss than changing which control implements it.</p>
 
-<p>Blue and orange do not collapse onto a single curve because WSD and 8-1-1 follow different \(r(T)\) paths. In these runs, the comparison shows that changing either learning rate or batch size can implement the same path and produce very similar loss responses.</p>
+<h3 id="fit-one-schedule-and-predict-another">When the path changes, can the same parameters predict the loss?</h3>
 
-<h3 id="fit-one-schedule-and-predict-another">Fit 8-1-1, predict WSD</h3>
+<p>For the second test we follow <a href="https://arxiv.org/abs/2509.19189">Li et al. (2025)</a>: fit one schedule and predict another. We make the noise injection depend directly on the joint ratio \(r(T)\), so the same formula can describe runs that change batch size at a fixed learning rate.</p>
 
-<p>Different implementations of the same path can align. The next question concerns differences between paths: can a response fitted to the two learning-rate drops in 8-1-1 predict loss under WSD’s gradual learning-rate decay?</p>
+<p>The surrogate has three parts: a loss floor, a declining baseline, and the surviving effects of past noise injections. Write the prediction as</p>
 
-<p>For LLM validation loss, we fit the component functions rather than use the random-feature model’s exact quantities. Our starting point is the practical seven-parameter FSL of <a href="https://arxiv.org/html/2509.19189v4#A2.SS2">Li et al. (2025)</a>, which they fitted on 8-1-1 to predict unseen WSD and cosine curves. We follow that fit-then-transfer protocol and adapt the parameterization: their fixed-batch surrogate describes the response to learning-rate drops, whereas ours weights noise injections directly by the inverse batch-to-learning-rate ratio. This gives a forcing–memory surrogate that also accommodates changing batch size at fixed learning rate:</p>
+<p>$
+\widehat L(T)=L_\infty+f(T)
++\int_0^T\frac{J(u)}{r(u)}\,k(T-u)\,\mathrm du,
+$</p>
 
-\[\widehat L(T)
-=L_\infty+A_{\mathcal F}(1+T)^{-q_{\mathcal F}}
-+\int_0^T
-\frac{A_0+A_1(1+u)^{-q_{\mathcal F}}}{r(u)}
-\bigl(1+c_{\mathcal K}(T-u)\bigr)^{-q_{\mathcal K}}
-\,\mathrm du.\]
+<p>where</p>
 
-<p>The formula follows the earlier structure, adding a baseline to the surviving effects of past noise injections:</p>
+<p>$
+\begin{aligned}
+ f(T)&amp;=A_{\mathcal F}(1+T)^{-q_{\mathcal F}},<br />
+ J(u)&amp;=A_0+A_1(1+u)^{-q_{\mathcal F}},<br />
+ k(v)&amp;=(1+c_{\mathcal K}v)^{-q_{\mathcal K}}.
+\end{aligned}
+$</p>
 
-<ul>
-  <li>\(L_\infty+A_{\mathcal F}(1+T)^{-q_{\mathcal F}}\) describes how the baseline falls toward its floor.</li>
-  <li>\(A_0+A_1(1+u)^{-q_{\mathcal F}}\) splits the noise source into a part that does not decline with time and a part that weakens during training. Dividing by \(r(u)\) gives the injection strength after adjustment by the schedule.</li>
-  <li>\(\bigl(1+c_{\mathcal K}(T-u)\bigr)^{-q_{\mathcal K}}\) describes how much of an injection at time \(u\) survives until \(T\). Here \(c_{\mathcal K}\) sets the time scale of the decay, while \(q_{\mathcal K}\) controls its long-time rate.</li>
-</ul>
+<p>The baseline \(f\) falls as intrinsic time advances. The noise source \(J\) has a constant part and a part that weakens during training, while \(k\) describes the lasting effect of one injection. The offsets by one keep these functions finite at time zero. All seven parameters are effective quantities fitted to loss over a finite window. The baseline is inferred from that fit, and the noise-source amplitudes can differ from the baseline amplitude.</p>
 
-<p>These components are fitted from loss curves. The baseline is not a separately measured noise-free trajectory, and the source amplitudes \(A_0,A_1\) are not fixed by \(L_\infty,A_{\mathcal F}\).</p>
+<p>For the paper’s main 300M test, we fix \(q_{\mathcal K}=1\) and fit the other six parameters to the raw fixed-batch 8-1-1 validation losses. We freeze the fit and supply the known WSD path. The model never sees WSD loss after the checkpoint when fitting.</p>
 
-<figure class="surrogate-parameters research-interactive-figure" id="surrogate-parameter-explorer" data-surrogate-parameters="" data-lang="en" data-src="./assets/data/surrogate-parameters.json?v=h3-a0-zero">
+<figure id="held-out-wsd-prediction" class="research-interactive-figure">
+  <div class="research-result-pair__panels research-transfer-panels">
+    <a class="research-result-pair__panel" href="./assets/images/main-fig5-fit.png"><img src="./assets/images/main-fig5-fit.png" alt="Measured 8-1-1 validation loss and the response model fitted on this trajectory." loading="lazy" /></a>
+    <a class="research-result-pair__panel" href="./assets/images/main-fig5-transfer.png"><img src="./assets/images/main-fig5-transfer.png" alt="WSD validation loss and a prediction using the frozen 8-1-1 fit." loading="lazy" /></a>
+    <a class="research-result-pair__panel" href="./assets/images/main-fig5-profile.png"><img src="./assets/images/main-fig5-profile.png" alt="Normalized WSD tail prediction error across candidate memory exponents." loading="lazy" /></a>
+  </div>
+  <figcaption><strong>Figure 6. Fitting, prediction, and sensitivity to the memory exponent.</strong> Left: the 8-1-1 fit. Center: prediction using the WSD schedule. Right: at each candidate memory exponent, refit the remaining parameters using only 8-1-1, then score WSD after the fork. Each error curve is normalized by its own minimum. The profile measures the sensitivity of prediction to the exponent.</figcaption>
+</figure>
+
+<p>The 8-1-1 fit has an RMSE of \(1.31\times10^{-3}\) nats/token. On the <strong>held-out fixed-batch WSD tail</strong>, the prediction RMSE is \(1.58\times10^{-3}\) nats/token. The second number answers the checkpoint question: it measures what happens when we change the training schedule and make a prediction with the original parameters.</p>
+
+<p class="research-takeaway" id="prediction-takeaway">This result supports the forcing–memory description as a predictive model in these runs. It leaves open what spectrum a trained LLM has and how its learned representation evolves during pretraining.</p>
+
+<p>The opening animation shows a complementary fit that also estimates \(q_{\mathcal K}\) on the 8-1-1 trajectory. The RMSE values above come from the fixed-exponent test in Figure 6.</p>
+
+<details>
+  <summary>Explore how the surrogate parameters and schedules change a 124M trajectory</summary>
+
+  <figure class="surrogate-parameters research-interactive-figure" id="surrogate-parameter-explorer" data-surrogate-parameters="" data-lang="en" data-src="./assets/data/surrogate-parameters.json?v=h3-a0-zero">
   <div class="surrogate-parameters__mount"></div>
   <figcaption><strong>How parameters and LR schedules shape the surrogate.</strong> Defaults come from the 6.5B-token 8-1-1 trajectory in our 124M OpenWebText multi-checkpoint SGD experiment, with A<sub>0</sub> fixed to zero. Its fit error is nearly unchanged from the seven-parameter free fit: a constant source is not needed to fit this trajectory well. The curves evaluate these parameters under ideal schedules. Switch between total loss, forcing (including the floor), and accumulated memory; the lower panel shows LR at the same step. Batch size is 16, and base LR starts at 0.1. The plot starts at step 1,000 but retains memory from step 0. In a single-schedule view, a dotted reference shows the initial fit when it differs from the selected curve. Slider marks indicate initial values.</figcaption>
 </figure>
 
-<p>For the opening interactive figure, we fit all seven parameters, including \(q_{\mathcal K}\), to validation loss from the fixed-batch 8-1-1 run. We then freeze every parameter and replace only the ratio path with WSD’s. No WSD loss after the branch point enters the fit.</p>
-
-<p>The surrogate captures the two stepwise drops of 8-1-1. With WSD’s ratio path, it predicts the gradually accelerating decline in the measured loss. The runs share a training prefix, so the test of prediction across schedules is the WSD tail after the branch point.</p>
-
-<p class="research-takeaway" id="prediction-takeaway">A learning-curve model should earn our confidence by predicting what happens when training changes.</p>
-
-<details>
-  <summary><strong>Experimental setup and surrogate fitting details</strong></summary>
-
-  <p><strong>Training and matching.</strong> The preliminary 30M experiment continued one well-trained plain-SGD checkpoint under eleven ratio paths, all ending at the same intrinsic time. In the 300M comparison, each learning-rate/batch-size pair matches data, intrinsic-time increments, and \(B/\eta\) over groups of updates.</p>
-
-  <p><strong>Surrogate parameters.</strong> The seven parameters are the loss floor \(L_\infty\), forcing amplitude \(A_{\mathcal F}\), source amplitudes \(A_0,A_1\), memory time-scale parameter \(c_{\mathcal K}\), and exponents \(q_{\mathcal F},q_{\mathcal K}\). The approximation separates the effective response as \(K(n,s)\approx J(T_s)k(T_n-T_s)\), where \(J\) is the source amplitude and \(k\) the propagation kernel.</p>
-
-  <p><strong>Fixed-exponent check.</strong> We also fix \(q_{\mathcal K}=1\) in the 300M experiment, motivated by the near-one free fits across datasets and model sizes reported in the next section. Fitting the other six parameters to the original, unsmoothed 8-1-1 measurements gives an RMSE of \(1.31\times10^{-3}\) nats/token. Freezing all parameters and replacing only the ratio path with WSD’s gives a prediction RMSE of \(1.58\times10^{-3}\) nats/token on its post-branch tail, which does not enter the fit. These errors belong to the fixed-exponent check; the opening interactive figure uses the free fit.</p>
-
-  <p><strong>Hybrid Muon.</strong> A short calibration selected a different clock and ratio for those runs: \(\widetilde T=\sum_t\eta_t^2\) and \(\widetilde r=B/\eta^2\). Those calibrated quantities brought its paired curves together as well.</p>
-
 </details>
 
-<h3 id="why-does-the-memory-exponent-keep-landing-near-one">The fitted memory exponent is near one</h3>
+<h2 id="why-does-the-memory-exponent-keep-landing-near-one">Why is the fitted memory exponent so close to one?</h2>
 
-<p>With all seven parameters fitted using only the 8-1-1 curves, the original fits across datasets and model sizes give memory exponents close to one:</p>
+<p>What happens when we let the data select \(q_{\mathcal K}\)? Fitting all seven parameters using only 8-1-1 gives these estimates:</p>
 
 <table>
   <thead>
@@ -895,89 +903,113 @@ aT^{-q_{\mathcal K}}\!\left[1+q_{\mathcal K}\displaystyle\int_1^T u^{-\vartheta}
   </tbody>
 </table>
 
-<p>We next perform a fixed-exponent scan for the three 124M datasets, refitting the other six parameters on 8-1-1 at each \(q_{\mathcal K}\). The curves below show how the 8-1-1 tail error changes with the assumed exponent.</p>
+<p>All four fitted memory exponents fall close to one, the boundary between long and integrable memory. At that boundary, the response to a single injection decays inversely with the elapsed intrinsic time and equal-strength injections accumulate logarithmically. The fitted values locate a response over the observed training window. They cannot uniquely determine a true asymptotic LLM memory exponent, data spectrum, or target structure.</p>
 
-<figure class="qk-profile research-interactive-figure" id="qk-profile-explorer" data-qk-profile="" data-lang="en" data-src="./assets/data/qk-profiles-124m.json?v=near-one-005">
+<p>The clustering might reflect shared properties of text or of the learning dynamics. Finite observation windows, compensation among fitted parameters, and the form of the surrogate are also plausible explanations. Single-seed runs and retrospective fits cannot distinguish them. Longer observation windows, multiple seeds, and experiments that directly perturb training and track its later response would help.</p>
+
+<p>Optimizer choice is another boundary. In our hybrid Muon experiments, short-run calibration favored \(\sum_{s&lt;t}\eta_s^2\) as the clock and \(B_t/\eta_t^2\) as the ratio. Those are empirical coordinates for those runs. The SGD derivation above gives \(\sum_{s&lt;t}\eta_s\) and \(B_t/\eta_t\) for plain SGD.</p>
+
+<details>
+  <summary>Explore sensitivity of the 124M 8-1-1 fits to the memory exponent</summary>
+
+  <p>The interactive scan below asks how a fixed exponent changes the <strong>8-1-1 fit</strong>. The right panel of Figure 6 instead scores predictions on the WSD tail. In both cases the other six parameters are refitted using 8-1-1 alone.</p>
+
+  <figure class="qk-profile research-interactive-figure" id="qk-profile-explorer" data-qk-profile="" data-lang="en" data-src="./assets/data/qk-profiles-124m.json?v=near-one-005">
   <div class="qk-profile__mount"></div>
   <figcaption><strong>Sensitivity of the 8-1-1 fit to the memory exponent.</strong> Each orange curve shows the mean Huber loss on log validation-CE residuals in the 8-1-1 tail, including the checkpoint, divided by its own minimum over the tested exponents.</figcaption>
 </figure>
 
-<p>The 8-1-1 tail-error minima occur at \(q_{\mathcal K}=1.020,\,0.935,\,0.985\) for OpenWebText, FineWeb, and peS2o, respectively. All three lie close to one.</p>
+  <p>The 8-1-1 tail-error minima occur at \(q_{\mathcal K}=1.020,\,0.935,\,0.985\) for OpenWebText, FineWeb, and peS2o, respectively. All three lie close to one.</p>
 
-<details>
-  <summary><strong>Fitting objective, tail errors, and scan minima</strong></summary>
+  <details>
+    <summary><strong>Fitting objective, tail errors, and scan minima</strong></summary>
 
-  <p>The scan fixes \(q_{\mathcal K}\) on a grid from 0.4 to 1.6, with spacing 0.005 from 0.85 to 1.15 and 0.025 elsewhere. At each value, we minimize Huber loss on log validation-CE residuals over the original 8-1-1 fitting window, using a Huber threshold of \(10^{-3}\) and equal weight for each recorded evaluation.</p>
+    <p>The scan fixes \(q_{\mathcal K}\) on a grid from 0.4 to 1.6, with spacing 0.005 from 0.85 to 1.15 and 0.025 elsewhere. At each value, we minimize Huber loss on log validation-CE residuals over the original 8-1-1 fitting window, using a Huber threshold of \(10^{-3}\) and equal weight for each recorded evaluation.</p>
 
-  <p>The plot evaluates the 8-1-1 tail after the checkpoint, including the checkpoint itself. Because this is only part of the fitting window, the minimum of the orange curve can differ from the minimum of the full fitting objective. For OpenWebText, FineWeb, and peS2o respectively, the full-window grid minima are \(1.015,\,0.950,\,0.995\); the orange tail-error minima are \(1.020,\,0.935,\,0.985\).</p>
+    <p>The plot evaluates the 8-1-1 tail after the checkpoint, including the checkpoint itself. Because this is only part of the fitting window, the minimum of the orange curve can differ from the minimum of the full fitting objective. For OpenWebText, FineWeb, and peS2o respectively, the full-window grid minima are \(1.015,\,0.950,\,0.995\); the orange tail-error minima are \(1.020,\,0.935,\,0.985\).</p>
 
-  <p>Each plotted error curve is divided by its own minimum over the tested grid, so the figure compares sensitivity to the exponent rather than absolute error across datasets.</p>
+    <p>Each plotted error curve is divided by its own minimum over the tested grid, so the figure compares sensitivity to the exponent rather than absolute error across datasets.</p>
 
-  <p>The earlier table retains the original seven-parameter free fits. The three original 124M fits selected the smallest log-residual sum of squares among Huber-optimized starts; the new fixed-exponent scan selects starts by Huber cost. Its grid minima are therefore reported separately. These are finite-window surrogate comparisons, not independent measurements of a physical kernel exponent.</p>
+    <p>The earlier table retains the original seven-parameter free fits. The three original 124M fits selected the smallest log-residual sum of squares among Huber-optimized starts; the new fixed-exponent scan selects starts by Huber cost. Its grid minima are therefore reported separately. These are finite-window surrogate comparisons, not independent measurements of a physical kernel exponent.</p>
+
+  </details>
 
 </details>
 
-<p>When \(q_{\mathcal K}=1\), the surrogate’s kernel decays as \(1/(T-u)\) over sufficiently long time intervals. This is the boundary described earlier between a finite cumulative response and one that keeps growing; at the boundary, the accumulated response to equal-strength injections grows logarithmically. These fitted response exponents therefore sit close to the theoretical LM/IM boundary.</p>
+<details>
+  <summary>Token frequencies in the three training corpora</summary>
 
-<p>The following plot compares token frequencies in those same three training corpora.</p>
+  <p>Token frequencies provide one way to compare these corpora. Their rank distributions alone cannot identify the memory exponent of the trained model.</p>
 
-<figure class="corpus-zipf research-interactive-figure" id="corpus-zipf-explorer" data-corpus-zipf="" data-lang="en" data-src="./assets/data/corpus-zipf.json">
+  <figure class="corpus-zipf research-interactive-figure" id="corpus-zipf-explorer" data-corpus-zipf="" data-lang="en" data-src="./assets/data/corpus-zipf.json">
   <div class="corpus-zipf__mount"></div>
   <figcaption><strong>Token frequency versus rank on log–log axes:</strong> exact GPT-2 counts from each frozen 2.5B-token training corpus, including end-of-text markers. The dashed line is a normalized 1/r reference, not a fitted curve.</figcaption>
 </figure>
 
-<details>
-  <summary><strong>Token counts and the Zipf reference</strong></summary>
+  <details>
+    <summary><strong>Token counts and the Zipf reference</strong></summary>
 
-  <p>We count all 2,500,000,256 token positions in each frozen OpenWebText, FineWeb sample-10BT, and peS2o V2 s2orc training corpus. Frequency is count divided by this total, including end-of-text tokens; ranks sort counts from largest to smallest. Unobserved token types are omitted from the logarithmic plot.</p>
+    <p>We count all 2,500,000,256 token positions in each frozen OpenWebText, FineWeb sample-10BT, and peS2o V2 s2orc training corpus. Frequency is count divided by this total, including end-of-text tokens; ranks sort counts from largest to smallest. Unobserved token types are omitted from the logarithmic plot.</p>
 
-  <p>The reference is \(p(r)=1/(H_V r)\), where \(H_V=\sum_{j=1}^{V}1/j\) and the GPT-2 vocabulary size is \(V=50{,}257\). The <a href="./assets/data/corpus-zipf.json">count data and source hashes</a> preserve the corpus identities. This comparison does not determine the memory exponent \(q_{\mathcal K}\).</p>
+    <p>The reference is \(p(r)=1/(H_V r)\), where \(H_V=\sum_{j=1}^{V}1/j\) and the GPT-2 vocabulary size is \(V=50{,}257\). The <a href="./assets/data/corpus-zipf.json">count data and source hashes</a> preserve the corpus identities. This comparison does not determine the memory exponent \(q_{\mathcal K}\).</p>
+
+  </details>
 
 </details>
 
-<p>One possible explanation is that different text corpora share statistical structure, giving the model’s noise responses similar decay patterns. Another is that representation learning and optimization gradually shape similar effective spectra, bringing the memory exponent close to one. In future work, we will test these conjectures and study how data and training dynamics together affect \(q_{\mathcal K}\) in LLMs, and why it is close to one in these experiments.</p>
+<details id="image-classification-and-pixel-spectrum">
+  <summary>Image classification: compare a fitted loss response with the raw-pixel spectrum</summary>
 
-<h3 id="image-classification-and-pixel-spectrum">Image classification: loss fit and pixel spectrum</h3>
+  <p>We also examine the ImageNet-32 experiment reported in the paper. A ResNet-18 with GroupNorm is trained from scratch using plain SGD. Fitting the seven-parameter surrogate only to its 8-1-1 validation losses gives \(q_{\mathcal F}\approx0.533\) and \(q_{\mathcal K}\approx1.440\), placing the fitted response in \(\mathrm{IM}_1\). Its memory decays faster in the surrogate than in the near-one LLM fits. The same fitted parameters are then used to predict WSD without refitting.</p>
 
-<p>We also examine the ImageNet-32 experiment reported in the paper. A ResNet-18 with GroupNorm is trained from scratch using plain SGD. Fitting the seven-parameter surrogate only to its 8-1-1 validation losses gives \(q_{\mathcal F}\approx0.533\) and \(q_{\mathcal K}\approx1.440\), placing the fitted response in \(\mathrm{IM}_1\). Its memory decays faster in the surrogate than in the near-one LLM fits. The same fitted parameters are then used to predict WSD without refitting.</p>
-
-<p>We compare this fitted memory exponent with the raw-pixel covariance spectrum of the same dataset. For 16,000 class-balanced training images, the eigenvalues approximately follow \(\lambda_j\propto j^{-p}\) over ranks 16–256, with \(p\approx1.318\). In the earlier spectral model, the kernel’s squared-eigenvalue weights translate this slope to</p>
+  <p>We compare this fitted memory exponent with the raw-pixel covariance spectrum of the same dataset. For 16,000 class-balanced training images, the eigenvalues approximately follow \(\lambda_j\propto j^{-p}\) over ranks 16–256, with \(p\approx1.318\). In the earlier spectral model, the kernel’s squared-eigenvalue weights translate this slope to</p>
 
 \[q_{\mathcal K}^{\mathrm{spec}}=2-\frac{1}{p}\approx1.241.\]
 
-<figure class="imagenet-evidence research-interactive-figure" id="imagenet-evidence-explorer" data-imagenet-evidence="" data-lang="en" data-src="./assets/data/imagenet-evidence.json">
+  <figure class="imagenet-evidence research-interactive-figure" id="imagenet-evidence-explorer" data-imagenet-evidence="" data-lang="en" data-src="./assets/data/imagenet-evidence.json">
   <div class="imagenet-evidence__mount"></div>
   <figcaption><strong>ImageNet-32: the paper's loss fit and the input spectrum.</strong> Left: measured validation cross-entropy and the 8-1-1 surrogate fit, initially showing epochs 35–50. Right: the centered raw-pixel covariance spectrum, normalized by its largest eigenvalue; the highlighted ranks determine the fitted spectral slope.</figcaption>
 </figure>
 
-<p>Both estimates lie above one, on the integrable-memory side of the theoretical boundary. The spectrum-based value \(1.241\) is lower than the fitted \(1.440\). This is a comparison between input statistics and a fitted network response; the raw-pixel covariance does not directly measure the trained ResNet’s effective memory kernel.</p>
+  <p>Both estimates lie above one, on the integrable-memory side of the theoretical boundary. The spectrum-based value \(1.241\) is lower than the fitted \(1.440\). This is a comparison between input statistics and a fitted network response; the raw-pixel covariance does not directly measure the trained ResNet’s effective memory kernel.</p>
 
-<details>
-  <summary><strong>Image-classification setup and the paper's fitting protocol</strong></summary>
+  <details>
+    <summary><strong>Image-classification setup and the paper's fitting protocol</strong></summary>
 
-  <p><strong>Training and measurements.</strong> The model is a ResNet-18 with a CIFAR-style stem and GroupNorm, trained from random initialization on 1,281,167 ImageNet-32 images in 1,000 classes. Batch size is 128; SGD uses no momentum or weight decay. Training lasts 50 epochs, with learning rate 0.01 for the first 40, \(0.01/\sqrt{10}\) for the next five, and 0.001 for the final five. Each plotted measurement is mean cross-entropy on the same class-balanced probe of 5,000 validation images, five per class. WSD shares the 40-epoch prefix and decreases learning rate linearly from 0.01 to 0.001 over the last ten epochs.</p>
+    <p><strong>Training and measurements.</strong> The model is a ResNet-18 with a CIFAR-style stem and GroupNorm, trained from random initialization on 1,281,167 ImageNet-32 images in 1,000 classes. Batch size is 128; SGD uses no momentum or weight decay. Training lasts 50 epochs, with learning rate 0.01 for the first 40, \(0.01/\sqrt{10}\) for the next five, and 0.001 for the final five. Each plotted measurement is mean cross-entropy on the same class-balanced probe of 5,000 validation images, five per class. WSD shares the 40-epoch prefix and decreases learning rate linearly from 0.01 to 0.001 over the last ten epochs.</p>
 
-  <p><strong>Loss fitting.</strong> We use the accepted fit shown in the paper. Of the 10,000 recorded 8-1-1 measurements, the fit excludes the earliest 1,000, selects 3,193 equally spaced ranks from the remaining shared prefix, and retains all 2,277 post-fork points: 5,470 fitting observations in total. The window begins at update 52,688, about epoch 5.264. No smoothing is applied. The objective is Huber loss on log-CE residuals, with threshold \(10^{-3}\) and equal weight per selected observation. The surrogate retains the complete recorded learning-rate and batch-size history from step zero. The full-training view includes observations before the fitting window; the default view matches the paper’s 35–50 epoch display interval.</p>
+    <p><strong>Loss fitting.</strong> We use the accepted fit shown in the paper. Of the 10,000 recorded 8-1-1 measurements, the fit excludes the earliest 1,000, selects 3,193 equally spaced ranks from the remaining shared prefix, and retains all 2,277 post-fork points: 5,470 fitting observations in total. The window begins at update 52,688, about epoch 5.264. No smoothing is applied. The objective is Huber loss on log-CE residuals, with threshold \(10^{-3}\) and equal weight per selected observation. The surrogate retains the complete recorded learning-rate and batch-size history from step zero. The full-training view includes observations before the fitting window; the default view matches the paper’s 35–50 epoch display interval.</p>
 
-  <p>The fitted exponents are \(q_{\mathcal F}=0.532638\) and \(q_{\mathcal K}=1.439739\). RMSE is 0.02668 nats per image on the selected fitting points and 0.006519 on the post-fork 8-1-1 tail. Freezing all parameters gives a WSD post-fork prediction RMSE of 0.02033; those WSD outcomes do not enter the fit.</p>
+    <p>The fitted exponents are \(q_{\mathcal F}=0.532638\) and \(q_{\mathcal K}=1.439739\). RMSE is 0.02668 nats per image on the selected fitting points and 0.006519 on the post-fork 8-1-1 tail. Freezing all parameters gives a WSD post-fork prediction RMSE of 0.02033; those WSD outcomes do not enter the fit.</p>
 
-  <p><strong>Pixel covariance.</strong> We use 16,000 class-balanced training images, divide original RGB values by 255, flatten each image into 3,072 coordinates, and center each coordinate before computing covariance with normalization \(1/N\). No augmentation is applied for this spectrum. Ordinary least squares of log eigenvalue against log rank over the preset range 16–256 gives \(p=1.318016\) and \(R^2=0.99954\). The alternative preset ranges 8–128 and 32–512 give \(p=1.285156\) and \(1.364180\), respectively. The conversion \(2-1/p\) uses the spectral model’s squared-eigenvalue kernel. The <a href="./assets/data/imagenet-evidence.json">plotted data and source hashes</a> identify the paper’s accepted fit, the selected calibration points, and the spectrum calculation.</p>
+    <p><strong>Pixel covariance.</strong> We use 16,000 class-balanced training images, divide original RGB values by 255, flatten each image into 3,072 coordinates, and center each coordinate before computing covariance with normalization \(1/N\). No augmentation is applied for this spectrum. Ordinary least squares of log eigenvalue against log rank over the preset range 16–256 gives \(p=1.318016\) and \(R^2=0.99954\). The alternative preset ranges 8–128 and 32–512 give \(p=1.285156\) and \(1.364180\), respectively. The conversion \(2-1/p\) uses the spectral model’s squared-eigenvalue kernel. The <a href="./assets/data/imagenet-evidence.json">plotted data and source hashes</a> identify the paper’s accepted fit, the selected calibration points, and the spectrum calculation.</p>
+
+  </details>
 
 </details>
 
-<h2 id="further-reading">Further reading</h2>
+<h2 id="from-explanation-to-prediction">From explaining a curve to testing a prediction</h2>
 
-<ul>
-  <li><strong>Empirical scaling laws:</strong> <a href="https://arxiv.org/abs/2001.08361">Kaplan et al. (2020)</a>, Scaling Laws for Neural Language Models. How language-model loss depends on model size, data, and compute.</li>
-  <li><strong>Spectral models:</strong> <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/1dccfc3ee01871d05e33457c61037d59-Abstract-Conference.html">Paquette et al. (2024)</a>, 4+3 Phases of Compute-Optimal Neural Scaling Laws. A solvable model connecting data and target structure to compute-optimal regimes.</li>
-  <li><strong>Learning rate and batch size:</strong> <a href="https://arxiv.org/abs/1711.00489">Smith et al. (2018)</a>, Don’t Decay the Learning Rate, Increase the Batch Size. Experiments replacing learning-rate decay with batch-size growth.</li>
-  <li><strong>Predicting full trajectories:</strong> <a href="https://arxiv.org/abs/2509.19189">Li et al. (2025)</a>, Functional Scaling Laws in Kernel Regression: Loss Dynamics and Learning Rate Schedules. Intrinsic-time theory and surrogate prediction of LLM learning curves.</li>
-  <li><strong>Optimal schedules:</strong> <a href="https://arxiv.org/abs/2602.04774">Bordelon and Mori (2026)</a>, Theory of Optimal Learning Rate Schedules and Scaling Laws for a Random Feature Model. How optimal annealing depends on the spectrum and task.</li>
-</ul>
+<p>A power law gives a compact description of a learning curve. To work out what happens after a change in training, we also need to understand where the remaining error comes from.</p>
 
-<hr />
+<p>In a model we can solve, the spectral weights of slow directions tell us when signal decay and noise memory have power-law tails. Intrinsic time and the ratio path then describe how training advances and how much noise it injects along the way. The point of bringing this description to an LLM is to test a prediction we could have made before seeing the outcome.</p>
 
-<p><em>This post is based on From Spectra to Joint Schedules in LLM Pre-training: 3+3(+2) Scaling-Law Regimes (<a href="https://arxiv.org/abs/2609.40148">Wang et al. (2026)</a>), joint work by Yichen Wang, Fanghui Liu, and Yudong Chen.</em></p>
+<p>That gives a limited but concrete answer to the opening question. In the LLM runs we tested, loss under one schedule was enough to fit a response model and predict the continuation under another. How far that carries across models and optimizers remains open.</p>
+
+<p>Ultimately, we want a theory of learning curves to help decide what to change next in training and to predict the consequences. Understanding when a power law emerges is a starting point for that work.</p>
+
+<h2 id="further-reading">Paper, code, and further reading</h2>
+
+<p>This article is based on <em>From Spectra to Joint Schedules in LLM Pre-training: 3+3(+2) Scaling-Law Regimes</em> by Yichen Wang, Fanghui Liu, and Yudong Chen. <a href="https://arxiv.org/abs/2609.40148">Paper</a> · <a href="https://github.com/yichenblue/spectra-to-schedules-in-pretraining">Code and experiments</a> · <a href="./zh.html">Chinese article</a></p>
+
+<ol>
+  <li>Paquette et al. (2024). <em>4+3 Phases of Compute-Optimal Neural Scaling Laws</em>. A solvable spectral model and its compute-optimal regimes. <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/1dccfc3ee01871d05e33457c61037d59-Abstract-Conference.html">Paper</a></li>
+  <li>Hu et al. (2024). <em>MiniCPM</em>. WSD and the loss response during learning-rate decay. <a href="https://arxiv.org/abs/2404.06395">Paper</a></li>
+  <li>Smith et al. (2018). <em>Don’t Decay the Learning Rate, Increase the Batch Size</em>. <a href="https://arxiv.org/abs/1711.00489">Paper</a></li>
+  <li>Li et al. (2025). <em>Functional Scaling Laws in Kernel Regression: Loss Dynamics and Learning Rate Schedules</em>. <a href="https://arxiv.org/abs/2509.19189">Paper</a></li>
+</ol>
+
+<p>For the empirical background on scaling with model size, data, and compute, see <a href="https://arxiv.org/abs/2001.08361">Kaplan et al. (2020)</a> and <a href="https://arxiv.org/abs/2203.15556">Hoffmann et al. (2022)</a>.</p>
 </section>
       </div>
     </article>

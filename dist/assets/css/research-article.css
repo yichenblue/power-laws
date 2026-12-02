@@ -288,6 +288,11 @@
   gap: 16px;
 }
 
+.research-transfer-panels {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+}
+
 .research-article .page__content .research-result-pair__panel {
   display: block;
   min-width: 0;

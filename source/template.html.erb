@@ -17,7 +17,7 @@
   <link rel="preload" href="./assets/fonts/research/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/research/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./assets/css/reading-guide.css">
-  <link rel="stylesheet" href="./assets/css/research-article.css">
+  <link rel="stylesheet" href="./assets/css/research-article.css?v=word-draft-figures">
   <link rel="stylesheet" href="./assets/css/standalone.css?v=20261124-interactives">
   <link rel="stylesheet" href="./assets/css/training-clock.css?v=20261201-legend-width">
   <link rel="stylesheet" href="./assets/css/spectral-response.css?v=response-hues">
@@ -68,7 +68,7 @@
             <nav aria-label="<%= zh ? '文章章节' : 'Article sections' %>">
               <ul>
                 <li><a href="#article-start"><%= overview %></a></li>
-                <% guide.fetch('sections').each do |section| %>
+<% guide.fetch('sections').each do |section| %>
                 <li>
                   <a href="#<%= CGI.escapeHTML(section.fetch('id')) %>"<%= section.key?('subsections') ? ' class="reading-guide__part"' : '' %>><%= CGI.escapeHTML(section.fetch('title')) %></a>
 <% if section.key?('subsections') %>
@@ -79,7 +79,7 @@
                   </ul>
 <% end %>
                 </li>
-                <% end %>
+<% end %>
               </ul>
             </nav>
           </details>
