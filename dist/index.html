@@ -20,7 +20,8 @@
   <link rel="stylesheet" href="./assets/css/research-article.css?v=word-draft-figures">
   <link rel="stylesheet" href="./assets/css/standalone.css?v=20261124-interactives">
   <link rel="stylesheet" href="./assets/css/training-clock.css?v=20261202-layout">
-  <link rel="stylesheet" href="./assets/css/spectral-response.css?v=20261202-figure-layout">
+  <link rel="stylesheet" href="./assets/css/single-injection.css?v=20261202-eight-directions">
+  <link rel="stylesheet" href="./assets/css/spectral-response.css?v=20261202-eight-directions">
   <link rel="stylesheet" href="./assets/css/phase-explorer.css?v=20261202-figure-layout">
   <link rel="stylesheet" href="./assets/css/interactive-figures.css?v=20261202-figure-layout">
   <link rel="stylesheet" href="./assets/css/static-loss-figures.css?v=20261202-figure-layout">
@@ -49,7 +50,8 @@
   <script src="./assets/js/research-article.js" defer></script>
   <script src="./assets/js/interactive-figures.js" defer></script>
   <script src="./assets/js/training-clock.js?v=20261202-layout" defer></script>
-  <script src="./assets/js/spectral-response.js?v=20261202-figure-layout" defer></script>
+  <script src="./assets/js/single-injection.js?v=20261202-eight-directions" defer></script>
+  <script src="./assets/js/spectral-response.js?v=20261202-eight-directions" defer></script>
   <script src="./assets/js/phase-explorer.js?v=20261202-figure-layout" defer></script>
   <script src="./assets/js/curvature-landscape.js?v=20261202-figure-layout" defer></script>
   <script src="./assets/vendor/mathjax/es5/tex-mml-chtml.js" defer></script>
@@ -564,10 +566,10 @@ t_{\mathrm{learn},j}\asymp\frac1{\eta\lambda_j}.\]
 
 <p>For forcing, the weight of a slow direction is the energy the target places there. For the response to a single noise injection, the relevant spectral weight in our model is the squared eigenvalue. A direction that carries almost no initial signal can still carry error from a stochastic update.</p>
 
-<figure id="spectral-response-explorer" class="spectral-response research-interactive-figure" data-spectral-response="" data-src="./assets/data/spectral-response.json?v=response-hues" data-lang="en">
-  <img class="spectral-response__fallback" src="./assets/images/spectral-response-static.svg?v=response-hues" alt="32 color-coded groups of spectral contributions add up to the single-injection memory response, with their remaining weights shown at T = 10." loading="lazy" decoding="async" />
+<figure id="spectral-response-explorer" class="spectral-response research-interactive-figure" data-spectral-response="" data-src="./assets/data/spectral-response.json?v=20261202-eight-directions" data-lang="en">
+  <img class="spectral-response__fallback" src="./assets/images/spectral-response-static.svg?v=20261202-eight-directions" alt="Initial shares across eight directions and the contributions remaining over 20 steps. The upper edge of the stacked bands is their total." loading="lazy" decoding="async" />
   <div class="spectral-response__interactive" hidden=""></div>
-  <figcaption class="spectral-response__fallback-note">Diagonal theoretical example with \(W=I\), \(\lambda_j=j^{-0.8}\), \(\theta_j^\star=j^{-0.7}\), and 262,144 directions, in the small-step limit. Both responses are normalized to start at one; memory is the response to a single injection.</figcaption>
+  <figcaption class="spectral-response__fallback-note">Eight-direction theoretical example. The left panel shows how one update is distributed. In the right panel, the bands use the same initial total as their denominator. The outline is their sum.</figcaption>
 </figure>
 
 <table>

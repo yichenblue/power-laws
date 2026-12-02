@@ -109,3 +109,9 @@
     grid-template-columns:minmax(0,1fr);
   }
 }
+
+.research-article .page__content .spectral-response .spectral-response__question {
+  margin:0 0 16px;
+  font:600 16px/1.45 var(--research-sans);
+  color:var(--research-heading);
+}

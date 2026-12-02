@@ -365,55 +365,28 @@ Reproduce from the bundled snapshot, from the enclosing repository root:
 
 ## Spectral weights
 
-This is a theoretical illustration in the small-step/continuous-time
-approximation, not a new SGD experiment. It specializes to diagonal fixed
-features (`W=I`) with zero initial output weights:
+The default single-injection memory view tracks one SGD update for 20 steps.
+The eight initial percentages are 69.8, 19, 6.4, 2.7, 1.3, 0.5, 0.2 and 0.1.
+The generator reconstructs relative eigenvalues from these rounded shares and
+uses a fixed illustrative learning rate of 0.15 and batch size of 16.
 
 ```
-N = 262144
-lambda_j = j^(-0.8)
-theta_j = j^(-0.7)
-w_F,j = lambda_j * theta_j^2 = j^(-2.2)
-w_K,j = lambda_j^2 = j^(-1.6)
-E_a(T) = sum_j w_a,j exp(-2 lambda_j T) / sum_j w_a,j
+lambda_j = sqrt(p_j / p_1)
+a_j = (eta * lambda_j)^2 / B
+q_j = (1 - eta * lambda_j)^2 + (eta * lambda_j)^2 / B
+K(ell) / K(0) = sum_j a_j q_j^ell / sum_j a_j
 ```
 
-The memory curve describes the normalized response to one injection. It is not
-the accumulated memory term or the total SGD loss. Normalizing each family to
-one at time zero makes the difference in decay shapes visible without implying
-that the two physical amplitudes agree.
+Each blue band contributes to the same initial total. Selecting a direction
+highlights its band while the upper boundary continues to show the sum over
+all eight directions. The static fallback shows the same calculation.
 
-`tools/generate_spectral_response.py` computes the finite sums, 32 logarithmic
-eigenvalue bands, and 242 time samples (zero plus 241 logarithmic samples from
-0.1 to 100). Finite-width corrections are retained. It verifies normalization,
-monotonicity, finiteness, agreement between the bands and the total, and local
-exponents. At time 10, the local exponents are approximately 1.500 and 0.754.
-
-The figure shows 32 groups and their sum for one selected response.
-The time slider reveals the curves in full color up to the selected time;
-future portions retain the same hues at 20% opacity, matching the contrast
-between initial and remaining weights on the left. The mask covers the
-component curves and their sum, leaving the current-time markers clear.
-It changes neither path geometry nor response values.
-All directions are included; no representative modes replace the exact group
-sums. Forcing uses orange and single-injection memory uses blue. Within each
-family, increasing log eigenvalue moves from darker to lighter shades across
-the bars, component curves, colorbar and composition strip. The thick sum,
-marker and legend key use the same response color as the surrogate explorer.
-The JSON stores 32 band colors and 65 gradient stops for each family and theme.
-The static fallback shows memory in the light theme.
-
-The composition strip shows each group's fraction of the response remaining
-at the selected time. Selecting a group highlights its curve and shows its
-contribution plus the other 31 groups. The separately reported total and group
-contributions are percentages of the initial total. The forcing/memory switch
-selects which response is decomposed; there is no separate comparison view.
-
-The slider selects a computed time sample. Switching between weight families
-interpolates normalized weights over a short visual transition, so bars,
-component curves, the strip and the sum remain consistent. Each group sums
-multiple exponential contributions. The continuous color scale identifies
-eigenvalue bands in either response.
+The Forcing tab uses the small-step approximation with diagonal fixed
+features and zero initial output weights. It sums 262,144 directions with
+eigenvalues `j^(-0.8)` and target coefficients `j^(-0.7)` in 32 logarithmic
+groups. The intrinsic-time slider reveals their decay up to the selected
+time. Selecting a group highlights its contribution. The composition strip
+gives each group's fraction of the response remaining at that time.
 
 Reproduce the JSON and static SVG from the enclosing research repository:
 

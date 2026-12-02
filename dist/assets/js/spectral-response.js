@@ -1,10 +1,10 @@
-/* Finite spectral sums; all directions are retained in 32 eigenvalue bands, colored by log eigenvalue. */
+/* Two illustrations: single-update memory by direction and forcing by eigenvalue band. */
 (() => {
   'use strict';
   const NS='http://www.w3.org/2000/svg'; let serial=0;
   const COPY={
     en:{
-      title:'How decays add up',
+      title:'How decays add up', question:'How much of one SGD update’s disturbance remains after each step?',
       description:'The thick curve sums all 32 groups. Curves keep their full color up to T and fade beyond it.',
       select:'Response to decompose', forcing:'Forcing', memory:'Single-injection memory',
       left:'Spectral weights', right:'Contributions and total',
@@ -13,13 +13,13 @@
       remainingTotal:'Remaining response', normalized:'initial = 100%',
       selectedGroup:'This group', others:'rest', composition:'Shares of the current response', colorLabel:'Eigenvalue λ (log scale)', bands:'32 groups',
       hover:'The strip shows the remaining composition. Hover to inspect a group.', keyboard:'Use left and right arrow keys to select a group.',
-      sumInsight:'Theoretical example. The thick curve sums all 32 groups; color fades beyond the selected time. Memory is the response to one injection.',
+      sumInsight:'The thick orange curve sums the forcing contributions of all 32 groups. The curves fade beyond the selected time.',
       model:'Diagonal theoretical example (W = I): λⱼ = j⁻⁰·⁸, θ*ⱼ = j⁻⁰·⁷; 262,144 directions.',
-      scope:'Small-step / continuous-time approximation. Memory means the response to one injection, not the accumulated memory or total SGD loss.',
+      scope:'Forcing is normalized by its initial value in the small-step approximation.',
       formulas:'Model formulas',
     },
     zh:{
-      title:'衰减如何叠加',
+      title:'衰减如何叠加', question:'一次 SGD 更新留下的扰动，经过几步还剩多少？',
       description:'32 组贡献相加得到粗线；当前 T 之前保持原色，之后以浅色显示。',
       select:'选择要分解的响应', forcing:'Forcing', memory:'单次注入的 memory',
       left:'谱权重', right:'各组贡献与总响应',
@@ -28,9 +28,9 @@
       remainingTotal:'剩余响应', normalized:'初始为 100%',
       selectedGroup:'该组', others:'其余', composition:'当前响应的各组占比', colorLabel:'特征值 λ（对数刻度）', bands:'32 个区间',
       hover:'色带显示当前响应的组成；悬停查看各组贡献。', keyboard:'也可使用左右方向键选择区间。',
-      sumInsight:'理论示例。粗线是全部 32 组贡献的总和，所选时刻之后以浅色显示。这里的 memory 是单次注入的响应。',
+      sumInsight:'橙色粗线是 32 组 forcing 贡献的总和。所选时刻之后的轨迹用浅色显示。',
       model:'对角模型理论示例（W = I）：λⱼ = j⁻⁰·⁸，θ*ⱼ = j⁻⁰·⁷；262,144 个方向。',
-      scope:'采用 small-step / continuous-time 近似。memory 指一次注入的响应，不是累积 memory 或 SGD 总 loss。',
+      scope:'这里使用小步长近似，forcing 按其初始值归一化。',
       formulas:'模型公式',
     }
   };
@@ -43,12 +43,10 @@
     if(data.schema!==1||data.eigenvalueEdges.length!==33||data.colorScale?.bandColors?.length!==32)throw new Error('Expected 32 complete spectral groups and a continuous color scale.');
     const zh=root.dataset.lang==='zh',c=COPY[zh?'zh':'en'],id=`spectral-${++serial}`;
     const host=root.querySelector('.spectral-response__interactive');if(!host)return;
-    let mode='memory',selected=-1,timeIndex=data.defaultIndex,mix=0,animation=0;
-    const motion=matchMedia('(prefers-reduced-motion: reduce)'),n=data.eigenvalueEdges.length-1;
-    const palette=()=>{
-      const family=mode==='forcing'?data.colorScale.forcing:data.colorScale;
-      return document.documentElement.dataset.theme==='dark'?family.dark:family;
-    };
+    let mode='memory', selected=-1, timeIndex=data.defaultIndex;
+    const n=data.eigenvalueEdges.length-1, forcing=data.responses.forcing;
+    const palette=()=>document.documentElement.dataset.theme==='dark'
+      ? data.colorScale.forcing.dark : data.colorScale.forcing;
     let colors=palette().bandColors;
     const size={w:400,h:318},x0=62,x1=388,y0=22,y1=265;
     const y=v=>y1-(Math.log10(Math.max(1e-6,Math.min(1,v)))+6)/6*(y1-y0);
@@ -63,10 +61,19 @@
       </div>
       <div class="spectral-response__time"><label for="${id}-time">${c.time}</label><input id="${id}-time" type="range" min="1" max="${data.times.length-1}" value="${timeIndex}" step="1" aria-describedby="${id}-insight"><output for="${id}-time"></output></div>
       </div>
-      <div class="spectral-response__plots"><div class="spectral-response__panel"><h4 data-left-title></h4><div data-left></div><div class="spectral-response__legend"><span><i class="spectral-response__swatch spectral-response__swatch--ghost"></i>${c.initial}</span><span><i class="spectral-response__swatch"></i>${c.remaining}</span></div><div class="spectral-response__rates"><span>${c.slow}</span><span>${c.fast}</span></div></div><div class="spectral-response__panel"><h4 data-right-title></h4><div data-right></div><div class="spectral-response__legend" data-sum-legend><span><i class="spectral-response__line spectral-response__line--sum"></i>${c.total}</span><span>${c.bands}</span></div></div></div>
+      <section data-memory-view aria-labelledby="${id}-question">
+        <h4 class="spectral-response__question" id="${id}-question">${c.question}</h4>
+        <div data-directions></div>
+        <details class="spectral-response__formula"><summary>${c.formulas}</summary>
+          <p data-memory-model></p>
+          <p><i>a</i><sub>j</sub> = η²λ̂<sub>j</sub>²/B, &nbsp; <i>q</i><sub>j</sub> = (1 − ηλ̂<sub>j</sub>)² + η²λ̂<sub>j</sub>²/B</p>
+          <p><i>K</i>(ℓ) / <i>K</i>(0) = ∑<sub>j</sub> <i>a</i><sub>j</sub><i>q</i><sub>j</sub><sup>ℓ</sup> / ∑<sub>j</sub> <i>a</i><sub>j</sub></p>
+        </details>
+      </section>
+      <section data-forcing-view hidden><div class="spectral-response__plots"><div class="spectral-response__panel"><h4 data-left-title></h4><div data-left></div><div class="spectral-response__legend"><span><i class="spectral-response__swatch spectral-response__swatch--ghost"></i>${c.initial}</span><span><i class="spectral-response__swatch"></i>${c.remaining}</span></div><div class="spectral-response__rates"><span>${c.slow}</span><span>${c.fast}</span></div></div><div class="spectral-response__panel"><h4 data-right-title></h4><div data-right></div><div class="spectral-response__legend" data-sum-legend><span><i class="spectral-response__line spectral-response__line--sum"></i>${c.total}</span><span>${c.bands}</span></div></div></div>
       <div class="spectral-response__colors"><span>${c.colorLabel}</span><div data-color-scale></div></div>
       <div class="spectral-response__ledger"><div data-addition><div class="spectral-response__readout"><span>${c.remainingTotal} <strong data-sum-value></strong></span><span class="spectral-response__normalization">(${c.normalized})</span></div><div class="spectral-response__stack" role="group" aria-label="${c.composition}">${Array.from({length:n},(_,b)=>`<span data-segment="${b}" style="background:${colors[b]}" title="${groupName(b)}"></span>`).join('')}</div></div><div class="spectral-response__band-info" data-band-info>${c.hover}</div></div>
-      <details class="spectral-response__formula"><summary>${c.formulas}</summary><p class="spectral-response__model">${c.model}</p><p class="spectral-response__scope">${c.scope}</p><p>E<sub>a</sub>(T) = ∑<sub>j</sub> w<sub>j</sub><sup>a</sup> exp(−2λ<sub>j</sub>T) / ∑<sub>j</sub> w<sub>j</sub><sup>a</sup></p><p>w<sub>j</sub><sup>F</sup> = λ<sub>j</sub>|θ*<sub>j</sub>|², &nbsp; w<sub>j</sub><sup>K</sup> = λ<sub>j</sub>²</p></details>`;
+      <details class="spectral-response__formula"><summary>${c.formulas}</summary><p class="spectral-response__model">${c.model}</p><p class="spectral-response__scope">${c.scope}</p><p>F(T) / F(0) = ∑<sub>j</sub> w<sub>j</sub><sup>F</sup> exp(−2λ<sub>j</sub>T) / ∑<sub>j</sub> w<sub>j</sub><sup>F</sup></p><p>w<sub>j</sub><sup>F</sup> = λ<sub>j</sub>|θ*<sub>j</sub>|²</p></details></section>`;
     const q=s=>host.querySelector(s),qa=s=>host.querySelectorAll(s);
     const caption=document.createElement('figcaption');caption.className='spectral-response__insight';caption.id=`${id}-insight`;root.append(caption);
     const scaleSvg=el('svg',{viewBox:'0 0 780 45',class:'spectral-response__colorbar',role:'img','aria-label':c.colorLabel});
@@ -108,58 +115,64 @@
     const total=el('path',{class:'spectral-total','data-total-curve':'sum'}),cursor=el('line',{class:'spectral-cursor',y1:y0,y2:y1}),sumDot=el('circle',{r:4.7,class:'spectral-sum-dot'});
     sumCurves.append(total);right.plot.append(cursor,...bandDots,sumDot);
     const path=values=>{const a=[];for(let i=1;i<data.times.length;i++){if(values[i]<1e-6)break;a.push(`${a.length?'L':'M'}${xt(data.times[i]).toFixed(2)},${y(values[i]).toFixed(2)}`);}return a.join(' ');};
-    const paths={};for(const family of ['forcing','memory']){const r=data.responses[family];paths[family]={total:path(r.total),bands:Array.from({length:n},(_,b)=>path(r.bands.map(row=>row[b])))};}
+    bandPaths.forEach((line,b)=>line.setAttribute('d',path(forcing.bands.map(row=>row[b]))));
+    total.setAttribute('d',path(forcing.total));
+    initial.forEach((bar,b)=>{
+      const top=y(forcing.bands[0][b]);
+      bar.setAttribute('y',top);bar.setAttribute('height',Math.max(0,y1-top));
+    });
     function updatePalette(){
       const next=palette();colors=next.bandColors;
       colors.forEach((color,b)=>{initial[b].style.fill=color;initial[b].style.stroke=color;remaining[b].style.fill=color;bandPaths[b].setAttribute('stroke',color);bandDots[b].setAttribute('fill',color);q(`[data-segment="${b}"]`).style.background=color;});
       gradient.querySelectorAll('stop').forEach((stop,i)=>stop.setAttribute('stop-color',next.stops[i].color));
     }
     new MutationObserver(updatePalette).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-    const mixed=(f,k)=>mix*f+(1-mix)*k;
     function visible(node,show){node.style.display=show?'':'none';}
-    function highlight(b){selected=b;bandPaths.forEach((p,i)=>p.classList.toggle('is-highlighted',i===b));remaining.forEach((r,i)=>r.classList.toggle('is-highlighted',i===b));qa('[data-segment]').forEach((r,i)=>r.classList.toggle('is-highlighted',i===b));root.classList.toggle('has-selected-group',b>=0);bandDots.forEach((dot,i)=>visible(dot,i===b&&mixed(data.responses.forcing.bands[timeIndex][i],data.responses.memory.bands[timeIndex][i])>=1e-6));if(b<0)column.setAttribute('width','0');else{column.setAttribute('x',xl(data.eigenvalueEdges[b]));column.setAttribute('width',xl(data.eigenvalueEdges[b+1])-xl(data.eigenvalueEdges[b]));}bandInfo();}
+    function highlight(b){selected=b;bandPaths.forEach((p,i)=>p.classList.toggle('is-highlighted',i===b));remaining.forEach((r,i)=>r.classList.toggle('is-highlighted',i===b));qa('[data-segment]').forEach((r,i)=>r.classList.toggle('is-highlighted',i===b));root.classList.toggle('has-selected-group',b>=0);bandDots.forEach((dot,i)=>visible(dot,i===b&&forcing.bands[timeIndex][i]>=1e-6));if(b<0)column.setAttribute('width','0');else{column.setAttribute('x',xl(data.eigenvalueEdges[b]));column.setAttribute('width',xl(data.eigenvalueEdges[b+1])-xl(data.eigenvalueEdges[b]));}bandInfo();}
     function bandInfo(){
       const out=q('[data-band-info]');
       if(selected<0){out.textContent=c.hover;return;}
-      const a=data.eigenvalueEdges[selected],b=data.eigenvalueEdges[selected+1],v=mixed(data.responses.forcing.bands[timeIndex][selected],data.responses.memory.bands[timeIndex][selected]),total=mixed(data.responses.forcing.total[timeIndex],data.responses.memory.total[timeIndex]);
+      const a=data.eigenvalueEdges[selected],b=data.eigenvalueEdges[selected+1],v=forcing.bands[timeIndex][selected],total=forcing.total[timeIndex];
       const range=document.createElement('span'),contribution=document.createElement('span');
       range.textContent=`λ ${a.toPrecision(2)}–${b.toPrecision(2)}`;
       contribution.textContent=`${c.selectedGroup} ${pct(v)} + ${c.others} ${pct(Math.max(0,total-v))} ≈ ${pct(total)}`;
       out.replaceChildren(range,contribution);
     }
     function updateTime(){
-      timeIndex=Number(q('input').value);const t=data.times[timeIndex],f=data.responses.forcing,k=data.responses.memory,x=xt(t),value=mixed(f.total[timeIndex],k.total[timeIndex]);
+      timeIndex=Number(q('input').value);const t=data.times[timeIndex],x=xt(t),value=forcing.total[timeIndex];
       q('output').textContent=number(t);q('input').setAttribute('aria-valuetext',`T = ${number(t)}`);root.dataset.spectralTime=String(t);
       elapsed.setAttribute('width',Math.max(0,Math.min(x1-x0,x-x0)));
       cursor.setAttribute('x1',x);cursor.setAttribute('x2',x);sumDot.setAttribute('cx',x);sumDot.setAttribute('cy',y(value));q('[data-sum-value]').textContent=pct(value);
-      for(let b=0;b<n;b++){const v=mixed(f.bands[timeIndex][b],k.bands[timeIndex][b]),top=y(v);remaining[b].setAttribute('y',top);remaining[b].setAttribute('height',Math.max(0,y1-top));bandDots[b].setAttribute('cx',x);bandDots[b].setAttribute('cy',top);visible(bandDots[b],selected===b&&v>=1e-6);const segment=q(`[data-segment="${b}"]`);segment.style.flexBasis=`${100*v/value}%`;segment.title=`${groupName(b)}: ${pct(v/value)} ${zh?'的当前剩余响应':'of the current response'}`;}
+      for(let b=0;b<n;b++){const v=forcing.bands[timeIndex][b],top=y(v);remaining[b].setAttribute('y',top);remaining[b].setAttribute('height',Math.max(0,y1-top));bandDots[b].setAttribute('cx',x);bandDots[b].setAttribute('cy',top);visible(bandDots[b],selected===b&&v>=1e-6);const segment=q(`[data-segment="${b}"]`);segment.style.flexBasis=`${100*v/value}%`;segment.title=`${groupName(b)}: ${pct(v/value)} ${zh?'的当前剩余响应':'of the current response'}`;}
       bandInfo();
     }
-    function renderWeights(){
-      const f=data.responses.forcing,k=data.responses.memory;
-      initial.forEach((bar,b)=>{const top=y(mixed(f.bands[0][b],k.bands[0][b]));bar.setAttribute('y',top);bar.setAttribute('height',Math.max(0,y1-top));});
-      const settled=mix===0||mix===1,family=mix===1?'forcing':'memory';
-      bandPaths.forEach((line,b)=>line.setAttribute('d',settled?paths[family].bands[b]:path(f.bands.map((row,i)=>mixed(row[b],k.bands[i][b])))));
-      total.setAttribute('d',settled?paths[family].total:path(f.total.map((value,i)=>mixed(value,k.total[i]))));updateTime();
-    }
-    function updateLabels(){
-      q('[data-left-title]').textContent=left.title.textContent=c.left;
-      q('[data-right-title]').textContent=right.title.textContent=c.right;
-      left.svg.setAttribute('aria-label',`${c.left}: ${c[mode]}. ${c.keyboard}`);
-      right.svg.setAttribute('aria-label',`${c.right}. ${c.description}`);
-      caption.textContent=c.sumInsight;
-    }
-    function updateMode(animate=true){
-      if(animation)cancelAnimationFrame(animation);const target=mode==='forcing'?1:0;
-      root.style.setProperty('--spectral-selected',`var(--spectral-${mode})`);root.dataset.spectralWeight=mode;qa('[data-weight]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.weight===mode)));updatePalette();updateLabels();
-      if(!animate||motion.matches||Math.abs(mix-target)<1e-6){mix=target;animation=0;renderWeights();return;}
-      const from=mix,start=performance.now();function frame(now){const p=Math.min(1,(now-start)/300);mix=from+(target-from)*p*p*(3-2*p);if(p===1)mix=target;renderWeights();animation=p<1?requestAnimationFrame(frame):0;}animation=requestAnimationFrame(frame);
+    q('[data-left-title]').textContent=left.title.textContent=c.left;
+    q('[data-right-title]').textContent=right.title.textContent=c.right;
+    left.svg.setAttribute('aria-label',`${c.left}: ${c.forcing}. ${c.keyboard}`);
+    right.svg.setAttribute('aria-label',`${c.right}. ${c.description}`);
+    const model=data.singleInjection;
+    window.renderSingleInjection(q('[data-directions]'),model,root.dataset.lang,id);
+    q('[data-memory-model]').textContent=zh
+      ? `八方向理论示例。取 λ̂₁ = 1，由左图的初始占比确定其余特征值的相对大小。右图使用固定学习率 η = ${model.eta} 和 batch size B = ${model.batch} 计算。qⱼ 是方向 j 每过一步保留的比例。`
+      : `Eight-direction theoretical example. We set λ̂₁ = 1 and recover the relative eigenvalues from the initial shares on the left. The bands on the right use a fixed learning rate η = ${model.eta} and batch size B = ${model.batch}. Direction j retains a fraction qⱼ per step.`;
+    function updateMode() {
+      const memory=mode==='memory';
+      root.dataset.spectralWeight=mode;
+      root.style.setProperty('--spectral-selected',`var(--spectral-${mode})`);
+      qa('[data-weight]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.weight===mode)));
+      q('[data-memory-view]').hidden=!memory;
+      q('[data-forcing-view]').hidden=memory;
+      q('.spectral-response__time').hidden=memory;
+      caption.textContent=memory
+        ? (zh?'本图是八方向理论示例。所有百分比都以刚更新时的总响应 K(0) 为基准。色带的上边界给出八个方向剩余贡献之和。':'In this eight-direction example, every percentage uses the total response just after the update, K(0), as its baseline. The outline sums what remains in all eight directions.')
+        : c.sumInsight;
+      if (!memory) { updateTime(); layoutScale(); }
     }
     q('input').addEventListener('input',updateTime);qa('[data-weight]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.weight;updateMode();}));
     qa('[data-segment]').forEach((segment,b)=>{segment.addEventListener('pointerenter',()=>{q('[data-band-info]').setAttribute('aria-live','off');highlight(b);});segment.addEventListener('click',()=>{q('[data-band-info]').setAttribute('aria-live','polite');highlight(b);});});
     q('.spectral-response__stack').addEventListener('pointerleave',()=>highlight(-1));
     left.svg.addEventListener('pointerleave',()=>highlight(-1));left.svg.addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight','Home','End','Escape'].includes(event.key))return;event.preventDefault();q('[data-band-info]').setAttribute('aria-live','polite');q('[data-band-info]').setAttribute('aria-atomic','true');highlight(event.key==='Escape'?-1:event.key==='Home'?0:event.key==='End'?n-1:Math.max(0,Math.min(n-1,(selected<0?Math.floor(n/2):selected)+(event.key==='ArrowRight'?1:-1))));});
-    motion.addEventListener?.('change',()=>updateMode(false));updateMode(false);host.hidden=false;root.classList.add('is-ready');document.dispatchEvent(new Event('research-figure-ready'));
+    host.hidden=false;updateMode();root.classList.add('is-ready');document.dispatchEvent(new Event('research-figure-ready'));
   }
   document.querySelectorAll('[data-spectral-response]').forEach(root=>fetch(root.dataset.src).then(r=>{if(!r.ok)throw new Error('Spectral data unavailable.');return r.json();}).then(data=>mount(root,data)).catch(()=>root.classList.remove('is-ready')));
 })();
