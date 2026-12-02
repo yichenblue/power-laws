@@ -22,6 +22,8 @@ reading_guide:
   main_minutes: 26
   optional_minutes: 18
   sections:
+    - title: "Introduction"
+      id: introduction
     - title: "1. Where power-law decay comes from"
       id: where-power-law-decay-comes-from
       subsections:
@@ -70,6 +72,9 @@ In a random-feature model, we give necessary and sufficient conditions for power
   </div>
   <figcaption id="training-clock-setup">We trained 300M nanoGPT with SGD at constant learning rate and batch size (gray). Four runs branch from the same checkpoint under two schedules, 8-1-1 (two drops, orange) and WSD (gradual decay, blue). Within each pair, the darker curve lowers the learning rate at fixed batch size. The lighter curve holds the learning rate fixed and increases the batch size by the matching factor, giving both runs the same \(B/\eta\). Switch from steps to cumulative learning rate (intrinsic time) and the two validation loss curves of each color nearly overlap. Following <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a>, we fit FSL using only the darker orange 8-1-1 curve. With those parameters fixed, switching only the input schedule to WSD lets the model predict the WSD validation loss trajectory as well (long blue dashes).</figcaption>
 </figure>
+
+## Introduction
+{: #introduction}
 
 Scaling laws describe how language-model loss changes with model size, training data, and compute. In many experiments, these relationships are well approximated by power laws. They help us estimate the gains from scaling up and choose a model size and token budget within a fixed compute budget.
 
