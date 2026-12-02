@@ -1,8 +1,8 @@
 #!/usr/bin/env python
-"""Build a seven-parameter explorer initialized from the saved 300M fit.
+"""Build a seven-parameter explorer initialized from the saved 6.5B-token fit.
 
 Run from the research root using ./.venv/bin/python. The seven initial values
-come from the bundled 300M OpenWebText 8-1-1 fit used in the opening animation.
+come from the bundled 124M OpenWebText h3 8-1-1 fit with A_0 fixed to zero.
 All curves are computed under ideal schedules, without new fitting or training.
 """
 from __future__ import annotations
@@ -20,14 +20,11 @@ SITE = Path(__file__).resolve().parents[1]
 ROOT = next((p for p in SITE.parents if (p / 'iclr2027/experiments').is_dir()), SITE)
 MODEL = SITE / 'dist/assets/js/surrogate-parameter-model.js'
 OUTPUT = SITE / 'dist/assets/data/surrogate-parameters.json'
-FIT_SNAPSHOT = SITE / 'dist/assets/data/training-clock.json'
-RAW_FIT = Path('iclr2027/experiments/experiments/results/nanogpt300m-e2e-sgd-b16-tail-surrogate-v001/eight-one-one-free-q-matched124m-raw-fit.json')
-RAW_FIT_SHA256 = '41d6f3d891ede015e796182f0c40f093b681779e0aea3637ccc0ecb96294a871'
-PARAMETER_MAPPING = {
-    'L_inf': 'L_inf', 'A_F': 'clean_amplitude', 'q_F': 'q_F',
-    'A_0': 'noise_floor_amplitude', 'A_1': 'fit_dependent_noise_amplitude',
-    'c_K': 'kernel_scale', 'q_K': 'q_K',
-}
+FIT_DIR = SITE / 'source/data/surrogate-defaults'
+FIT_SNAPSHOT = FIT_DIR / 'h3-a0-zero-fit.json'
+FREE_FIT_SNAPSHOT = FIT_DIR / 'h3-free-fit.json'
+FIT_PROVENANCE = FIT_DIR / 'provenance.json'
+PARAMETER_MAPPING = {key: key for key in ('L_inf', 'A_F', 'q_F', 'A_0', 'A_1', 'c_K', 'q_K')}
 
 
 def digest(path: Path) -> str:
@@ -35,28 +32,33 @@ def digest(path: Path) -> str:
 
 
 def export() -> dict:
-    saved = json.loads(FIT_SNAPSHOT.read_text())['surrogate']
-    assert saved['provenance']['fit_sha256'] == RAW_FIT_SHA256
-    fitted = saved['fit']['parameters']
-    raw_path = ROOT / RAW_FIT
-    if raw_path.is_file():
-        assert digest(raw_path) == RAW_FIT_SHA256, 'The saved 300M fit has changed.'
-        assert json.loads(raw_path.read_text())['fit']['parameters'] == fitted
+    provenance = json.loads(FIT_PROVENANCE.read_text())
+    saved = json.loads(FIT_SNAPSHOT.read_text())
+    for record in provenance['files']:
+        assert digest(FIT_DIR / record['snapshot']) == record['sha256']
+        raw_path = ROOT / record['source']
+        if raw_path.is_file():
+            assert digest(raw_path) == record['sha256'], 'The saved source fit has changed.'
+    fitted = saved['selected']['parameters']
+    assert saved['A_0_fixed'] == fitted['A_0'] == 0
+    assert saved['numerical_gate_passed'] and saved['source_optimizer_converged']
+    assert saved['selected']['fit_rmse_ce'] == provenance['fit_rmse_ce']
+    assert json.loads(FREE_FIT_SNAPSHOT.read_text())['fit_rmse_ce'] == provenance['free_fit_rmse_ce']
     defaults = {key: fitted[source] for key, source in PARAMETER_MAPPING.items()}
     params = [
-        dict(key='L_inf', default=defaults['L_inf'], min=2.2, max=2.5, scale='linear'),
-        dict(key='A_F', default=defaults['A_F'], min=15., max=18.5, scale='log'),
+        dict(key='L_inf', default=defaults['L_inf'], min=2.65, max=2.95, scale='linear'),
+        dict(key='A_F', default=defaults['A_F'], min=21., max=26., scale='log'),
         dict(key='q_F', default=defaults['q_F'], min=.15, max=.6, scale='linear'),
-        dict(key='A_0', default=defaults['A_0'], min=0., max=10000., scale='log1p', knee=300.),
-        dict(key='A_1', default=defaults['A_1'], min=0., max=30000., scale='log1p', knee=1000.),
-        dict(key='c_K', default=defaults['c_K'], min=10., max=1000., scale='log'),
+        dict(key='A_0', default=defaults['A_0'], min=0., max=30., scale='log1p', knee=1.),
+        dict(key='A_1', default=defaults['A_1'], min=0., max=1500., scale='log1p', knee=50.),
+        dict(key='c_K', default=defaults['c_K'], min=.75, max=75., scale='log'),
         dict(key='q_K', default=defaults['q_K'], min=.4, max=1.6, scale='piecewise-linear',
              stops=[[250, .9], [500, 1.], [750, 1.1]]),
     ]
     assert all(p['min'] <= p['default'] <= p['max'] for p in params)
-    horizon = 1586928.
+    horizon = float(provenance['updates'])
     display_start = 1000
-    peak = .05
+    peak = provenance['peak_learning_rate']
     final = peak / 10
     first_drop, second_drop = .8 * horizon, .9 * horizon
     # A shared step grid resolves early-time bends and late schedule changes.
@@ -89,24 +91,29 @@ def export() -> dict:
             'warmup': False,
             'formula': 'L_inf + A_F*(1+T)^(-q_F) + integral_0^T (A_0+A_1*(1+u)^(-q_F))/r(u)*(1+c_K*(T-u))^(-q_K) du',
             'clock': 'T(t)=integral_0^t eta(s) ds; r(u)=B/eta(t(u)); B=16.',
-            'description': 'Saved 300M OpenWebText 8-1-1 free-fit parameters, evaluated under ideal LR schedules. Curves are model calculations, not measured training trajectories.',
+            'description': 'Saved 124M OpenWebText 6.5B-token h3 8-1-1 parameters with A_0 fixed to zero, evaluated under ideal LR schedules. Curves are model calculations, not measured training trajectories.',
         },
         'initial_fit': {
-            'model': '300M',
+            'model': provenance['model'],
             'dataset': 'OpenWebText',
             'optimizer': 'plain SGD',
             'schedule': '8-1-1, fixed batch size',
-            'fit_kind': 'seven-parameter free fit, including q_K',
-            'source_file': str(RAW_FIT),
-            'source_sha256': RAW_FIT_SHA256,
+            'fit_kind': 'six-parameter fit, including q_K, with A_0 fixed to zero',
+            'source_file': provenance['files'][0]['source'],
+            'source_sha256': provenance['files'][0]['sha256'],
             'parameter_mapping': PARAMETER_MAPPING,
             'saved_parameters': fitted,
-            'scope': saved['fit']['scope'],
-            'classification': saved['fit']['classification'],
+            'scope': provenance['scope'],
+            'fit_points': saved['fit_points'],
+            'fit_time_range': saved['fit_time_range'],
+            'fit_rmse_ce': provenance['fit_rmse_ce'],
+            'free_fit_rmse_ce': provenance['free_fit_rmse_ce'],
+            'A_0_fixed': 0.,
+            'tokens': provenance['tokens'],
             'batch_size': 16,
-            'peak_learning_rate': .005,  # Peak used to fit the seven parameters in the original 300M run.
+            'peak_learning_rate': peak,
             'canonical_updates': int(horizon),
-            'note': 'Same fit as the opening animation. Defaults are copied exactly, without refitting or amplitude rescaling. Slider ranges are exploratory, not confidence intervals. WSD here is ideal linear decay; the experimental WSD path was exponential.',
+            'note': provenance['note'] + ' Defaults are copied exactly, without refitting or amplitude rescaling. Slider ranges are exploratory, not confidence intervals; A_0 remains adjustable in the explorer.',
         },
         'parameters': params,
         'step': steps.tolist(),
@@ -116,7 +123,7 @@ def export() -> dict:
             'constant_source': 'Analytic kernel integral for constant and 8-1-1; continuous at q_K=1. Continuous weighted quadrature for WSD and cosine.',
             'schedule_clock': 'Exact clock integrals; analytic WSD inverse density and safeguarded Newton inversion of the cosine clock.',
             'display_grid': 'Common step grid with logarithmic early samples, linear late samples and both sides of 8-1-1 jumps; quadrature begins at zero and is independent of this grid.',
-            'reference': 'Saved arrays use the initial base LR. In the UI, the reference is recomputed at the current base LR and selected schedule, with all seven parameters fixed to the saved 300M fit.',
+            'reference': 'Saved arrays use the initial base LR. In the UI, the reference is recomputed at the current base LR and selected schedule, with all seven parameters fixed to the saved h3 A_0=0 fit.',
             'note': 'No new fitting, training, experimental observations, or offset correction.',
         },
     }
@@ -143,7 +150,7 @@ process.stdout.write(JSON.stringify(refs));
         data['schedules'][sid]['reference'] = reference
     data['provenance'] = [
         {'path': str(path.relative_to(ROOT)), 'sha256': digest(path)}
-        for path in (Path(__file__), MODEL, FIT_SNAPSHOT)
+        for path in (Path(__file__), MODEL, FIT_SNAPSHOT, FREE_FIT_SNAPSHOT, FIT_PROVENANCE)
     ]
     return data
 
@@ -155,7 +162,7 @@ def main() -> None:
     data = export()
     if args.check:
         assert json.loads(OUTPUT.read_text()) == data, 'Illustration data differs from its definition or shared numerical module.'
-        print(f'Verified 300M-initialized surrogate explorer: {len(data["step"])} shared steps, four ideal fixed-batch LR schedules, seven exact saved fit parameters.')
+        print(f'Verified 6.5B-token h3 surrogate explorer: {len(data["step"])} shared steps, four ideal fixed-batch LR schedules, seven exact saved values including A_0=0.')
     else:
         OUTPUT.write_text(json.dumps(data, separators=(',', ':'), ensure_ascii=False, allow_nan=False) + '\n')
         print(f'Wrote {OUTPUT.relative_to(ROOT)}')

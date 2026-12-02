@@ -68,7 +68,7 @@ We show a sufficient and necessary condition of scaling laws (partially), point 
   <div data-training-clock data-clock-src="./assets/data/training-clock.json" data-lang="en">
     <img class="training-clock__fallback" src="./assets/images/training-clock-static.svg" alt="The paired WSD and 8-1-1 validation trajectories in intrinsic time; select a stage to compare clocks, fits, and frozen predictions." width="800" height="460" loading="eager" fetchpriority="high" decoding="async">
   </div>
-  <figcaption>Validation loss from our 300M nanoGPT experiment. Intrinsic time is \(T=\sum_t\eta_t\), where \(\eta_t\) is the learning rate. We use our joint-schedule surrogate and the fit-then-transfer protocol of <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a>.</figcaption>
+  <figcaption>Validation loss from our 300M nanoGPT experiment. Intrinsic time is \(T=\sum_t\eta_t\), where \(\eta_t\) is the learning rate. We use the reparameterized FSL from our paper and the fit-then-transfer protocol of <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a>.</figcaption>
 </figure>
 
 - **Each LR/batch pair nearly coincides in intrinsic time.** The two blue WSD curves separate when plotted against optimizer step, then nearly overlap after the change of clock. The two orange 8-1-1 curves do the same.
@@ -863,9 +863,9 @@ The formula follows the earlier structure, adding a baseline to the surviving ef
 
 These components are fitted from loss curves. The baseline is not a separately measured noise-free trajectory, and the source amplitudes \\(A_0,A_1\\) are not fixed by \\(L_\infty,A_{\mathcal F}\\).
 
-<figure class="surrogate-parameters research-interactive-figure" id="surrogate-parameter-explorer" data-surrogate-parameters data-lang="en" data-src="./assets/data/surrogate-parameters.json?v=baseline-axis">
+<figure class="surrogate-parameters research-interactive-figure" id="surrogate-parameter-explorer" data-surrogate-parameters data-lang="en" data-src="./assets/data/surrogate-parameters.json?v=h3-a0-zero">
   <div class="surrogate-parameters__mount"></div>
-  <figcaption><strong>How parameters and LR schedules shape the surrogate.</strong> The three predictions use the same seven parameters, initially fitted to the 300M OpenWebText 8-1-1 run. The upper panel shows total loss, forcing, or memory. The lower panel shows each learning rate at the same training step. Total loss is forcing (including the floor) plus accumulated memory. The plot starts at step 1,000 and includes memory from step 0. With batch size 16 and update count fixed, base LR scales all schedules together (initially 0.05). In a single-schedule view, a dotted reference shows the initial fit when it differs from the selected curve. Marks on the sliders indicate their initial values.</figcaption>
+  <figcaption><strong>How parameters and LR schedules shape the surrogate.</strong> Defaults come from the 6.5B-token 8-1-1 trajectory in our 124M OpenWebText multi-checkpoint SGD experiment, with A<sub>0</sub> fixed to zero. Its fit error is nearly unchanged from the seven-parameter free fit: a constant source is not needed to fit this trajectory well. The curves evaluate these parameters under ideal schedules. Switch between total loss, forcing (including the floor), and accumulated memory; the lower panel shows LR at the same step. Batch size is 16, and base LR starts at 0.1. The plot starts at step 1,000 but retains memory from step 0. In a single-schedule view, a dotted reference shows the initial fit when it differs from the selected curve. Slider marks indicate initial values.</figcaption>
 </figure>
 
 For the opening interactive figure, we fit all seven parameters, including \\(q_{\mathcal K}\\), to validation loss from the fixed-batch 8-1-1 run. We then freeze every parameter and replace only the ratio path with WSD's. No WSD loss after the branch point enters the fit.

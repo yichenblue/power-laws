@@ -2,48 +2,55 @@
 
 ## Seven-parameter surrogate explorer
 
-The explorer starts from the exact seven-parameter 300M OpenWebText plain-SGD
-8-1-1 fit used in the opening interactive figure. Its source is the bundled
-`training-clock.json` (`surrogate.fit.parameters`), checked against the saved
-free-qK fit and its SHA-256 provenance. It is not a new fit. Mapping is direct:
-`A_F = clean_amplitude`, `A_0 = noise_floor_amplitude`,
-`A_1 = fit_dependent_noise_amplitude`, and `c_K = kernel_scale`.
-The fitted `A_1` is approximately 7.067e-10; it is not multiplied by `A_F`.
+The explorer starts from the saved 2026-12-01 fit to the longest h3 8-1-1
+trajectory of the 124M OpenWebText multi-checkpoint plain-SGD experiment.
+The original fit and its seven-parameter comparison are bundled in
+`source/data/surrogate-defaults/`, with source paths, hashes, and physical
+settings in `provenance.json`. The exporter verifies both snapshots and copies
+the selected parameters exactly; it performs no fitting or amplitude rescaling.
+This is an independent fit to h3, not a joint fit to all four checkpoints.
 
 The initial vector `(L_inf, A_F, q_F, A_0, A_1, c_K, q_K)` is
-`(2.324496869895857, 16.663487854930935, 0.2909206691396384,
-2097.7945514039957, 7.066820399700572e-10, 120.6944335558424,
-0.9890456795873844)`. Slider ranges are exploratory, not fit constraints or
-confidence intervals. The slider grid includes every exact fitted value. The loss floor spans 2.2–2.5
-and the forcing exponent 0.15–0.6 on linear scales. Forcing amplitude spans
-15–18.5 and kernel scale 10–1,000 on log scales. The two source amplitudes start
-at zero and use log1p mappings, with (upper bound, knee) pairs of (10,000, 300)
-and (30,000, 1,000) for the constant and declining terms respectively. The
-declining term's first positive tick holds the fitted value. The tail exponent
-spans 0.4–1.6, with half the track assigned to 0.9–1.1. Selecting the mark
-at 1 sets the exponent exactly.
+`(2.820647008200927, 23.65243710875225, 0.34106322871900285,
+0, 349.6690027367619, 9.252953305557229, 0.9215687532924511)`.
+A_0 was fixed to zero while the other six parameters were fitted to 9,919 raw
+validation measurements over intrinsic time 13,292.4–133,555.6; memory retains
+the complete history from zero. The CE RMSE is 0.0010551207139116413, versus
+0.0010432486323576774 for the seven-parameter free fit (about 1.14% higher).
+The free fit has A_0=3.097853984322347: it did not estimate A_0 near zero.
+The article therefore states that setting A_0=0 preserves nearly the same fit
+quality, rather than claiming that free fitting found a negligible coefficient.
+A_0 remains adjustable in the explorer. A_1 is a direct source amplitude and
+is not multiplied by A_F.
+
+Slider ranges are exploratory, not fit constraints or confidence intervals.
+Every exact fitted value is included in the slider grid. The loss floor spans
+2.65–2.95 and the forcing exponent 0.15–0.6 on linear scales. Forcing amplitude
+spans 21–26 and kernel scale 0.75–75 on log scales. The source amplitudes use
+log1p mappings, with (upper bound, knee) pairs (30, 1) and (1,500, 50) for A_0
+and A_1. The tail exponent spans 0.4–1.6, with half the track assigned to
+0.9–1.1; its mark at 1 sets the exponent exactly.
 
 The independent exploration uses four ideal schedules with fixed batch size 16
-and 1,586,928 updates. Base LR is adjustable over 0.01–0.1 on a log slider.
-Its initial value is 0.05. Scaling base LR scales the entire schedule and
-changes both intrinsic time and eta/B injection. The decay endpoint remains
-10% of base LR. The definitions below give the initial LR setting. The original 300M fit used a peak LR of 0.005.
-The explorer uses the same batch size and step count and omits warmup. This is a surrogate calculation,
-not a replay of measured losses or the experiment's recorded schedule.
+and 1,586,880 updates (6,499,860,480 tokens at sequence length 256).
+Base LR starts at the experiment's 0.1 and is adjustable over 0.01–0.1.
+Scaling it changes both intrinsic time and eta/B injection; the decay endpoint
+remains 10% of base LR. There is no warmup.
 
-- Constant: LR remains 0.05.
+- Constant: LR remains 0.1.
 - 8-1-1: relative LR is 1 for 80%, 1/sqrt(10) for 10%, and 0.1 for 10%.
-- WSD: LR is constant for 80%, then decreases linearly to 0.005.
-- Cosine: LR is `0.005 + 0.045*(1+cos(pi*t/H))/2`, with `H=1586928`.
+- WSD: LR is constant for 80%, then decreases linearly to 0.01.
+- Cosine: LR is `0.01 + 0.09*(1+cos(pi*t/H))/2`, with `H=1586880`.
 
-The source experiment's WSD used exponential decay; this explorer retains its
-requested idealized linear WSD. Every schedule uses its own exact intrinsic
-clock `T(t)=integral_0^t eta(s) ds` and injection density `eta(t(T))/B`.
+These are surrogate calculations under ideal schedules, not replays of the
+recorded balanced-integer experimental path or new experimental measurements.
+Every schedule uses its exact clock `T(t)=integral_0^t eta(s) ds` and injection
+density `eta(t(T))/B`.
 The default comparison overlays 8-1-1 (solid), WSD (dashed) and cosine (dotted) in both panels on a shared optimizer-step grid. The three evaluations share all seven parameters and base LR. A single cursor reports the selected component and actual learning rate for each schedule.
 The complete pre-decay history is retained. Switching schedules preserves all
 seven current parameters and base LR. In the individual schedule views, after a fitted-parameter change, a dotted
 reference uses the initial seven parameters under the current base LR and selected
-schedule. Reset restores both the exact fit and base LR 0.05, while keeping the
+schedule. Reset restores both the exact fit and base LR 0.1, while keeping the
 selected schedule.
 
 `surrogate-parameter-model.js` integrates over geometric source/memory-age
@@ -53,11 +60,11 @@ produce default reference curves. Three views show total loss (the default), for
 The model returns forcing above the floor. The figure adds the floor to both
 current and reference forcing. Switching views preserves the parameters, base LR,
 schedule and pinned step. Each view fits its logarithmic axis to its visible samples
-and, in individual schedule views, the same component from the 300M fit. The total and forcing axes reserve
+and, in individual schedule views, the same component from the initial h3 fit. The total and forcing axes reserve
 space for both extremes of the loss-floor and forcing-amplitude sliders, so
 adjusting either or both preserves their ticks at any setting of the other controls. A pinned readout gives
 the current value and its difference from that reference. The learning-rate trace
-shares the linear optimizer-step axis (1,000–1,586,928) and uses a fixed 0–0.1 range. Both schedule and integral caches include base LR. All calculations are
+shares the linear optimizer-step axis (1,000–1,586,880) and uses a fixed 0–0.1 range. Both schedule and integral caches include base LR. All calculations are
 shared by the bilingual blog and independent preview pages.
 
 Re-export or verify from the enclosing research repository root:

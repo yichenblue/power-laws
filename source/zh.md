@@ -74,7 +74,7 @@ header:
   <div data-training-clock data-clock-src="./assets/data/training-clock.json" data-lang="zh">
     <img class="training-clock__fallback" src="./assets/images/training-clock-static.svg" alt="Intrinsic time 下的 WSD 与 8-1-1 配对曲线；选择阶段可以对比时钟、拟合和冻结参数后的预测。" width="800" height="460" loading="eager" fetchpriority="high" decoding="async">
   </div>
-  <figcaption>图中是我们在 300M nanoGPT 实验中得到的 validation loss。Intrinsic time 为 \(T=\sum_t\eta_t\)，其中 \(\eta_t\) 是 learning rate。我们使用本文的 joint-schedule surrogate，并沿用 <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a> 先拟合、再跨 schedule 预测的检验流程。</figcaption>
+  <figcaption>图中是我们在 300M nanoGPT 实验中得到的 validation loss。Intrinsic time 为 \(T=\sum_t\eta_t\)，其中 \(\eta_t\) 是 learning rate。我们使用论文中的 reparameterized FSL，并沿用 <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a> 先拟合、再跨 schedule 预测的检验流程。</figcaption>
 </figure>
 
 - **同一 schedule 的 LR/batch 两种实现，在 intrinsic time 下接近重合。** 两条蓝色 WSD 曲线在 optimizer step 下相互分离，换成 intrinsic time 后接近重合；两条橙色 8-1-1 曲线也呈现同样的变化。
@@ -869,9 +869,9 @@ $$
 
 这些分量由 loss 曲线拟合得到；baseline 并不是单独测出的无噪声轨迹，噪声源幅度 \\(A_0,A_1\\) 也不由 \\(L_\infty,A_{\mathcal F}\\) 固定。
 
-<figure class="surrogate-parameters research-interactive-figure" id="surrogate-parameter-explorer" data-surrogate-parameters data-lang="zh" data-src="./assets/data/surrogate-parameters.json?v=baseline-axis">
+<figure class="surrogate-parameters research-interactive-figure" id="surrogate-parameter-explorer" data-surrogate-parameters data-lang="zh" data-src="./assets/data/surrogate-parameters.json?v=h3-a0-zero">
   <div class="surrogate-parameters__mount"></div>
-  <figcaption><strong>参数与 LR schedule 如何改变 surrogate。</strong>三条预测曲线共用同一组参数，初始值来自 300M OpenWebText 的 8-1-1 拟合。上图可切换总 loss、forcing 和 memory，下图显示相同训练步下各条 schedule 的学习率。总 loss 等于 forcing（含 floor）与累积 memory 之和。图从第 1,000 步开始，包含从第 0 步起累积的 memory。固定 batch size 为 16 和总步数，基准 LR（初始为 0.05）同步缩放各条 schedule。在单条 schedule 视图中，若所选曲线与初始拟合有差异，点线显示同一 LR 设置下的初始拟合。滑条上的短线标出初始值。</figcaption>
+  <figcaption><strong>参数与 LR schedule 如何改变 surrogate。</strong>初值来自多 checkpoint SGD 实验中，124M OpenWebText 模型的 6.5B-token 8-1-1 轨迹拟合，其中 A<sub>0</sub> 固定为零。与七参数自由拟合相比，拟合误差几乎不变：不加恒定源项，也能很好地拟合这条轨迹。图中曲线是这些参数在理想 schedule 下的计算结果，可切换总 loss、forcing（含 floor）和累积 memory；下图显示同一步数下的 LR。固定 batch size 为 16，基准 LR 初始为 0.1。图从第 1,000 步开始，但保留从第 0 步起的 memory。单条 schedule 视图中的点线显示与当前曲线有差异的初始拟合；滑条短线标出初值。</figcaption>
 </figure>
 
 开头互动图中的全部七个参数，包括 \\(q_{\mathcal K}\\)，都由固定 batch size 的 8-1-1 运行所测得的 validation loss 拟合。随后固定所有参数，仅将比值路径替换为 WSD 的路径。拟合过程中没有使用 WSD 分叉后的 loss。

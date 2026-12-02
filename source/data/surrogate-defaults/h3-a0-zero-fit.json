@@ -1,0 +1,469 @@
+{
+  "source": "h3",
+  "selected": {
+    "index": 3,
+    "initial_shape": [
+      0.6,
+      1.4,
+      10.0
+    ],
+    "initial_vector": [
+      3.205050920405531,
+      79.99999999190003,
+      0.0,
+      84924.81670886691,
+      2.302585092994046,
+      0.6,
+      0.3364722366212129
+    ],
+    "vector": [
+      2.820647008200927,
+      23.65243710875225,
+      0.0,
+      349.6690027367619,
+      2.224942776842967,
+      0.34106322871900285,
+      -0.08167789446289331
+    ],
+    "parameters": {
+      "L_inf": 2.820647008200927,
+      "A_F": 23.65243710875225,
+      "A_0": 0.0,
+      "A_1": 349.6690027367619,
+      "c_K": 9.252953305557229,
+      "q_F": 0.34106322871900285,
+      "q_K": 0.9215687532924511
+    },
+    "huber_cost": 0.0004546294562476977,
+    "fit_rmse_ce": 0.0010551207139116413,
+    "log_residual_rss": 0.0009236777642286128,
+    "success": true,
+    "status": 2,
+    "message": "`ftol` termination condition is satisfied.",
+    "nfev": 161,
+    "njev": 141,
+    "optimality": 2.9980417935898328e-09,
+    "active_mask": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "elapsed_seconds": 32.544102791987825,
+    "integration_error_bound": 8.811372489973602e-08,
+    "numerical_gate_passed": true
+  },
+  "candidates": [
+    {
+      "index": 0,
+      "initial_shape": [
+        0.306210129045686,
+        0.9534626275228519,
+        3.332470425361857
+      ],
+      "initial_vector": [
+        2.7507725051100826,
+        18.560615192009404,
+        0.0,
+        112.7697363759085,
+        1.2037138984212516,
+        0.306210129045686,
+        -0.04765504975663466
+      ],
+      "vector": [
+        2.82064699223126,
+        23.652434256408057,
+        0.0,
+        349.6679869074918,
+        2.224939146915178,
+        0.34106321291099595,
+        -0.08167782021029182
+      ],
+      "parameters": {
+        "L_inf": 2.82064699223126,
+        "A_F": 23.652434256408057,
+        "A_0": 0.0,
+        "A_1": 349.6679869074918,
+        "c_K": 9.252919718065854,
+        "q_F": 0.34106321291099595,
+        "q_K": 0.9215688217213311
+      },
+      "huber_cost": 0.00045462945624774115,
+      "fit_rmse_ce": 0.0010551207329761517,
+      "log_residual_rss": 0.0009236777825705592,
+      "success": true,
+      "status": 2,
+      "message": "`ftol` termination condition is satisfied.",
+      "nfev": 52,
+      "njev": 45,
+      "optimality": 5.357705409380666e-09,
+      "active_mask": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_seconds": 16.435213209013455,
+      "integration_error_bound": 8.811347840082641e-08,
+      "numerical_gate_passed": true
+    },
+    {
+      "index": 1,
+      "initial_shape": [
+        0.4,
+        1.0,
+        1.0
+      ],
+      "initial_vector": [
+        2.9366994366745516,
+        35.552945025086885,
+        0.0,
+        152.0297121855146,
+        0.0,
+        0.4,
+        0.0
+      ],
+      "vector": [
+        2.820646967526932,
+        23.65243218278918,
+        0.0,
+        349.6677813555387,
+        2.224938605179718,
+        0.34106320042369553,
+        -0.08167781499696786
+      ],
+      "parameters": {
+        "L_inf": 2.820646967526932,
+        "A_F": 23.65243218278918,
+        "A_0": 0.0,
+        "A_1": 349.6677813555387,
+        "c_K": 9.252914705432497,
+        "q_F": 0.34106320042369553,
+        "q_K": 0.921568826525768
+      },
+      "huber_cost": 0.00045462945624779596,
+      "fit_rmse_ce": 0.001055120748854432,
+      "log_residual_rss": 0.0009236777975508742,
+      "success": true,
+      "status": 2,
+      "message": "`ftol` termination condition is satisfied.",
+      "nfev": 46,
+      "njev": 41,
+      "optimality": 1.7723983628805008e-08,
+      "active_mask": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_seconds": 14.58446408296004,
+      "integration_error_bound": 8.811343387416376e-08,
+      "numerical_gate_passed": true
+    },
+    {
+      "index": 2,
+      "initial_shape": [
+        0.3,
+        0.7,
+        0.05
+      ],
+      "initial_vector": [
+        2.483966906741203,
+        20.748935749382262,
+        0.0,
+        1.4682252855248037,
+        -2.995732273553991,
+        0.3,
+        -0.35667494393873245
+      ],
+      "vector": [
+        2.820646980183464,
+        23.652438550663987,
+        0.0,
+        349.6717683362323,
+        2.2249531492140906,
+        0.34106323354826423,
+        -0.08167808892380102
+      ],
+      "parameters": {
+        "L_inf": 2.820646980183464,
+        "A_F": 23.652438550663987,
+        "A_0": 0.0,
+        "A_1": 349.6717683362323,
+        "c_K": 9.253049281120651,
+        "q_F": 0.34106323354826423,
+        "q_K": 0.9215685740833723
+      },
+      "huber_cost": 0.0004546294562477681,
+      "fit_rmse_ce": 0.0010551207090707991,
+      "log_residual_rss": 0.0009236777588355605,
+      "success": true,
+      "status": 2,
+      "message": "`ftol` termination condition is satisfied.",
+      "nfev": 123,
+      "njev": 101,
+      "optimality": 1.3401562203335435e-08,
+      "active_mask": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_seconds": 29.304826834006235,
+      "integration_error_bound": 8.811441798734047e-08,
+      "numerical_gate_passed": true
+    },
+    {
+      "index": 3,
+      "initial_shape": [
+        0.6,
+        1.4,
+        10.0
+      ],
+      "initial_vector": [
+        3.205050920405531,
+        79.99999999190003,
+        0.0,
+        84924.81670886691,
+        2.302585092994046,
+        0.6,
+        0.3364722366212129
+      ],
+      "vector": [
+        2.820647008200927,
+        23.65243710875225,
+        0.0,
+        349.6690027367619,
+        2.224942776842967,
+        0.34106322871900285,
+        -0.08167789446289331
+      ],
+      "parameters": {
+        "L_inf": 2.820647008200927,
+        "A_F": 23.65243710875225,
+        "A_0": 0.0,
+        "A_1": 349.6690027367619,
+        "c_K": 9.252953305557229,
+        "q_F": 0.34106322871900285,
+        "q_K": 0.9215687532924511
+      },
+      "huber_cost": 0.0004546294562476977,
+      "fit_rmse_ce": 0.0010551207139116413,
+      "log_residual_rss": 0.0009236777642286128,
+      "success": true,
+      "status": 2,
+      "message": "`ftol` termination condition is satisfied.",
+      "nfev": 161,
+      "njev": 141,
+      "optimality": 2.9980417935898328e-09,
+      "active_mask": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_seconds": 32.544102791987825,
+      "integration_error_bound": 8.811372489973602e-08,
+      "numerical_gate_passed": true
+    },
+    {
+      "index": 4,
+      "initial_shape": [
+        0.9,
+        0.85,
+        30.0
+      ],
+      "initial_vector": [
+        3.3048187548084216,
+        79.99999999190003,
+        0.0,
+        99999.99998999994,
+        3.4011973816621555,
+        0.9,
+        -0.16251892949777494
+      ],
+      "vector": [
+        2.936563564489787,
+        5.897452559034921e-19,
+        0.0,
+        99999.99999999985,
+        6.613007904364102,
+        0.7164924056918187,
+        -0.3956473203194206
+      ],
+      "parameters": {
+        "L_inf": 2.936563564489787,
+        "A_F": 5.897452559034921e-19,
+        "A_0": 0.0,
+        "A_1": 99999.99999999985,
+        "c_K": 744.7196988024268,
+        "q_F": 0.7164924056918187,
+        "q_K": 0.6732440935841398
+      },
+      "huber_cost": 0.0039025156196196235,
+      "fit_rmse_ce": 0.0035662696177453093,
+      "log_residual_rss": 0.011072985616886289,
+      "success": true,
+      "status": 2,
+      "message": "`ftol` termination condition is satisfied.",
+      "nfev": 108,
+      "njev": 91,
+      "optimality": 9.626476118584759e-09,
+      "active_mask": [
+        0,
+        -1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "elapsed_seconds": 22.203680416976567,
+      "integration_error_bound": 1.5209614434293001e-06,
+      "numerical_gate_passed": true
+    },
+    {
+      "index": 5,
+      "initial_shape": [
+        0.15,
+        1.5,
+        0.005
+      ],
+      "initial_vector": [
+        2.0081137824736355,
+        7.434679746964974,
+        0.0,
+        0.19792501724853367,
+        -5.298317366548036,
+        0.15,
+        0.4054651081081644
+      ],
+      "vector": [
+        2.820646990032401,
+        23.652434940779056,
+        0.0,
+        349.6683028424322,
+        2.2249403746614327,
+        0.3410632163480336,
+        -0.08167785566738622
+      ],
+      "parameters": {
+        "L_inf": 2.820646990032401,
+        "A_F": 23.652434940779056,
+        "A_0": 0.0,
+        "A_1": 349.6683028424322,
+        "c_K": 9.25293107831036,
+        "q_F": 0.3410632163480336,
+        "q_K": 0.921568789045179
+      },
+      "huber_cost": 0.0004546294562477138,
+      "fit_rmse_ce": 0.0010551207296795593,
+      "log_residual_rss": 0.0009236777792972792,
+      "success": true,
+      "status": 4,
+      "message": "Both `ftol` and `xtol` termination conditions are satisfied.",
+      "nfev": 145,
+      "njev": 122,
+      "optimality": 2.4896911421431936e-09,
+      "active_mask": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "elapsed_seconds": 29.429077500011772,
+      "integration_error_bound": 8.811355592249117e-08,
+      "numerical_gate_passed": true
+    }
+  ],
+  "parameters": {
+    "L_inf": 2.820647008200927,
+    "A_F": 23.65243710875225,
+    "A_0": 0.0,
+    "A_1": 349.6690027367619,
+    "c_K": 9.252953305557229,
+    "q_F": 0.34106322871900285,
+    "q_K": 0.9215687532924511
+  },
+  "source_inputs": {
+    "trunk0": {
+      "result_sha256": "7cefb6c6fdc79a10129e85f1996ac0c82af074437df6e0fec43d3f5b6b645dca",
+      "metrics_sha256": "8d9e69381ca7dfcd43081ed1d95310eb9d5c935a7f43804d93be8322335376e9"
+    },
+    "trunk1": {
+      "result_sha256": "bc011a5bc4f3058756fe36c519616c662c876379b2542000afb32a4773358156",
+      "metrics_sha256": "48b844088ccc9c79cb7cde1f6547a5335135270eb1b3c7f26a90b9853321d3c3"
+    },
+    "trunk2": {
+      "result_sha256": "d47270f21df6b749bf24e4d85b588cc42a3c015e9d445d4b30d7543e0493152c",
+      "metrics_sha256": "b91ab014b7bc5ec47c5040b379e7c4e97395d61749849aedf5372c8c90ee7539"
+    },
+    "trunk3": {
+      "result_sha256": "f124eae3d908c66c363ed855572411818031d34e4bd31a58eaa6080a101fd418",
+      "metrics_sha256": "9efc85844bce9b11dd88ea95576671421689bb680582d4b7c265ab23db5a622f"
+    },
+    "tail3": {
+      "result_sha256": "bd934054bdf318163a1f78fbe4a004022658defb3cb89780484f8aec65517cda",
+      "metrics_sha256": "8ad3e3d6489ed36a9eb7449acdf7896ee4bbf78ab5d65d65dadbce20e2c45975"
+    }
+  },
+  "config_sha256": "43800dc11170df58c3c51cec198ec3898c747d8acbec2cb807f830f920772b34",
+  "fit_points": 9919,
+  "fit_time_range": [
+    13292.400000000001,
+    133555.6
+  ],
+  "lower": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -14.0,
+    0.02,
+    -3.912023005428146
+  ],
+  "upper": [
+    12.0,
+    80.0,
+    100000.0,
+    100000.0,
+    14.0,
+    8.0,
+    3.6888794541139363
+  ],
+  "free_parameter_names": [
+    "L_inf",
+    "A_F",
+    "A_1",
+    "c_K",
+    "q_F",
+    "q_K"
+  ],
+  "A_0_fixed": 0.0,
+  "source_only_selection": "minimum sum Huber(log prediction - log raw validation), delta 0.001",
+  "numerical_method": "exact_cell_means",
+  "numerical_bounds": {
+    "h0": 1.4371912345539258e-06,
+    "h1": 5.6646769859599e-07,
+    "h2": 2.233728695694424e-07,
+    "h3": 8.811372489973602e-08
+  },
+  "numerical_gate_passed": true,
+  "reference_seven_parameter_path": "/Users/yichenwang/Downloads/AI co-mathematician/iclr2027/experiments/experiments/generated/nanogpt124m-e2e-sgd-horizon-transfer-6p5b-v001/a002/analysis_huber_selected_v003/h3/fit.json",
+  "reference_sha256": "c594cc23175efe9c9bfa402ae36efbadbb842bf75ac21fdd7c0fda09c58bd66d",
+  "predictions_sha256": "2f5b0aaae41e2988070d4dee349335153fb99c38767dbb6f1fb825da251b323d",
+  "source_optimizer_converged": true,
+  "target_refitting": false,
+  "parameter_selection_uses_target_losses": false
+}
