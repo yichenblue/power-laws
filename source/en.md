@@ -814,13 +814,25 @@ We trained a 300M nanoGPT with plain SGD on 6.5B OpenWebText tokens. All runs sh
 
 WSD and 8-1-1 give two distinct ratio paths. Over the final 20% of training, WSD reduces the learning rate gradually. The 8-1-1 schedule spends the last two tenths of training at two successively lower rates. Each path has a fixed-batch run and a fixed-learning-rate run.
 
-<figure id="paired-ratio-paths" class="research-interactive-figure figure5" data-figure5 data-lang="en" data-src="./assets/data/training-clock.json">
-  <div class="figure5__mount"></div>
-  <div class="research-result-pair__panels figure5__fallback">
-    <a class="research-result-pair__panel" href="./assets/images/training-clock-step.svg"><img src="./assets/images/training-clock-step.svg" alt="Paired fixed-batch and fixed-learning-rate validation curves separate against optimizer step." loading="lazy"></a>
-    <a class="research-result-pair__panel" href="./assets/images/training-clock-intrinsic.svg"><img src="./assets/images/training-clock-intrinsic.svg" alt="On an intrinsic-time axis the two implementations of each ratio path nearly coincide." loading="lazy"></a>
+<figure id="paired-ratio-paths" class="loss-figure">
+  <div class="loss-figure__ylabel">Validation loss</div>
+  <div class="loss-figure__panels">
+    <div>
+      <img src="./assets/images/figure5-step.svg" alt="On the step axis, the paired runs separate after the shared checkpoint." width="376" height="222" loading="lazy" decoding="async">
+      <div class="loss-figure__xlabel">Optimizer step</div>
+    </div>
+    <div>
+      <img src="./assets/images/figure5-intrinsic.svg" alt="In intrinsic time, the two implementations nearly coincide within each schedule." width="376" height="222" loading="lazy" decoding="async">
+      <div class="loss-figure__xlabel">Intrinsic time <i>T</i></div>
+    </div>
   </div>
-  <figcaption><strong>Figure 5. One ratio path, two implementations.</strong> Compare the two blue WSD curves with each other, then the two orange 8-1-1 curves with each other. The <a href="#training-clock-animation">opening animation</a> switches between the two horizontal axes.</figcaption>
+  <div class="loss-figure__legend loss-figure__legend--paired">
+    <span style="--swatch: var(--wsd-lr)">WSD · LR schedule, fixed batch size</span>
+    <span style="--swatch: var(--wsd-batch)">WSD · Batch size schedule, fixed learning rate</span>
+    <span style="--swatch: var(--eight-lr)">8-1-1 · LR schedule, fixed batch size</span>
+    <span style="--swatch: var(--eight-batch)">8-1-1 · Batch size schedule, fixed learning rate</span>
+  </div>
+  <figcaption><strong>Figure 5. One ratio path, two implementations.</strong> Compare the two blue WSD curves with each other, then the two orange 8-1-1 curves with each other. The vertical dotted line marks the shared checkpoint.</figcaption>
 </figure>
 
 Plotted against optimizer step, the two implementations of each path separate. In intrinsic time, they nearly coincide. The difference between WSD and 8-1-1 remains visible: in these runs, changing the path has a much larger effect on loss than changing which control implements it.
@@ -851,11 +863,39 @@ The baseline \\(f\\) falls as intrinsic time advances. The noise source \\(J\\) 
 
 For the paper's main 300M test, we fix \\(q_{\mathcal K}=1\\) and fit the other six parameters to the raw fixed-batch 8-1-1 validation losses. We freeze the fit and supply the known WSD path. The model never sees WSD loss after the checkpoint when fitting.
 
-<figure id="held-out-wsd-prediction" class="research-interactive-figure" data-figure6 data-lang="en" data-src="./assets/data/figure6-prediction.json">
-  <div data-figure6-panels class="research-result-pair__panels research-transfer-panels">
-    <a class="research-result-pair__panel" href="./assets/images/main-fig5-fit.png"><img src="./assets/images/main-fig5-fit.png" alt="Measured 8-1-1 validation loss and the response model fitted on this trajectory." loading="lazy"></a>
-    <a class="research-result-pair__panel" href="./assets/images/main-fig5-transfer.png"><img src="./assets/images/main-fig5-transfer.png" alt="WSD validation loss and a prediction using the frozen 8-1-1 fit." loading="lazy"></a>
-    <a class="research-result-pair__panel" href="./assets/images/main-fig5-profile.png"><img src="./assets/images/main-fig5-profile.png" alt="Normalized WSD tail prediction error across candidate memory exponents." loading="lazy"></a>
+<figure id="held-out-wsd-prediction" class="loss-figure loss-figure--transfer">
+  <div class="loss-figure__panels">
+    <div>
+      <div class="loss-figure__title">8-1-1 fit</div>
+      <div class="loss-figure__ylabel">Validation loss</div>
+      <img src="./assets/images/figure6-fit.svg" alt="Measured 8-1-1 loss and its fitted surrogate track both learning-rate drops." width="248" height="168" loading="lazy" decoding="async">
+      <div class="loss-figure__xlabel">Intrinsic time <i>T</i></div>
+      <div class="loss-figure__legend">
+        <span style="--swatch: var(--fit-observed)">Measured loss</span>
+        <span class="model" style="--swatch: var(--fit-model)">Fitted surrogate</span>
+      </div>
+    </div>
+    <div>
+      <div class="loss-figure__title">WSD prediction</div>
+      <div class="loss-figure__ylabel">Validation loss</div>
+      <img src="./assets/images/figure6-wsd.svg" alt="The frozen prediction follows the gradual decline in measured WSD loss." width="248" height="168" loading="lazy" decoding="async">
+      <div class="loss-figure__xlabel">Intrinsic time <i>T</i></div>
+      <div class="loss-figure__legend">
+        <span style="--swatch: var(--wsd-observed)">Measured loss</span>
+        <span class="model" style="--swatch: var(--wsd-model)">Frozen prediction</span>
+      </div>
+    </div>
+    <div>
+      <div class="loss-figure__title">Exponent sensitivity</div>
+      <div class="loss-figure__ylabel">Relative error · log scale</div>
+      <img src="./assets/images/figure6-profile.svg" alt="The three normalized error curves attain their minima near a memory exponent of one." width="248" height="168" loading="lazy" decoding="async">
+      <div class="loss-figure__xlabel">Memory exponent <i>q</i><sub>𝒦</sub></div>
+      <div class="loss-figure__legend">
+        <span style="--swatch: var(--fit-model)">8-1-1 fit</span>
+        <span style="--swatch: var(--wsd-batch)">WSD · batch size schedule</span>
+        <span style="--swatch: var(--wsd-lr)">WSD · LR schedule</span>
+      </div>
+    </div>
   </div>
   <figcaption><strong>Figure 6. Fitting, prediction, and sensitivity to the memory exponent.</strong> The first two panels compare measured loss with the 8-1-1 fit and the frozen WSD prediction. In the third panel, each candidate exponent is held fixed while the other parameters are refitted on 8-1-1 alone. Orange shows the 8-1-1 fit error. The two blues show tail prediction error for the two WSD runs. Each curve is divided by its own minimum over the scan.</figcaption>
 </figure>

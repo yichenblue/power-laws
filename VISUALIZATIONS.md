@@ -127,7 +127,7 @@ transitions with direct stage changes. Hover/keyboard inspection identifies
 nearest plotted points rather than inventing interpolated measurements.
 
 Figure 5 compares the optimizer-step and intrinsic-time axes side by side.
-Both panels and their static alternatives use the same observations as the
+Both static panels use the same observations as the
 opening animation. The shared prefix is drawn once per panel; each branch
 ends at the last observation for its own run.
 Reproduce the clock assets from the enclosing research repository:
@@ -152,10 +152,12 @@ is divided by its own minimum on the original 49-point scan (0.4–1.6). The
 plot shows the paper's 0.5–1.6 window. The exporter verifies both RMSE values
 against the saved results and records hashes of its inputs.
 
-Reproduce the numeric export from the enclosing research workspace:
+The three panels are pre-rendered SVGs. Reproduce the numeric export check
+and render the panels from the enclosing research workspace:
 
 ```sh
 ./.venv/bin/python output/sites/power-laws-standalone/tools/figure6_export.py . --verify
+./.venv/bin/python output/sites/power-laws-standalone/tools/render_figure6_static.py
 ```
 
 ## ImageNet-32 loss fit and raw-pixel spectrum

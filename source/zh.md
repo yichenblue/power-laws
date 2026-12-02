@@ -740,13 +740,25 @@ LM 示例保留了 \\(\vartheta=1\\) 时的对数因子。两个预设分别取 
 
 WSD 与 8-1-1 提供两条不同路径：前者在尾段逐渐降低学习率，后者分成两个较低学习率的阶段。对每条路径，我们各比较上述两种实现。
 
-<figure id="matched-paths-by-clock" class="research-interactive-figure figure5" data-figure5 data-lang="zh" data-src="./assets/data/training-clock.json">
-  <div class="figure5__mount"></div>
-  <div class="research-result-pair__panels figure5__fallback">
-    <a class="research-result-pair__panel" href="./assets/images/training-clock-step.svg"><img src="./assets/images/training-clock-step.svg" alt="以更新步数为横轴时，同一条比值路径的两种实现分开。" loading="lazy" decoding="async"></a>
-    <a class="research-result-pair__panel" href="./assets/images/training-clock-intrinsic.svg"><img src="./assets/images/training-clock-intrinsic.svg" alt="换成内在时间后，每种颜色的两条曲线接近重合。" loading="lazy" decoding="async"></a>
+<figure id="matched-paths-by-clock" class="loss-figure">
+  <div class="loss-figure__ylabel">验证 loss</div>
+  <div class="loss-figure__panels">
+    <div>
+      <img src="./assets/images/figure5-step.svg" alt="以更新步数对齐时，每组深浅两条验证 loss 曲线在分叉后逐渐分开。" width="376" height="222" loading="lazy" decoding="async">
+      <div class="loss-figure__xlabel">更新步数</div>
+    </div>
+    <div>
+      <img src="./assets/images/figure5-intrinsic.svg" alt="以内在时间对齐时，每组深浅两条曲线近乎重合。" width="376" height="222" loading="lazy" decoding="async">
+      <div class="loss-figure__xlabel">内在时间 <i>T</i></div>
+    </div>
   </div>
-  <figcaption><strong>图 5.</strong> 同一条比值路径，两种实现。左图按 optimizer step 比较，右图按 intrinsic time 比较。蓝色表示 WSD，橙色表示 8-1-1。每种颜色内对比降低学习率与增大 batch size 两种实现。</figcaption>
+  <div class="loss-figure__legend loss-figure__legend--paired">
+    <span style="--swatch: var(--wsd-lr)">WSD · 调学习率，固定 batch size</span>
+    <span style="--swatch: var(--wsd-batch)">WSD · 调 batch size，固定学习率</span>
+    <span style="--swatch: var(--eight-lr)">8-1-1 · 调学习率，固定 batch size</span>
+    <span style="--swatch: var(--eight-batch)">8-1-1 · 调 batch size，固定学习率</span>
+  </div>
+  <figcaption><strong>图 5.</strong> 同一条比值路径，两种实现。左图按 optimizer step 比较，右图按 intrinsic time 比较。蓝色表示 WSD，橙色表示 8-1-1。竖虚线标出共同的分叉点。</figcaption>
 </figure>
 
 [开场动画](#training-clock-animation)可以在这两种横轴之间切换。以更新步数为横轴时，配对曲线相互分离；换成内在时间后，同一条比值路径的两种实现近乎重合。但 WSD 与 8-1-1 之间仍然存在差异。也就是说，在这些运行中，改变路径会改变 loss，而只改变路径的学习率与 batch-size 实现方式，影响小得多。
@@ -773,11 +785,39 @@ $$
 
 开场动画展示的是同一 300M 实验的另一种拟合，七个参数全部由 8-1-1 确定；下面的误差对应固定 \\(q_{\mathcal K}=1\\) 的检验。
 
-<figure id="fixed-memory-transfer" class="research-interactive-figure" data-figure6 data-lang="zh" data-src="./assets/data/figure6-prediction.json">
-  <div data-figure6-panels class="research-result-pair__panels research-transfer-panels">
-    <a class="research-result-pair__panel" href="./assets/images/main-fig5-fit.png"><img src="./assets/images/main-fig5-fit.png" alt="固定记忆指数为 1，在 8-1-1 的验证 loss 上拟合其余六个参数。" loading="lazy" decoding="async"></a>
-    <a class="research-result-pair__panel" href="./assets/images/main-fig5-transfer.png"><img src="./assets/images/main-fig5-transfer.png" alt="保持相同参数，预测 WSD 分叉以后的验证 loss。" loading="lazy" decoding="async"></a>
-    <a class="research-result-pair__panel" href="./assets/images/main-fig5-profile.png"><img src="./assets/images/main-fig5-profile.png" alt="在一系列固定记忆指数下重新拟合，比较两种 WSD 实现的预测误差。" loading="lazy" decoding="async"></a>
+<figure id="fixed-memory-transfer" class="loss-figure loss-figure--transfer">
+  <div class="loss-figure__panels">
+    <div>
+      <div class="loss-figure__title">8-1-1 拟合</div>
+      <div class="loss-figure__ylabel">验证 loss</div>
+      <img src="./assets/images/figure6-fit.svg" alt="8-1-1 的实测 loss 与拟合曲线在两次学习率下降处都贴近。" width="248" height="168" loading="lazy" decoding="async">
+      <div class="loss-figure__xlabel">内在时间 <i>T</i></div>
+      <div class="loss-figure__legend">
+        <span style="--swatch: var(--fit-observed)">实测 loss</span>
+        <span class="model" style="--swatch: var(--fit-model)">拟合曲线</span>
+      </div>
+    </div>
+    <div>
+      <div class="loss-figure__title">WSD 预测</div>
+      <div class="loss-figure__ylabel">验证 loss</div>
+      <img src="./assets/images/figure6-wsd.svg" alt="换入 WSD 后，冻结参数的预测曲线跟随实测 loss 逐渐下降。" width="248" height="168" loading="lazy" decoding="async">
+      <div class="loss-figure__xlabel">内在时间 <i>T</i></div>
+      <div class="loss-figure__legend">
+        <span style="--swatch: var(--wsd-observed)">实测 loss</span>
+        <span class="model" style="--swatch: var(--wsd-model)">冻结参数的预测</span>
+      </div>
+    </div>
+    <div>
+      <div class="loss-figure__title">记忆指数敏感性</div>
+      <div class="loss-figure__ylabel">相对误差 · 对数轴</div>
+      <img src="./assets/images/figure6-profile.svg" alt="三条归一化误差曲线都在记忆指数为 1 附近达到最低值。" width="248" height="168" loading="lazy" decoding="async">
+      <div class="loss-figure__xlabel">记忆指数 <i>q</i><sub>𝒦</sub></div>
+      <div class="loss-figure__legend">
+        <span style="--swatch: var(--fit-model)">8-1-1 拟合</span>
+        <span style="--swatch: var(--wsd-batch)">WSD · 调 batch size</span>
+        <span style="--swatch: var(--wsd-lr)">WSD · 调学习率</span>
+      </div>
+    </div>
   </div>
   <figcaption><strong>图 6.</strong> 左图比较 8-1-1 的实测 loss 与拟合值，中图比较 WSD 的实测 loss 与冻结参数后的预测值。右图依次固定记忆指数，每次都只用 8-1-1 重新拟合其余参数。橙线给出 8-1-1 的拟合误差，两条蓝线给出两种 WSD 实现的尾段预测误差。每条误差曲线均除以自身在扫描范围内的最小值。</figcaption>
 </figure>
