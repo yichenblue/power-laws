@@ -19,7 +19,7 @@ read_time: true
 reading_guide:
   # Approximate prose-reading times at the site's 160 words/minute.
   # Excludes mathematical source; optional details are counted separately.
-  main_minutes: 27
+  main_minutes: 26
   optional_minutes: 18
   sections:
     - title: "1. Where power-law decay comes from"
@@ -64,23 +64,11 @@ header:
 We show a sufficient and necessary condition of scaling laws (partially), point out that the scaling laws can be controlled by the intrinsic time and the ratio between the batch size and learning rate, and validate a successful prediction on 300M nano-GPT training. It can be a good example of how a simple model sparks LLM pre-training.
 {: .research-lead}
 
-We trained a 300M-parameter nanoGPT on OpenWebText with plain SGD. For the first 5.2B tokens (80% of the budget), we kept the learning rate at 0.005 and the batch size at 16 sequences per update. The gray line shows the end of this shared run. From that checkpoint we trained four branches on the same remaining 1.3B tokens, in the same order, and measured loss on the same 1,024 validation sequences.
-{: #training-clock-setup}
-
-**What do the four curves represent?** Both schedules share the constant-rate first 80%. The 8-1-1 schedule drops the learning rate at 80% and again at 90% of the token budget. WSD (warmup–stable–decay) uses a gradual exponential decay over the final fifth, implemented in discrete steps here. For each schedule we also trained a branch that kept the learning rate fixed and increased the batch size instead.
-
-| Schedule | LR branch · solid line | Batch branch · short dashes |
-|---|---|---|
-| 8-1-1 · orange | Fix batch at 16 and lower LR in two stages | Fix LR at 0.005 and raise batch to match the two stages |
-| WSD · blue | Fix batch at 16 and lower LR gradually | Fix LR at 0.005 and raise batch gradually to match |
-
-We matched the ratio of batch size to learning rate, \\(r=B/\\eta\\), within each pair. If the LR branch divides its learning rate by \\(g\\), the Batch branch multiplies its batch size by the same \\(g\\). For example, when the LR branch drops to 0.0005, it takes ten updates of 16 sequences. The paired batch branch takes one update of 160 sequences at 0.005. Both process the same 160 sequences, both have \\(B/\\eta=32{,}000\\), and both advance the cumulative learning rate (intrinsic time) by 0.005. The branches therefore reach the same data at different update counts on the **Step** axis. Switch to **Intrinsic time** to compare the same validation losses at equal \\(T_t=\\sum_{s<t}\\eta_s\\).
-
 <figure id="training-clock-animation" class="research-interactive-figure">
   <div data-training-clock data-clock-src="./assets/data/training-clock.json" data-lang="en">
     <img class="training-clock__fallback" src="./assets/images/training-clock-static.svg" alt="The paired WSD and 8-1-1 validation trajectories in intrinsic time; select a stage to compare clocks, fits, and frozen predictions." width="800" height="460" loading="eager" fetchpriority="high" decoding="async">
   </div>
-  <figcaption>In intrinsic time the two measured curves of each color nearly coincide. The blue and orange pairs remain distinct. The long dashes answer a second question. We fit the reparameterized FSL surrogate to the orange fixed-batch 8-1-1 run, freeze all seven parameters, and supply the WSD schedule. The blue long-dashed curve shows its prediction for WSD, whose branch losses were held out. This follows the fit-then-transfer test of <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a>.</figcaption>
+  <figcaption id="training-clock-setup">We trained 300M nanoGPT with SGD at constant learning rate and batch size (gray). Four runs branch from the same checkpoint under two schedules, 8-1-1 (two drops, orange) and WSD (gradual decay, blue). Within each pair, the solid line lowers the learning rate at fixed batch size. The short-dashed line holds the learning rate fixed and increases the batch size by the matching factor, giving both runs the same \(B/\eta\). Switch from steps to cumulative learning rate (intrinsic time) and the two validation loss curves of each color nearly overlap. Following <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a>, we fit FSL to the solid orange curve alone and use those parameters to predict WSD (long blue dashes).</figcaption>
 </figure>
 
 Scaling laws describe how language-model loss changes with model size, training data, and compute. In many experiments, these relationships are well approximated by power laws. They help us estimate the gains from scaling up and choose a model size and token budget within a fixed compute budget.
