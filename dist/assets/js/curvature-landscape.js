@@ -18,11 +18,20 @@
     const host=root.querySelector('.curvature-landscape__interactive');
     if(!host)return;
     const c=COPY[root.dataset.lang==='zh'?'zh':'en'];
-    host.innerHTML=`<div class="cg-legend"><span class="cg-key"><span class="cg-swatch"></span>${c.fast} · λ = 4</span><span class="cg-key"><span class="cg-swatch slow"></span>${c.slow} · λ = 0.5</span><span class="cg-text-muted">${c.rate} · η = 0.02</span></div>
-      <div class="cg-panels"><div class="cg-panel"><div class="cg-panel-heading"><span>${c.surface}</span><button class="cg-button" type="button" data-reset-view aria-describedby="landscape-rotation-help">${c.reset}</button></div><svg class="cg-svg cg-surface" role="img" aria-label="${c.surfaceAlt}"></svg><span class="cg-sr-only" id="landscape-rotation-help">${c.help}</span></div>
-      <div class="cg-panel"><div class="cg-panel-heading"><span>${c.sections}</span></div><svg class="cg-svg cg-sections" role="img" aria-label="${c.sectionAlt}"></svg></div></div>
-      <div class="cg-readout"><span class="cg-text-muted">${c.remaining}</span><span>${c.fast} <strong class="cg-numeric" data-fast-value></strong></span><span>${c.slow} <strong class="cg-numeric" data-slow-value></strong></span></div>
-      <div class="cg-controls"><button class="cg-button" type="button" data-play>${c.play}</button><button class="cg-button" type="button" data-replay>${c.replay}</button><div class="cg-time"><div class="cg-range-header"><label for="landscape-step">${c.steps}</label><output class="cg-numeric" for="landscape-step" data-step>20 / 60</output></div><input id="landscape-step" type="range" min="0" max="60" step="1" value="20"></div></div><span class="cg-sr-only">${c.model}</span>`;
+    host.innerHTML=`<div class="cg-controls">
+      <div class="cg-time"><label for="landscape-step">${c.steps}</label><input id="landscape-step" type="range" min="0" max="60" step="1" value="20"><output class="cg-numeric" for="landscape-step" data-step>20 / 60</output></div>
+      <div class="cg-playback"><button class="cg-button" type="button" data-play>${c.play}</button><button class="cg-button" type="button" data-replay>${c.replay}</button></div>
+    </div>
+    <div class="cg-legend">
+      <span class="cg-key"><span class="cg-swatch"></span>${c.fast} · λ = 4</span>
+      <span class="cg-key"><span class="cg-swatch slow"></span>${c.slow} · λ = 0.5</span>
+      <span class="cg-rate">${c.rate} · η = 0.02</span>
+    </div>
+    <div class="cg-panels"><div class="cg-panel"><div class="cg-panel-heading"><span>${c.surface}</span><button class="cg-button" type="button" data-reset-view aria-describedby="landscape-rotation-help">${c.reset}</button></div><svg class="cg-svg cg-surface" role="img" aria-label="${c.surfaceAlt}"></svg><span class="cg-sr-only" id="landscape-rotation-help">${c.help}</span></div>
+      <div class="cg-panel"><div class="cg-panel-heading"><span>${c.sections}</span></div><svg class="cg-svg cg-sections" role="img" aria-label="${c.sectionAlt}"></svg></div>
+    </div>
+    <div class="cg-readout"><span class="cg-text-muted">${c.remaining}</span><span>${c.fast} <strong class="cg-numeric" data-fast-value></strong></span><span>${c.slow} <strong class="cg-numeric" data-slow-value></strong></span></div>
+    <span class="cg-sr-only">${c.model}</span>`;
     host.hidden=false;
     const surface=root.querySelector('.cg-surface'),sections=root.querySelector('.cg-sections');
     const slider=root.querySelector('#landscape-step'),stepOutput=root.querySelector('[data-step]');

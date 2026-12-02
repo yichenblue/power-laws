@@ -9,12 +9,6 @@
 .spectral-response__interactive {border-block:1px solid var(--research-rule);padding-block:1.2rem;}
 .spectral-response [hidden] {display:none !important;}
 .research-article .page__content .spectral-response__description {font:400 15px/1.55 var(--research-sans);margin:.9rem 0 1rem;min-height:3.1em;color:var(--research-ink);}
-.spectral-response__top {display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;justify-content:space-between;}
-.spectral-response__label {font-size:14px;color:var(--research-muted);}
-.spectral-response__switch {display:inline-flex;flex-wrap:wrap;gap:4px;padding:3px;border:1px solid var(--research-rule);border-radius:6px;}
-.spectral-response__switch button {border:0;border-radius:3px;padding:7px 11px;font:500 14px/1.4 var(--research-sans);background:transparent;color:var(--research-muted);cursor:pointer;}
-.spectral-response__switch button[aria-pressed="true"] {color:var(--research-heading);background:var(--research-wash);box-shadow:inset 0 -2px 0 var(--spectral-selected);}
-.spectral-response__switch button:hover {background:var(--research-wash);}
 .spectral-response button:focus-visible,.spectral-response input:focus-visible,.spectral-response__chart:focus-visible {outline:2px solid var(--research-link);outline-offset:3px;}
 .spectral-response__plots {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:1.35rem;}
 .spectral-response__panel {min-width:0;}
@@ -62,8 +56,6 @@
 .research-article .page__content .spectral-response__formula p {margin:.5rem 0 0;padding:0;font:15px/1.6 var(--research-sans);overflow-wrap:anywhere;}
 @media(max-width:620px){
   .spectral-response__plots {grid-template-columns:1fr;gap:1.2rem;}
-  .spectral-response__top {align-items:flex-start;flex-direction:column;gap:.5rem;}
-  .spectral-response__switch button {padding:7px 9px;}
   .spectral-response__time {gap:.6rem;}
   .spectral-response__time label {font-size:14px;}
 }
@@ -77,4 +69,43 @@
 .spectral-response__stack > span {flex-grow:0;flex-shrink:0;min-width:0;cursor:crosshair;position:relative;}
 .spectral-response__stack > span.is-highlighted {outline:2px solid var(--research-heading);outline-offset:1px;z-index:1;}
 
-.spectral-response__title {font:500 14px/1.5 var(--research-sans);color:var(--research-ink);}
+/* The response choice and its time coordinate precede the two linked plots. */
+.spectral-response.research-interactive-figure .spectral-response__toolbar {
+  display:grid;
+  grid-template-columns:max-content minmax(9rem,1fr);
+  align-items:end;
+  gap:12px 32px;
+  margin-bottom:18px;
+}
+.spectral-response__response {
+  display:grid;
+  justify-items:start;
+  gap:4px;
+  min-width:0;
+}
+.spectral-response .spectral-response__title,
+.spectral-response .spectral-response__toolbar .spectral-response__time label {
+  color:var(--research-muted);
+  font:500 13px/1.5 var(--research-sans);
+}
+.spectral-response .spectral-response__toolbar .spectral-response__time {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"label value" "track track";
+  gap:4px 12px;
+  margin:0;
+  min-width:0;
+}
+.spectral-response .spectral-response__time label {grid-area:label;}
+.spectral-response .spectral-response__time output {grid-area:value;}
+.spectral-response .spectral-response__time input {grid-area:track; min-height:34px; min-width:0;}
+.spectral-response.research-interactive-figure .spectral-response__ledger {
+  margin-top:10px;
+  padding-top:12px;
+  border-top:1px solid var(--research-rule);
+}
+@container (max-width:520px) {
+  .spectral-response.research-interactive-figure .spectral-response__toolbar {
+    grid-template-columns:minmax(0,1fr);
+  }
+}

@@ -113,7 +113,44 @@
       }
       return `<fieldset class="sp-group"><legend>${c[key]}</legend>${rows}${pairedRows}</fieldset>`;
     }
-    host.innerHTML=`<div class="sp-toolbar"><div class="sp-schedules" role="group" aria-label="${c.schedule}">${[['compare',c.compare],...SCHEDULES].map(([key,label])=>`<button type="button" class="sp-schedule" data-schedule="${key}" aria-pressed="${key===schedule}">${label}</button>`).join('')}</div><button type="button" class="sp-reset" disabled>${c.reset}</button></div><div class="sp-context">${c.context(d.example.batch_size,Number(d.example.total_steps).toLocaleString('en-US'))}</div><div class="sp-definition"></div><div class="sp-base-lr"><label for="${id}-base-lr">${c.baseLR} <span class="sp-symbol" aria-hidden="true">η<sub>0</sub></span></label><div class="sp-range"><input id="${id}-base-lr" type="range" min="0" max="1000" step="1" aria-label="${c.baseLR}" aria-describedby="${id}-base-lr-description"><span class="sp-initial-marker" aria-hidden="true"></span></div><output for="${id}-base-lr"></output><span class="sp-sr" id="${id}-base-lr-description">${c.initial}: ${tickNumber(defaultLR)}. ${c.baseHint}</span></div><div class="sp-viewbar"><div class="sp-views" role="radiogroup" aria-label="${c.viewGroup}">${VIEWS.map(v=>`<label class="sp-view sp-view-${v.style}"><input class="sp-sr" type="radio" name="${id}-view" value="${v.key}" ${v===view?'checked':''} aria-controls="${id}-chart"><span>${c[v.label]}</span></label>`).join('')}</div><div class="sp-schedule-legend">${DECAYS.map(([key,label])=>`<span><i class="sp-swatch sp-swatch-${key}" aria-hidden="true"></i>${label}</span>`).join('')}</div><span class="sp-reference-legend" hidden><i aria-hidden="true"></i>${c.reference}</span></div><svg id="${id}-chart" class="sp-chart" role="group" tabindex="0"></svg><div class="sp-inspection"><div class="sp-readout">${c.hint}</div><button type="button" class="sp-clear" hidden>${c.clear}</button></div><div class="sp-controls-note"><i aria-hidden="true"></i>${c.initial}</div><div class="sp-controls">${GROUPS.map(renderGroup).join('')}</div><span class="sp-sr" aria-live="polite" data-announcement></span>`;
+    const scheduleOptions = [['compare',c.compare],...SCHEDULES].map(([key,label]) =>
+      `<button type="button" class="figure-option sp-schedule" data-schedule="${key}" aria-pressed="${key===schedule}" aria-controls="${id}-chart">${label}</button>`
+    ).join('');
+    const viewOptions = VIEWS.map(v =>
+      `<label class="figure-option sp-view sp-view-${v.style}"><input class="sp-sr" type="radio" name="${id}-view" value="${v.key}" ${v===view?'checked':''} aria-controls="${id}-chart"><span>${c[v.label]}</span></label>`
+    ).join('');
+    host.innerHTML=`
+      <div class="sp-toolbar">
+        <div class="sp-filter">
+          <span class="sp-filter-label" id="${id}-schedules">${c.schedule}</span>
+          <div class="figure-options sp-schedules" role="group" aria-labelledby="${id}-schedules">${scheduleOptions}</div>
+        </div>
+        <div class="sp-filter">
+          <span class="sp-filter-label" id="${id}-components">${c.viewGroup}</span>
+          <div class="figure-options sp-views" role="radiogroup" aria-labelledby="${id}-components">${viewOptions}</div>
+        </div>
+        <button type="button" class="sp-reset" disabled>${c.reset}</button>
+      </div>
+      <div class="sp-settings">
+        <div>
+          <div class="sp-context">${c.context(d.example.batch_size,Number(d.example.total_steps).toLocaleString('en-US'))}</div>
+          <div class="sp-definition"></div>
+        </div>
+        <div class="sp-base-lr">
+          <label for="${id}-base-lr">${c.baseLR} <span class="sp-symbol" aria-hidden="true">η<sub>0</sub></span></label>
+          <div class="sp-range"><input id="${id}-base-lr" type="range" min="0" max="1000" step="1" aria-label="${c.baseLR}" aria-describedby="${id}-base-lr-description"><span class="sp-initial-marker" aria-hidden="true"></span></div>
+          <output for="${id}-base-lr"></output><span class="sp-sr" id="${id}-base-lr-description">${c.initial}: ${tickNumber(defaultLR)}. ${c.baseHint}</span>
+        </div>
+      </div>
+      <div class="sp-legends">
+        <div class="sp-schedule-legend">${DECAYS.map(([key,label])=>`<span><i class="sp-swatch sp-swatch-${key}" aria-hidden="true"></i>${label}</span>`).join('')}</div>
+        <span class="sp-reference-legend" hidden><i aria-hidden="true"></i>${c.reference}</span>
+      </div>
+      <svg id="${id}-chart" class="sp-chart" role="group" tabindex="0"></svg>
+      <div class="sp-inspection"><div class="sp-readout">${c.hint}</div><button type="button" class="sp-clear" hidden>${c.clear}</button></div>
+      <div class="sp-controls-note"><i aria-hidden="true"></i>${c.initial}</div>
+      <div class="sp-controls">${GROUPS.map(renderGroup).join('')}</div>
+      <span class="sp-sr" aria-live="polite" data-announcement></span>`;
     const svg=host.querySelector('.sp-chart'),readout=host.querySelector('.sp-readout'),resetButton=host.querySelector('.sp-reset'),clearButton=host.querySelector('.sp-clear'),announcement=host.querySelector('[data-announcement]'),definition=host.querySelector('.sp-definition'),referenceLegend=host.querySelector('.sp-reference-legend'),scheduleLegend=host.querySelector('.sp-schedule-legend');
     const lrControl=host.querySelector('.sp-base-lr'),lrInput=lrControl.querySelector('input'),lrOutput=lrControl.querySelector('output');
     const controls=[...host.querySelectorAll('.sp-control')].map(el=>{

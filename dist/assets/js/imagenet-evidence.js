@@ -27,7 +27,42 @@
     const fitStartEpoch=loss.fit_start_step/stepsPerEpoch;
     if(!Number.isFinite(fitStartEpoch)||fitStartEpoch<0||fitStartEpoch>lastEpoch)throw new Error('Missing fit-window boundary');
     let view='late',lastWidth=0,frame=0;
-    host.innerHTML=`<div class="ie-panels"><section class="ie-panel" data-panel="loss"><h4>${c.loss}</h4><div class="ie-controls" role="group" aria-label="${c.loss}"><button type="button" class="ie-view" data-view="full" aria-pressed="false">${c.full}</button><button type="button" class="ie-view" data-view="late" aria-pressed="true">${c.late}</button></div><svg class="ie-chart" role="group" tabindex="0" aria-label="${c.loss}. ${c.chart}"></svg><div class="ie-legend"><span><i aria-hidden="true"></i>${c.observed}</span><span><i class="ie-fit-key" aria-hidden="true"></i>${c.surrogate}</span></div><div class="ie-result">${c.lossFit}: q<sub>𝒦</sub><sup>fit</sup> = ${d.fit.q_kernel.toFixed(3)}</div><div class="ie-readout"></div></section><section class="ie-panel" data-panel="spectrum"><h4>${c.spectrum}</h4><div class="ie-controls">${c.range}</div><svg class="ie-chart" role="group" tabindex="0" aria-label="${c.spectrum}. ${c.chart}"></svg><div class="ie-legend"><span><i aria-hidden="true"></i>${c.eigenvalues}</span><span><i class="ie-fit-key" aria-hidden="true"></i>${c.powerlaw}</span></div><div class="ie-result">p = ${sp.fit.p.toFixed(3)} → q<sub>𝒦</sub><sup>spec</sup> = ${sp.fit.q_kernel.toFixed(3)}</div><div class="ie-readout"></div></section></div><div class="ie-status"><span>${c.hint}</span><button type="button" class="ie-clear" hidden>${c.clear}</button></div><span class="ie-sr-only" data-announcement aria-live="polite"></span>`;
+    host.innerHTML=`
+      <div class="ie-panels">
+        <section class="ie-panel" data-panel="loss" aria-labelledby="${id}-loss">
+          <div class="ie-panel-head">
+            <h4 id="${id}-loss">${c.loss}</h4>
+            <div class="ie-scope">
+              <div class="ie-controls figure-options" role="group" aria-labelledby="${id}-loss">
+                <button type="button" class="ie-view figure-option" data-view="full" aria-pressed="false">${c.full}</button>
+                <button type="button" class="ie-view figure-option" data-view="late" aria-pressed="true">${c.late}</button>
+              </div>
+            </div>
+          </div>
+          <svg class="ie-chart" role="group" tabindex="0" aria-label="${c.loss}. ${c.chart}"></svg>
+          <div class="ie-legend">
+            <span><i aria-hidden="true"></i>${c.observed}</span>
+            <span><i class="ie-fit-key" aria-hidden="true"></i>${c.surrogate}</span>
+          </div>
+          <div class="ie-result">${c.lossFit}: q<sub>𝒦</sub><sup>fit</sup> = ${d.fit.q_kernel.toFixed(3)}</div>
+          <div class="ie-readout"></div>
+        </section>
+        <section class="ie-panel" data-panel="spectrum" aria-labelledby="${id}-spectrum">
+          <div class="ie-panel-head">
+            <h4 id="${id}-spectrum">${c.spectrum}</h4>
+            <div class="ie-scope">${c.range}</div>
+          </div>
+          <svg class="ie-chart" role="group" tabindex="0" aria-label="${c.spectrum}. ${c.chart}"></svg>
+          <div class="ie-legend">
+            <span><i aria-hidden="true"></i>${c.eigenvalues}</span>
+            <span><i class="ie-fit-key" aria-hidden="true"></i>${c.powerlaw}</span>
+          </div>
+          <div class="ie-result">p = ${sp.fit.p.toFixed(3)} → q<sub>𝒦</sub><sup>spec</sup> = ${sp.fit.q_kernel.toFixed(3)}</div>
+          <div class="ie-readout"></div>
+        </section>
+      </div>
+      <div class="ie-status"><span>${c.hint}</span><button type="button" class="ie-clear" hidden>${c.clear}</button></div>
+      <span class="ie-sr-only" data-announcement aria-live="polite"></span>`;
     const panels=[...host.querySelectorAll('.ie-panel')].map(el=>({kind:el.dataset.panel,svg:el.querySelector('svg'),readout:el.querySelector('.ie-readout'),hover:null,pinned:null}));
     const clear=host.querySelector('.ie-clear'),announcement=host.querySelector('[data-announcement]');
     function base(p,opts){

@@ -24,13 +24,13 @@
     const stages=['early','crossover','tail'];
     let selected=d.landmarks.crossover,historySelected=-1,frame=0;
     const first=Math.max(0,d.time.findIndex(t=>t>0));
-    host.innerHTML=`<div class="rt-strip" tabindex="0" role="group" aria-label="Forcing / Memory / Loss"><div class="rt-panels">
+    host.innerHTML=`<div class="rt-stages" role="group" aria-label="${c.time}">${stages.map(s=>`<button type="button" class="rt-stage" data-stage="${s}" aria-pressed="false">${c[s]}</button>`).join('')}</div>
+      <div class="rt-strip" tabindex="0" role="group" aria-label="Forcing / Memory / Loss"><div class="rt-panels">
       <section class="rt-panel"><div class="rt-heading"><h4>${c.forcing}</h4></div><svg class="rt-chart" data-forcing role="img" aria-label="${c.forcingAlt}"></svg><div class="rt-legend"><span class="rt-key rt-forcing"><i></i><span>F(T)</span></span><span class="rt-key rt-mass-forcing"><i></i><span>ν<sup>𝓕</sup>((0,T<sup>−1</sup>])</span></span></div></section>
       <section class="rt-panel"><div class="rt-heading"><h4>${c.kernel}</h4></div><svg class="rt-chart" data-kernel role="img" aria-label="${c.kernelAlt}"></svg><div class="rt-legend"><span class="rt-key rt-memory"><i></i><span>k(T)</span></span><span class="rt-key rt-mass-memory"><i></i><span>ν<sup>𝓚</sup>((0,T<sup>−1</sup>])</span></span></div></section>
       <section class="rt-panel rt-main"><div class="rt-heading"><h4>${c.loss}</h4></div><svg class="rt-chart" data-loss role="img" aria-label="${c.mainAlt}"></svg><div class="rt-legend"><div class="rt-loss-keys"><span class="rt-key rt-loss"><i></i><span>R</span></span><span class="rt-key rt-forcing"><i class="rt-dashed"></i><span>F</span></span><span class="rt-key rt-memory"><i></i><span>M</span></span></div><span>${c.observed}</span></div></section>
       </div></div>
-      <div class="rt-controls"><div class="rt-stages" role="group" aria-label="${c.time}">${stages.map(s=>`<button type="button" class="rt-stage" data-stage="${s}" aria-pressed="false">${c[s]}</button>`).join('')}</div>
-      <div class="rt-time"><label for="${id}-time">T</label><input id="${id}-time" type="range" min="0" max="1000" step="1" value="500"><output for="${id}-time" data-time></output></div></div>
+      <div class="rt-time"><label for="${id}-time">T</label><input id="${id}-time" type="range" min="0" max="1000" step="1" value="500"><output for="${id}-time" data-time></output></div>
       <div class="rt-details"><details class="rt-history"><summary>${c.history}</summary><div class="rt-ledger" aria-live="off"><span class="rt-forcing">F <strong data-value-f></strong></span><span>+</span><span class="rt-memory">M <strong data-value-m></strong></span><span>=</span><span class="rt-loss">R <strong data-value-r></strong></span></div><div class="rt-kernel-status"></div><p class="rt-history-note">${c.historyNote}</p><svg class="rt-chart rt-history-chart" tabindex="0" role="group" aria-label="${c.historyAlt}"></svg><p class="rt-history-readout" aria-live="polite"></p></details>
       <details class="rt-meta"><summary>${c.method}</summary><p>${c.model}</p><p>${c.cutoffNote}</p></details></div>`;
     host.hidden=false;
@@ -85,7 +85,16 @@
       out.textContent=fmt(T);range.value=Math.round(1000*(log(T)-log(d.time[first]))/(log(d.time[d.time.length-1])-log(d.time[first])));range.setAttribute('aria-valuetext',`T = ${fmt(T)}`);
       host.querySelector('[data-value-f]').textContent=ledgerFmt(f);host.querySelector('[data-value-m]').textContent=ledgerFmt(m);host.querySelector('[data-value-r]').textContent=ledgerFmt(r);
       const ratio=m/r;
-      host.querySelectorAll('[data-stage]').forEach(b=>b.setAttribute('aria-pressed',String(selected===d.landmarks[b.dataset.stage])));
+      host.querySelectorAll('[data-stage]').forEach((button,index)=>{
+        const landmark=d.landmarks[button.dataset.stage];
+        button.setAttribute('aria-pressed',String(selected===landmark));
+        button.classList.toggle('is-past',selected>landmark);
+        if(index+1<stages.length){
+          const start=log(d.time[landmark]),end=log(d.time[d.landmarks[stages[index+1]]]);
+          const progress=Math.max(0,Math.min(1,(log(T)-start)/(end-start)));
+          button.style.setProperty('--rt-progress',progress*100+'%');
+        }
+      });
       rsvg.setAttribute('aria-label',`${c.mainAlt} T=${fmt(T)}; F=${fmt(f)}, M=${fmt(m)}, R=${fmt(r)}.`);
       root.dataset.selectedTime=String(T);root.dataset.memoryShare=String(ratio);
     }

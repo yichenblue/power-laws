@@ -84,12 +84,21 @@
       IDS.forEach(id => rows[mode].forEach(([key]) => data.phases[id][key].forEach(value => {low = Math.min(low,value);high = Math.max(high,value);} )));
       return [mode,[Math.floor(Math.log10(low)),Math.log10(high) + .12]];
     }));
-    host.innerHTML = `<div class="phase-explorer__views" role="group" aria-label="${c.viewLabel}">${VIEWS.map((key,i) => `<button type="button" class="phase-explorer__view" data-view="${key}" aria-pressed="${!i}">${c.views[i]}</button>`).join('')}</div>
-      <div class="phase-explorer__heading"><span class="phase-explorer__name" data-name></span><span class="phase-explorer__parameters" data-parameters></span></div>
-      <div class="phase-explorer__body"><div class="phase-explorer__map" role="group" aria-label="${c.phaseLabel}"></div>
+    host.innerHTML = `<div class="phase-explorer__body">
+      <div class="phase-explorer__regions">
+        <div class="phase-explorer__panel-head"><span class="phase-explorer__control-label">${c.phaseLabel}</span>
+          <div class="phase-explorer__heading"><span class="phase-explorer__name" data-name></span><span class="phase-explorer__parameters" data-parameters></span></div>
+        </div>
+        <div class="phase-explorer__map" role="group" aria-label="${c.phaseLabel}"></div>
+      </div>
       <div class="phase-explorer__main">
-      <div class="phase-explorer__legend" aria-hidden="true"></div><div class="phase-explorer__plot"><svg class="phase-explorer__chart" role="img" tabindex="0" aria-labelledby="${uid}-chart-title" aria-describedby="${uid}-scope"></svg>
-      <div class="phase-explorer__tooltip" data-inspection hidden aria-hidden="true"></div></div></div></div>
+        <div class="phase-explorer__panel-head"><span class="phase-explorer__control-label" id="${uid}-views">${c.viewLabel}</span>
+          <div class="figure-options" data-views role="group" aria-labelledby="${uid}-views">${VIEWS.map((key,i) => `<button type="button" class="figure-option" data-view="${key}" aria-pressed="${!i}">${c.views[i]}</button>`).join('')}</div>
+        </div>
+        <div class="phase-explorer__plot"><svg class="phase-explorer__chart" role="img" tabindex="0" aria-labelledby="${uid}-chart-title" aria-describedby="${uid}-scope"></svg>
+          <div class="phase-explorer__tooltip" data-inspection hidden aria-hidden="true"></div></div>
+        <div class="phase-explorer__legend" aria-hidden="true"></div>
+      </div></div>
       <span class="phase-explorer__sr-only" id="${uid}-scope"></span><span class="phase-explorer__sr-only" aria-live="polite" aria-atomic="true" data-status></span>`;
     const q = selector => host.querySelector(selector);
     const map = q('.phase-explorer__map'), chart = q('.phase-explorer__chart');
@@ -253,7 +262,7 @@
       event.preventDefault();buttons[next].focus();
       if(event.currentTarget===map)selectPhase(buttons[next].dataset.phase);else buttons[next].click();
     };
-    map.addEventListener('keydown',groupKeys);q('.phase-explorer__views').addEventListener('keydown',groupKeys);
+    map.addEventListener('keydown',groupKeys);q('[data-views]').addEventListener('keydown',groupKeys);
     // Inspection reports the selected phase's samples, never intermediate animation values.
     const settle=()=>{if(!animation)return;generation++;cancelAnimationFrame(animation);animation=0;current={...data.phases[phase]};drawCurves();};
     reduced.addEventListener?.('change',()=>{if(reduced.matches)settle();});

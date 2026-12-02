@@ -24,16 +24,33 @@
 .loss-figure__panels {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  align-items: start;
+  gap: 20px;
 }
+.loss-figure__panels > div { min-width: 0; }
 .loss-figure--transfer .loss-figure__panels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .research-article .page__content .loss-figure img { display: block; width: 100%; height: auto; background: transparent; }
-.loss-figure__title { font-size: 15px; font-weight: 600; color: var(--research-heading); }
+.loss-figure__title {
+  border-top: 1px solid var(--research-rule);
+  padding: 8px 0 3px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--research-heading);
+}
 .loss-figure__ylabel { font-size: 13px; color: var(--research-muted); }
-.loss-figure__xlabel { text-align: center; font-size: 13px; }
-.loss-figure__legend { display: grid; gap: 3px; margin-top: 9px; font-size: 13px; color: var(--research-muted); }
-.loss-figure__legend--paired { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 16px; }
-.loss-figure__legend span { display: flex; align-items: baseline; gap: 7px; }
+.loss-figure__xlabel { text-align: center; font-size: 13px; font-weight: 500; color: var(--research-ink); }
+.loss-figure:not(.loss-figure--transfer) .loss-figure__xlabel { margin-top: 2px; }
+.loss-figure__legend { display: grid; align-content: start; gap: 3px; margin-top: 9px; font-size: 13px; color: var(--research-muted); }
+.loss-figure__legend--paired {
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  gap: 4px 24px;
+  align-items: start;
+  margin-top: 14px;
+  padding-top: 8px;
+  border-top: 1px solid var(--research-rule);
+}
+.loss-figure__legend span { display: flex; align-items: center; gap: 7px; }
 .loss-figure__legend span::before {
   content: ""; flex: none; width: 22px; border-top: 2.5px solid var(--swatch);
   align-self: center;

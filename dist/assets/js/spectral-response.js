@@ -54,11 +54,17 @@
     const y=v=>y1-(Math.log10(Math.max(1e-6,Math.min(1,v)))+6)/6*(y1-y0);
     const lmin=data.eigenvalueEdges[0],xl=v=>x0+(Math.log10(v)-Math.log10(lmin))/(-Math.log10(lmin))*(x1-x0),xt=v=>x0+(Math.log10(v)+1)/3*(x1-x0);
     const groupName=b=>zh?`第 ${b+1} 组`:`Group ${b+1}`;
-    host.innerHTML=`<div class="spectral-response__toolbar"><span class="spectral-response__title">${c.title}</span>
-      <div class="spectral-response__top"><span class="spectral-response__label" data-select-label></span><div class="spectral-response__switch" role="group" aria-label="${c.select}"><button type="button" data-weight="forcing" aria-pressed="false">${c.forcing}</button><button type="button" data-weight="memory" aria-pressed="true">${c.memory}</button></div></div></div>
+    host.innerHTML=`<div class="spectral-response__toolbar">
+      <div class="spectral-response__response"><span class="spectral-response__title">${c.title}</span>
+        <div class="figure-options" role="group" aria-label="${c.select}">
+          <button class="figure-option" type="button" data-weight="forcing" aria-pressed="false">${c.forcing}</button>
+          <button class="figure-option" type="button" data-weight="memory" aria-pressed="true">${c.memory}</button>
+        </div>
+      </div>
+      <div class="spectral-response__time"><label for="${id}-time">${c.time}</label><input id="${id}-time" type="range" min="1" max="${data.times.length-1}" value="${timeIndex}" step="1" aria-describedby="${id}-insight"><output for="${id}-time"></output></div>
+      </div>
       <div class="spectral-response__plots"><div class="spectral-response__panel"><h4 data-left-title></h4><div data-left></div><div class="spectral-response__legend"><span><i class="spectral-response__swatch spectral-response__swatch--ghost"></i>${c.initial}</span><span><i class="spectral-response__swatch"></i>${c.remaining}</span></div><div class="spectral-response__rates"><span>${c.slow}</span><span>${c.fast}</span></div></div><div class="spectral-response__panel"><h4 data-right-title></h4><div data-right></div><div class="spectral-response__legend" data-sum-legend><span><i class="spectral-response__line spectral-response__line--sum"></i>${c.total}</span><span>${c.bands}</span></div></div></div>
       <div class="spectral-response__colors"><span>${c.colorLabel}</span><div data-color-scale></div></div>
-      <div class="spectral-response__time"><label for="${id}-time">${c.time}</label><input id="${id}-time" type="range" min="1" max="${data.times.length-1}" value="${timeIndex}" step="1" aria-describedby="${id}-insight"><output for="${id}-time"></output></div>
       <div class="spectral-response__ledger"><div data-addition><div class="spectral-response__readout"><span>${c.remainingTotal} <strong data-sum-value></strong></span><span class="spectral-response__normalization">(${c.normalized})</span></div><div class="spectral-response__stack" role="group" aria-label="${c.composition}">${Array.from({length:n},(_,b)=>`<span data-segment="${b}" style="background:${colors[b]}" title="${groupName(b)}"></span>`).join('')}</div></div><div class="spectral-response__band-info" data-band-info>${c.hover}</div></div>
       <details class="spectral-response__formula"><summary>${c.formulas}</summary><p class="spectral-response__model">${c.model}</p><p class="spectral-response__scope">${c.scope}</p><p>E<sub>a</sub>(T) = ∑<sub>j</sub> w<sub>j</sub><sup>a</sup> exp(−2λ<sub>j</sub>T) / ∑<sub>j</sub> w<sub>j</sub><sup>a</sup></p><p>w<sub>j</sub><sup>F</sup> = λ<sub>j</sub>|θ*<sub>j</sub>|², &nbsp; w<sub>j</sub><sup>K</sup> = λ<sub>j</sub>²</p></details>`;
     const q=s=>host.querySelector(s),qa=s=>host.querySelectorAll(s);
@@ -137,7 +143,6 @@
       total.setAttribute('d',settled?paths[family].total:path(f.total.map((value,i)=>mixed(value,k.total[i]))));updateTime();
     }
     function updateLabels(){
-      q('[data-select-label]').textContent=c.select;
       q('[data-left-title]').textContent=left.title.textContent=c.left;
       q('[data-right-title]').textContent=right.title.textContent=c.right;
       left.svg.setAttribute('aria-label',`${c.left}: ${c[mode]}. ${c.keyboard}`);

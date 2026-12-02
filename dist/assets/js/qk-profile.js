@@ -25,11 +25,30 @@
     for(const ds of d.datasets)for(const key of SERIES){const values=ds.curves[key].normalized;if(values.length!==d.qgrid.length||values.some(v=>!Number.isFinite(v)||v<=0))throw new Error('Invalid error curve');}
     const id='qk-profile-'+(++serial);
     let view='full',hover=null,pinned=null,frame=0,lastWidth=0;
-    host.innerHTML=`<div class="qp-toolbar"><div class="qp-legend"><span class="qp-key" style="--qp-color:${COLORS.fit}"><i aria-hidden="true"></i>${c.fit}</span></div><div class="qp-views" role="group" aria-label="${c.view}"><button type="button" class="qp-view" data-view="full" aria-pressed="true">${c.full}</button><button type="button" class="qp-view" data-view="near" aria-pressed="false">${c.near}</button></div></div><div class="qp-axis-note">${c.axis}</div><div class="qp-strip"><div class="qp-panels">${d.datasets.map(ds=>`<section class="qp-panel" data-dataset="${ds.id}"><h4>${ds.title}</h4><svg class="qp-chart" tabindex="0" role="group" aria-label="${ds.title}. ${c.chart}"></svg></section>`).join('')}</div></div><div class="qp-status"><span data-readout><span class="qp-desktop-hint">${c.hint}</span><span class="qp-mobile-hint">${c.mobile}</span></span><button type="button" class="qp-clear" hidden>${c.clear}</button></div><span class="qp-sr-only" aria-live="polite" data-announcement></span>`;
-    const panels=[...host.querySelectorAll('.qp-panel')].map((el,i)=>{
-      const values=document.createElement('div');values.className='qp-values';el.append(values);
-      return {el,svg:el.querySelector('svg'),values,data:d.datasets[i],axes:null};
-    });
+    host.innerHTML=`
+      <div class="qp-toolbar">
+        <span class="qp-control-label" id="${id}-range">${c.view}</span>
+        <div class="qp-views figure-options" role="group" aria-labelledby="${id}-range">
+          <button type="button" class="qp-view figure-option" data-view="full" aria-pressed="true">${c.full}</button>
+          <button type="button" class="qp-view figure-option" data-view="near" aria-pressed="false">${c.near}</button>
+        </div>
+      </div>
+      <div class="qp-plot-meta">
+        <span class="qp-axis-note">${c.axis}</span>
+        <div class="qp-legend"><span class="qp-key" style="--qp-color:${COLORS.fit}"><i aria-hidden="true"></i>${c.fit}</span></div>
+      </div>
+      <div class="qp-strip"><div class="qp-panels">${d.datasets.map(ds=>`
+        <section class="qp-panel" data-dataset="${ds.id}">
+          <div class="qp-panel-head"><h4>${ds.title}</h4><div class="qp-values"></div></div>
+          <svg class="qp-chart" tabindex="0" role="group" aria-label="${ds.title}. ${c.chart}"></svg>
+        </section>`).join('')}</div></div>
+      <div class="qp-status">
+        <span data-readout><span class="qp-desktop-hint">${c.hint}</span><span class="qp-mobile-hint">${c.mobile}</span></span>
+        <button type="button" class="qp-clear" hidden>${c.clear}</button>
+      </div><span class="qp-sr-only" aria-live="polite" data-announcement></span>`;
+    const panels=[...host.querySelectorAll('.qp-panel')].map((el,i)=>({
+      el,svg:el.querySelector('svg'),values:el.querySelector('.qp-values'),data:d.datasets[i],axes:null
+    }));
     const readout=host.querySelector('[data-readout]'),clear=host.querySelector('.qp-clear'),announcement=host.querySelector('[data-announcement]');
     function domain(){return view==='full'?[d.qgrid[0],d.qgrid.at(-1)]:[.85,1.15];}
     function visibleIndices(){const[a,b]=domain();return d.qgrid.map((q,i)=>q>=a-1e-8&&q<=b+1e-8?i:-1).filter(i=>i>=0);}

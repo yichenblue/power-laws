@@ -167,3 +167,51 @@
 @media print {
   .research-interactive-figure > .spectral-response__insight {display:none;}
 }
+
+/* Peer choices use the same selection treatment as the optimizer and checkpoint filters. */
+.research-interactive-figure .figure-options {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0;
+  width: fit-content;
+  max-width: 100%;
+  padding: 2px;
+  border: 1px solid var(--research-rule);
+  border-radius: 6px;
+  background: var(--research-wash);
+}
+.research-interactive-figure .figure-options .figure-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  margin: 0;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--research-muted);
+  font: 500 14px/1.4 var(--research-sans);
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.research-interactive-figure .figure-options .figure-option:hover {
+  color: var(--research-ink);
+  background: var(--research-paper);
+}
+.research-interactive-figure .figure-options .figure-option:is([aria-pressed="true"], [aria-selected="true"], :has(input:checked)) {
+  background: var(--figure-option-fill, var(--research-link));
+  color: var(--research-paper);
+}
+.research-interactive-figure .figure-options .figure-option:is(:focus-visible, :has(input:focus-visible)) {
+  outline: 2px solid var(--research-link);
+  outline-offset: 2px;
+  z-index: 1;
+}
+
+.research-interactive-figure [data-weight="forcing"],
+.research-interactive-figure .sp-view-forcing { --figure-option-fill: #a54d06; }
+[data-theme="dark"] .research-interactive-figure [data-weight="forcing"],
+[data-theme="dark"] .research-interactive-figure .sp-view-forcing { --figure-option-fill: #ef9c51; }

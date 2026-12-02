@@ -6,7 +6,7 @@
 .schedule-explorer__fallback img {display:block;width:min(100%,570px);height:auto;margin-inline:auto;}
 .schedule-explorer .se-panels {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start;}
 .schedule-explorer .se-panel {min-width:0;}
-.schedule-explorer .se-panel-heading {display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-height:30px;font:500 14px/1.4 var(--research-sans);}
+.schedule-explorer .se-panel-heading {display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;min-height:30px;font:500 14px/1.4 var(--research-sans);}
 .schedule-explorer .se-scope {font:400 12px/1.4 var(--research-sans);color:var(--research-muted);}
 .schedule-explorer svg {display:block;width:100%;overflow:visible;user-select:none;-webkit-user-select:none;}
 .schedule-explorer .se-map-frame {display:flex;align-items:center;height:252px;}
@@ -25,7 +25,7 @@
 .schedule-explorer .se-selection {pointer-events:none;}
 .schedule-explorer .se-projection {fill:none;stroke:#253746;stroke-dasharray:1.5 1.8;stroke-width:.5;opacity:.6;}
 .schedule-explorer .se-point {fill:#fff;stroke:#253746;stroke-width:.9;}
-.schedule-explorer .se-coordinates {min-height:34px;display:flex;align-items:center;justify-content:center;font:400 12px/1.5 var(--research-sans);font-variant-numeric:tabular-nums;color:var(--research-muted);}
+.schedule-explorer .se-coordinates {font:400 12px/1.5 var(--research-sans);font-variant-numeric:tabular-nums;color:var(--research-muted);}
 .schedule-explorer .se-curves {height:252px;}
 .schedule-explorer svg text {fill:var(--research-muted);font:400 12px var(--research-sans);font-variant-numeric:tabular-nums;}
 .schedule-explorer svg .se-axis-title {fill:var(--research-ink);font-size:13px;}
@@ -40,11 +40,31 @@
 .schedule-explorer .se-key::before {content:"";width:17px;border-top:2px solid var(--se-clean);}
 .schedule-explorer .se-key--gap::before {border-color:var(--se-gap);border-top-style:dashed;}
 .schedule-explorer .se-key--total::before {border-color:var(--research-ink);border-top-width:2.5px;}
-.schedule-explorer .se-controls {display:grid;gap:4px;margin:16px 0 4px;}
-.schedule-explorer .se-slider-row {display:grid;grid-template-columns:155px minmax(50px,1fr) 42px;align-items:center;gap:14px;min-height:36px;font:500 14px/1.5 var(--research-sans);color:var(--research-muted);}
-.schedule-explorer .se-slider-row label {margin:0;font:inherit;color:inherit;}
-.schedule-explorer .se-slider-row output {text-align:right;color:var(--research-ink);font-variant-numeric:tabular-nums;}
-.schedule-explorer .se-result {margin-top:10px;font:400 14px/1.6 var(--research-sans);min-height:45px;color:var(--research-muted);}
+.schedule-explorer .se-controls {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px 28px;
+  margin-bottom:18px;
+}
+.schedule-explorer .se-slider-row {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"label value" "slider slider";
+  align-items:baseline;
+  gap:2px 10px;
+  color:var(--research-muted);
+  font:500 13px/1.5 var(--research-sans);
+}
+.schedule-explorer .se-slider-row label {grid-area:label;margin:0;font:inherit;color:inherit;}
+.schedule-explorer .se-slider-row input {grid-area:slider;min-width:0;width:100%;margin:0;}
+.schedule-explorer .se-slider-row output {grid-area:value;text-align:right;color:var(--research-ink);font-variant-numeric:tabular-nums;}
+.schedule-explorer .se-result {
+  margin-top:10px;
+  padding-top:10px;
+  border-top:1px solid var(--research-rule);
+  color:var(--research-muted);
+  font:400 14px/1.6 var(--research-sans);
+}
 .schedule-explorer .se-result strong {font-weight:600;color:var(--research-ink);}
 .schedule-explorer .se-sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
 @container (max-width:650px) {
@@ -54,7 +74,7 @@
   .schedule-explorer .se-curves {height:280px;}
 }
 @container (max-width:400px) {
-  .schedule-explorer .se-slider-row {grid-template-columns:135px minmax(40px,1fr) 36px;gap:8px;font-size:13px;}
+  .schedule-explorer .se-controls {grid-template-columns:minmax(0,1fr);}
 }
 @media(pointer:coarse) {.schedule-explorer .se-region--boundary .se-region-hit {stroke-width:18;}}
 @media print {

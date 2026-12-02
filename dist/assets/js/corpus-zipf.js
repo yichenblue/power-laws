@@ -28,7 +28,23 @@
     const maxFrequency=Math.max(ref(1),...d.datasets.map(ds=>ds.sortedCounts[0]/ds.tokenCount));
     const ymin=10**Math.floor(Math.log10(minFrequency)),ymax=10**Math.ceil(Math.log10(maxFrequency));
     let hover=null,pinned=null,lastWidth=0,frame=0;
-    host.innerHTML=`<div class="cz-legend"><span><i class="cz-observed-key" aria-hidden="true"></i>${c.observed}</span><span><i class="cz-reference-key" aria-hidden="true"></i>${c.reference}</span></div><div class="cz-axis-note">${c.axis}</div><div class="cz-strip"><div class="cz-panels">${d.datasets.map(ds=>`<section class="cz-panel" data-dataset="${ds.id}"><h4>${ds.title}</h4><svg class="cz-chart" tabindex="0" role="group" aria-label="${ds.title}. ${c.chart}"></svg><div class="cz-value"></div></section>`).join('')}</div></div><div class="cz-status"><span data-readout><span class="cz-desktop-hint">${c.hint}</span><span class="cz-mobile-hint">${c.mobile}</span></span><button type="button" class="cz-clear" hidden>${c.clear}</button></div><span class="cz-sr-only" data-announcement aria-live="polite"></span>`;
+    host.innerHTML=`
+      <div class="cz-plot-meta">
+        <span class="cz-axis-note">${c.axis}</span>
+        <div class="cz-legend">
+          <span><i class="cz-observed-key" aria-hidden="true"></i>${c.observed}</span>
+          <span><i class="cz-reference-key" aria-hidden="true"></i>${c.reference}</span>
+        </div>
+      </div>
+      <div class="cz-strip"><div class="cz-panels">${d.datasets.map(ds=>`
+        <section class="cz-panel" data-dataset="${ds.id}">
+          <div class="cz-panel-head"><h4>${ds.title}</h4><div class="cz-value"></div></div>
+          <svg class="cz-chart" tabindex="0" role="group" aria-label="${ds.title}. ${c.chart}"></svg>
+        </section>`).join('')}</div></div>
+      <div class="cz-status">
+        <span data-readout><span class="cz-desktop-hint">${c.hint}</span><span class="cz-mobile-hint">${c.mobile}</span></span>
+        <button type="button" class="cz-clear" hidden>${c.clear}</button>
+      </div><span class="cz-sr-only" data-announcement aria-live="polite"></span>`;
     const panels=[...host.querySelectorAll('.cz-panel')].map((el,i)=>({svg:el.querySelector('svg'),value:el.querySelector('.cz-value'),data:d.datasets[i]}));
     const readout=host.querySelector('[data-readout]'),clear=host.querySelector('.cz-clear'),announcement=host.querySelector('[data-announcement]');
     function render(){
