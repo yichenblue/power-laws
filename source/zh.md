@@ -21,7 +21,7 @@ read_time: true
 reading_guide:
   # Approximate prose-reading time: 300 Chinese characters/minute plus
   # 160 non-Chinese words/minute, excluding math; optional details counted separately.
-  main_minutes: 25
+  main_minutes: 26
   optional_minutes: 17
   navigation_label: 文章导航
   sections_label: 文章章节
@@ -70,15 +70,24 @@ header:
 我们（部分地）给出了幂律 scaling law 成立的充要条件，指出 intrinsic time 以及 batch size 与 learning rate 的比值可以调控这些规律，并在 300M nano-GPT 的训练中成功预测了 loss 曲线。这也展示了一个简单模型如何为 LLM 预训练提供思路。
 {: .research-lead}
 
+我们用普通 SGD 在 OpenWebText 上训练一个 300M 参数的 nanoGPT。前 52 亿个 token 占总预算的 80%，学习率固定为 0.005，每步用 16 条序列。图中的灰线是这段共同训练的末尾。随后，我们从同一个 checkpoint 分出四条训练轨迹。每个分支都按相同顺序读完剩余的 13 亿个 token，并在同一组 1,024 条验证序列上测量 loss。
+{: #training-clock-setup}
+
+**四条曲线分别代表什么？** 两种 schedule 共用前 80% 的恒定学习率。8-1-1 在 80% 和 90% 处各降一次学习率，后两段各占 token 预算的 10%。WSD（warmup–stable–decay）在最后 20% 按指数逐渐降低学习率，实验中用离散档位实现。对每种方式，我们又训练一个配对分支，固定学习率，逐段增大 batch size。
+
+| Schedule | LR 分支 · 实线 | Batch 分支 · 短虚线 |
+|---|---|---|
+| 8-1-1 · 橙色 | 固定 batch 为 16，分两段降低 LR | 固定 LR 为 0.005，增大 batch 以匹配这两段 |
+| WSD · 蓝色 | 固定 batch 为 16，逐渐降低 LR | 固定 LR 为 0.005，逐渐增大 batch |
+
+每一对分支匹配的是 batch size 与学习率的比值 \\(r=B/\\eta\\)。LR 分支把学习率降到原来的 \\(1/g\\)，Batch 分支就把 batch size 增至原来的 \\(g\\) 倍。例如，当 LR 分支降到 0.0005 时，它用 batch 16 连走十步。配对分支保持 LR 为 0.005，用 batch 160 走一步。两边读过相同的 160 条序列，\\(B/\\eta\\) 都是 32,000，累计学习率（intrinsic time）也都增加了 0.005。这样，即使两条轨迹已经用过相同的数据，横轴 **Step** 上的更新次数也不同。切到 **Intrinsic time** 后，就能在相同的 \\(T_t=\\sum_{s<t}\\eta_s\\) 下比较原来的 validation loss。
+
 <figure id="training-clock-animation" class="research-interactive-figure">
   <div data-training-clock data-clock-src="./assets/data/training-clock.json" data-lang="zh">
     <img class="training-clock__fallback" src="./assets/images/training-clock-static.svg" alt="Intrinsic time 下的 WSD 与 8-1-1 配对曲线；选择阶段可以对比时钟、拟合和冻结参数后的预测。" width="800" height="460" loading="eager" fetchpriority="high" decoding="async">
   </div>
-  <figcaption>图中是我们在 300M nanoGPT 实验中得到的 validation loss。Intrinsic time 为 \(T=\sum_t\eta_t\)，其中 \(\eta_t\) 是 learning rate。我们使用论文中的 reparameterized FSL，并沿用 <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a> 先拟合、再跨 schedule 预测的检验流程。</figcaption>
+  <figcaption>换成 intrinsic time 后，同色的两条实测曲线接近重合，蓝色与橙色仍然分开。随后出现的长虚线检验另一个问题。我们只用橙色的固定 batch 8-1-1 轨迹拟合论文中的 reparameterized FSL surrogate，再冻结全部七个参数，输入 WSD schedule。蓝色长虚线就是模型对 WSD 的预测，拟合时没有使用 WSD 分支的 loss。这沿用了 <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a> 拟合一种 schedule、预测另一种的检验方法。</figcaption>
 </figure>
-
-- **同一 schedule 的 LR/batch 两种实现，在 intrinsic time 下接近重合。** 两条蓝色 WSD 曲线在 optimizer step 下相互分离，换成 intrinsic time 后接近重合；两条橙色 8-1-1 曲线也呈现同样的变化。
-- **拟合 8-1-1 后，冻结所有参数，仍能预测 WSD。** 只改变输入 surrogate 的 schedule，得到的预测就能跟随实测 WSD 曲线。
 
 Scaling law 描述了语言模型的 loss 如何随模型规模、训练数据量和计算量变化。在许多实验中，这些关系可以用幂律近似描述。借助这些规律，我们可以估计扩大训练规模能带来多少收益，并在有限的计算预算下决定模型该做多大、该训练多少 token。
 

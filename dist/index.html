@@ -58,7 +58,7 @@
       <div class="page__inner-wrap">
         <header id="article-start" tabindex="-1">
           <h1 class="page__title">When Do Learning Curves Follow Power Laws?</h1>
-          <p class="reading-guide-note">26 min main article; 18 min optional details</p>
+          <p class="reading-guide-note">27 min main article; 18 min optional details</p>
         </header>
         <aside class="reading-guide" aria-label="Article navigation">
           <details class="reading-guide__disclosure" open>
@@ -125,17 +125,40 @@
 
 <p class="research-lead">We show a sufficient and necessary condition of scaling laws (partially), point out that the scaling laws can be controlled by the intrinsic time and the ratio between the batch size and learning rate, and validate a successful prediction on 300M nano-GPT training. It can be a good example of how a simple model sparks LLM pre-training.</p>
 
+<p id="training-clock-setup">We trained a 300M-parameter nanoGPT on OpenWebText with plain SGD. For the first 5.2B tokens (80% of the budget), we kept the learning rate at 0.005 and the batch size at 16 sequences per update. The gray line shows the end of this shared run. From that checkpoint we trained four branches on the same remaining 1.3B tokens, in the same order, and measured loss on the same 1,024 validation sequences.</p>
+
+<p><strong>What do the four curves represent?</strong> Both schedules share the constant-rate first 80%. The 8-1-1 schedule drops the learning rate at 80% and again at 90% of the token budget. WSD (warmup–stable–decay) uses a gradual exponential decay over the final fifth, implemented in discrete steps here. For each schedule we also trained a branch that kept the learning rate fixed and increased the batch size instead.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Schedule</th>
+      <th>LR branch · solid line</th>
+      <th>Batch branch · short dashes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>8-1-1 · orange</td>
+      <td>Fix batch at 16 and lower LR in two stages</td>
+      <td>Fix LR at 0.005 and raise batch to match the two stages</td>
+    </tr>
+    <tr>
+      <td>WSD · blue</td>
+      <td>Fix batch at 16 and lower LR gradually</td>
+      <td>Fix LR at 0.005 and raise batch gradually to match</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>We matched the ratio of batch size to learning rate, \(r=B/\eta\), within each pair. If the LR branch divides its learning rate by \(g\), the Batch branch multiplies its batch size by the same \(g\). For example, when the LR branch drops to 0.0005, it takes ten updates of 16 sequences. The paired batch branch takes one update of 160 sequences at 0.005. Both process the same 160 sequences, both have \(B/\eta=32{,}000\), and both advance the cumulative learning rate (intrinsic time) by 0.005. The branches therefore reach the same data at different update counts on the <strong>Step</strong> axis. Switch to <strong>Intrinsic time</strong> to compare the same validation losses at equal \(T_t=\sum_{s&lt;t}\eta_s\).</p>
+
 <figure id="training-clock-animation" class="research-interactive-figure">
   <div data-training-clock="" data-clock-src="./assets/data/training-clock.json" data-lang="en">
     <img class="training-clock__fallback" src="./assets/images/training-clock-static.svg" alt="The paired WSD and 8-1-1 validation trajectories in intrinsic time; select a stage to compare clocks, fits, and frozen predictions." width="800" height="460" loading="eager" fetchpriority="high" decoding="async" />
   </div>
-  <figcaption>Validation loss from our 300M nanoGPT experiment. Intrinsic time is \(T=\sum_t\eta_t\), where \(\eta_t\) is the learning rate. We use the reparameterized FSL from our paper and the fit-then-transfer protocol of <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a>.</figcaption>
+  <figcaption>In intrinsic time the two measured curves of each color nearly coincide. The blue and orange pairs remain distinct. The long dashes answer a second question. We fit the reparameterized FSL surrogate to the orange fixed-batch 8-1-1 run, freeze all seven parameters, and supply the WSD schedule. The blue long-dashed curve shows its prediction for WSD, whose branch losses were held out. This follows the fit-then-transfer test of <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a>.</figcaption>
 </figure>
-
-<ul>
-  <li><strong>Each LR/batch pair nearly coincides in intrinsic time.</strong> The two blue WSD curves separate when plotted against optimizer step, then nearly overlap after the change of clock. The two orange 8-1-1 curves do the same.</li>
-  <li><strong>Fit 8-1-1, freeze all parameters, predict WSD.</strong> Changing only the schedule supplied to the fitted surrogate produces a prediction that follows the measured WSD curve.</li>
-</ul>
 
 <p>Scaling laws describe how language-model loss changes with model size, training data, and compute. In many experiments, these relationships are well approximated by power laws. They help us estimate the gains from scaling up and choose a model size and token budget within a fixed compute budget.</p>
 
