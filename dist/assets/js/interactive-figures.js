@@ -24,3 +24,30 @@
     Promise.all([document.fonts?.ready, window.MathJax?.startup?.promise]).then(align, align);
   }, {once:true});
 })();
+
+// Figure data can arrive after MathJax finishes the article's initial pass.
+document.addEventListener('DOMContentLoaded', () => {
+  const math = window.MathJax;
+  if (!math?.startup?.promise) return;
+
+  let queue = math.startup.promise;
+  function typeset(root) {
+    const scopes = root.matches?.('[data-figure-math]') ? [root]
+      : Array.from(root.querySelectorAll('[data-figure-math]'));
+    if (!scopes.length) return;
+    queue = queue.then(() => {
+      const visible = scopes.filter(node => {
+        if (!node.isConnected || node.closest('details:not([open])')) return false;
+        const text = node.textContent;
+        return text.includes('\\(') || text.includes('\\[');
+      });
+      if (visible.length) return math.typesetPromise(visible);
+    }).catch(error => console.warn('Could not typeset figure math', error));
+  }
+
+  document.addEventListener('toggle', event => {
+    if (event.target.matches('details[open]')) typeset(event.target);
+  }, true);
+  document.addEventListener('research-figure-ready', () => typeset(document));
+  typeset(document);
+}, {once: true});

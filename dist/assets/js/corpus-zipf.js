@@ -3,8 +3,8 @@
   'use strict';
   const NS='http://www.w3.org/2000/svg';
   const COPY={
-    en:{observed:'Token frequency',reference:'1/r reference',axis:'Frequency · log scale',rank:'Rank r · log scale',hint:'Hover or select a rank to compare the three corpora.',mobile:'Swipe to compare datasets. Tap a curve to read its frequency.',clear:'Clear selection',chart:'Token frequency by rank. Left and Right arrows inspect ranks; Escape clears the selection.',error:'The corpus statistics could not be loaded. Reload the page to try again.'},
-    zh:{observed:'Token 频率',reference:'1/r 参照',axis:'频率 · 对数坐标',rank:'排名 r · 对数坐标',hint:'悬停或点选，在三个语料中比较同一排名的频率。',mobile:'横向滑动查看三个语料；点选曲线读取频率。',clear:'清除选点',chart:'Token 频率与排名。左右方向键读取排名，Escape 清除选点。',error:'暂时无法加载语料统计，请刷新页面重试。'}
+    en:{observed:'Token frequency',reference:'reference',axis:'Frequency · log scale',rank:'Rank r · log scale',hint:'Hover or select a rank to compare the three corpora.',mobile:'Swipe to compare datasets. Tap a curve to read its frequency.',clear:'Clear selection',chart:'Token frequency by rank. Left and Right arrows inspect ranks; Escape clears the selection.',error:'The corpus statistics could not be loaded. Reload the page to try again.'},
+    zh:{observed:'Token 频率',reference:'参照',axis:'频率 · 对数坐标',rank:'排名 r · 对数坐标',hint:'悬停或点选，在三个语料中比较同一排名的频率。',mobile:'横向滑动查看三个语料；点选曲线读取频率。',clear:'清除选点',chart:'Token 频率与排名。左右方向键读取排名，Escape 清除选点。',error:'暂时无法加载语料统计，请刷新页面重试。'}
   };
   const node=(tag,attrs={},text)=>{const el=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs))el.setAttribute(k,v);if(text!==undefined)el.textContent=text;return el;};
   const superscript=n=>String(n).split('').map(c=>({'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'}[c])).join('');
@@ -33,7 +33,7 @@
         <span class="cz-axis-note">${c.axis}</span>
         <div class="cz-legend">
           <span><i class="cz-observed-key" aria-hidden="true"></i>${c.observed}</span>
-          <span><i class="cz-reference-key" aria-hidden="true"></i>${c.reference}</span>
+          <span><i class="cz-reference-key" aria-hidden="true"></i><span data-figure-math>\\(1/r\\) ${c.reference}</span></span>
         </div>
       </div>
       <div class="cz-strip"><div class="cz-panels">${d.datasets.map(ds=>`

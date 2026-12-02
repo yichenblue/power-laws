@@ -5,8 +5,8 @@
   'use strict';
   const NS='http://www.w3.org/2000/svg';
   const COPY={
-    en:{forcing:'Forcing',kernel:'Memory',single:'Single injection',normalization:'Each response / weighted-mass pair uses the same normalization.',swipe:'Swipe to compare the three panels.',loss:'Loss',normalized:'Normalized',time:'Intrinsic time T',lag:'Time since update',observed:'○ SGD · 20-run mean',early:'Early',crossover:'Crossover',tail:'Tail',history:'Which SGD updates still affect the loss?',sourceTime:'SGD update steps',share:'One update’s share of current memory',method:'Model and data',earlyNote:'Initial error dominates: loss still follows forcing.',crossNote:'Accumulated memory catches up with forcing; loss begins to depart from it.',tailNote:'Forcing has faded. Accumulated memory now controls the loss tail.',normalizedForcing:'F(T) / F(0)',normalizedKernel:'k(T) / k(0)',spectrum:'Cumulative weight',expected:'Expected risk',mainAlt:'Expected SGD loss, forcing and accumulated memory, with measured SGD observations. Select time below to inspect their contributions.',forcingAlt:'Normalized forcing falls rapidly. The lighter staircase shows the corresponding weighted mass below the inverse-time threshold.',kernelAlt:'The normalized single-injection response and its weighted mass have a three-quarter power-law tail. This is not accumulated memory.',historyAlt:'Select an SGD update to inspect its share of current memory. Use the left and right arrows to move one step.',model:'The same experiment as the original figure: λⱼ = j⁻⁰·⁸, |θⱼ★|² ∝ e⁻ʲ, 524,288 directions, η = 0.05, batch size 16, and no label noise. Lines show the finite-step expected-risk recurrence; open circles show the mean of 20 sampled SGD runs. All right-panel curves use the same risk scale. Each left/middle response and its weighted mass share one normalization by their total spectral weight. Each update’s share uses its contribution in the finite-step recurrence.',cutoffNote:'Pale staircases show normalized cumulative spectral mass for λ ≤ 1/T; they compare decay shapes, not exact equality.'},
-    zh:{forcing:'Forcing',kernel:'Memory',single:'单次注入响应',normalization:'每对响应与 weighted mass 使用相同的归一化。',swipe:'横向滑动查看三张图。',loss:'Loss',normalized:'归一化响应',time:'Intrinsic time T',lag:'距更新的内在时间',observed:'○ SGD · 20 次均值',early:'早期',crossover:'转折',tail:'尾部',history:'哪些 SGD 更新还在影响当前的 loss？',sourceTime:'SGD 更新步数',share:'单次更新占当前 memory 的比例',method:'模型与数据',earlyNote:'初始误差占主导，loss 仍然接近 forcing。',crossNote:'累计 memory 追上 forcing，loss 开始偏离 forcing 的下降轨迹。',tailNote:'Forcing 已大幅消退，loss 的尾部由累计 memory 主导。',normalizedForcing:'F(T) / F(0)',normalizedKernel:'k(T) / k(0)',spectrum:'累计谱权重',expected:'期望风险',mainAlt:'SGD 的期望 loss、forcing 和累计 memory，以及真实 SGD 观测点。通过下方时间滑块查看它们的贡献。',forcingAlt:'归一化 forcing 与浅色 weighted mass 阶梯线直接对照；阶梯线累计逆时间阈值以下的目标谱权重。',kernelAlt:'归一化单次注入响应及浅色 weighted mass 阶梯线均具有接近四分之三次幂的尾部；这里不是 loss 中的累计 memory。',historyAlt:'选择一次 SGD 更新，查看它占当前 memory 的比例。左右方向键可逐步查看。',model:'沿用原实验：λⱼ = j⁻⁰·⁸，|θⱼ★|² ∝ e⁻ʲ，共 524,288 个方向，η = 0.05，batch size 为 16，无 label noise。曲线由有限步长期望递推计算，空心点是 20 次真实 SGD 运行的均值。右图各分量使用同一风险尺度；左、中图各自的响应与 weighted mass 按同一总谱权重归一化。每次更新的占比由它在有限步递推中的贡献算出。',cutoffNote:'浅色阶梯线是 λ ≤ 1/T的归一化累计谱权重，用来比较下降规律，并非逐点相等。'}
+    en:{forcing:'Forcing',kernel:'Memory',single:'Single injection',normalization:'Each response / weighted-mass pair uses the same normalization.',swipe:'Swipe to compare the three panels.',loss:'Loss',normalized:'Normalized',time:'Intrinsic time T',lag:'Time since update',observed:'○ SGD · 20-run mean',early:'Early',crossover:'Crossover',tail:'Tail',history:'Which SGD updates still affect the loss?',sourceTime:'SGD update steps',share:'One update’s share of current memory',method:'Model and data',earlyNote:'Initial error dominates: loss still follows forcing.',crossNote:'Accumulated memory catches up with forcing; loss begins to depart from it.',tailNote:'Forcing has faded. Accumulated memory now controls the loss tail.',normalizedForcing:'F(T) / F(0)',normalizedKernel:'k(T) / k(0)',spectrum:'Cumulative weight',expected:'Expected risk',mainAlt:'Expected SGD loss, forcing and accumulated memory, with measured SGD observations. Select time below to inspect their contributions.',forcingAlt:'Normalized forcing falls rapidly. The lighter staircase shows the corresponding weighted mass below the inverse-time threshold.',kernelAlt:'The normalized single-injection response and its weighted mass have a three-quarter power-law tail. This is not accumulated memory.',historyAlt:'Select an SGD update to inspect its share of current memory. Use the left and right arrows to move one step.',model:String.raw`The same experiment as the original figure: \(\lambda_j=j^{-0.8}\), \(|\theta_j^\star|^2\propto e^{-j}\), 524,288 directions, \(\eta=0.05\), batch size 16, and no label noise. Lines show the finite-step expected-risk recurrence; open circles show the mean of 20 sampled SGD runs. All right-panel curves use the same risk scale. Each left/middle response and its weighted mass share one normalization by their total spectral weight. Each update’s share uses its contribution in the finite-step recurrence.`,cutoffNote:String.raw`Pale staircases show normalized cumulative spectral mass for \(\lambda\le 1/T\); they compare decay shapes, not exact equality.`},
+    zh:{forcing:'Forcing',kernel:'Memory',single:'单次注入响应',normalization:'每对响应与 weighted mass 使用相同的归一化。',swipe:'横向滑动查看三张图。',loss:'Loss',normalized:'归一化响应',time:'Intrinsic time T',lag:'距更新的内在时间',observed:'○ SGD · 20 次均值',early:'早期',crossover:'转折',tail:'尾部',history:'哪些 SGD 更新还在影响当前的 loss？',sourceTime:'SGD 更新步数',share:'单次更新占当前 memory 的比例',method:'模型与数据',earlyNote:'初始误差占主导，loss 仍然接近 forcing。',crossNote:'累计 memory 追上 forcing，loss 开始偏离 forcing 的下降轨迹。',tailNote:'Forcing 已大幅消退，loss 的尾部由累计 memory 主导。',normalizedForcing:'F(T) / F(0)',normalizedKernel:'k(T) / k(0)',spectrum:'累计谱权重',expected:'期望风险',mainAlt:'SGD 的期望 loss、forcing 和累计 memory，以及真实 SGD 观测点。通过下方时间滑块查看它们的贡献。',forcingAlt:'归一化 forcing 与浅色 weighted mass 阶梯线直接对照；阶梯线累计逆时间阈值以下的目标谱权重。',kernelAlt:'归一化单次注入响应及浅色 weighted mass 阶梯线均具有接近四分之三次幂的尾部；这里不是 loss 中的累计 memory。',historyAlt:'选择一次 SGD 更新，查看它占当前 memory 的比例。左右方向键可逐步查看。',model:String.raw`沿用原实验：\(\lambda_j=j^{-0.8}\)，\(|\theta_j^\star|^2\propto e^{-j}\)，共 524,288 个方向，\(\eta=0.05\)，batch size 为 16，无 label noise。曲线由有限步长期望递推计算，空心点是 20 次真实 SGD 运行的均值。右图各分量使用同一风险尺度；左、中图各自的响应与 weighted mass 按同一总谱权重归一化。每次更新的占比由它在有限步递推中的贡献算出。`,cutoffNote:String.raw`浅色阶梯线是 \(\lambda\le 1/T\)的归一化累计谱权重，用来比较下降规律，并非逐点相等。`}
   };
   const superscript=s=>String(s).split('').map(x=>({'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'}[x]||x)).join('');
   const tick=v=>v===1?'1':'10'+superscript(Math.round(Math.log10(v)));
@@ -22,15 +22,17 @@
   const historyText = {
     en: {
       context: (step, time, loss, memory, share) =>
-        `At step ${step} (T = ${time}), total loss is ${loss}. Sampling noise from SGD updates accounts for about ${memory} of that loss (${share}). This is the current memory M.`,
+        String.raw`At step ${step} (${time}), total loss is ${loss}. Sampling noise from SGD updates accounts for about ${memory} of that loss (${share}). This is the current memory \(M\).`,
       one: (step, time, share, age) =>
-        `The update at step ${step} (T = ${time}) accounts for ${share} of current memory. ${age === '0' ? 'This is the current step.' : `It occurred ${age} units of intrinsic time ago.`}`
+        `The update at step ${step} (${time}) accounts for ${share} of current memory. ${age}`,
+      age: duration => duration === '0' ? 'This is the current step.' : `It occurred ${duration} units of intrinsic time ago.`
     },
     zh: {
       context: (step, time, loss, memory, share) =>
-        `第 ${step} 步（T = ${time}）的总 loss 为 ${loss}。其中约 ${memory}（${share}）来自 SGD 各步留下的采样扰动，这部分就是当前的 memory M。`,
+        String.raw`第 ${step} 步（${time}）的总 loss 为 ${loss}。其中约 ${memory}（${share}）来自 SGD 各步留下的采样扰动，这部分就是当前的 memory \(M\)。`,
       one: (step, time, share, age) =>
-        `第 ${step} 步（T = ${time}）留下的扰动占当前 memory 的 ${share}。${age === '0' ? '这就是当前这一步。' : `距这次更新已过去 ${age} 个内在时间单位。`}`
+        `第 ${step} 步（${time}）留下的扰动占当前 memory 的 ${share}。${age}`,
+      age: duration => duration === '0' ? '这就是当前这一步。' : `距这次更新已过去 ${duration} 个内在时间单位。`
     }
   };
   const make=(tag,attrs={},text)=>{const n=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;return n;};
@@ -43,6 +45,11 @@
     const d=await response.json(),c=COPY[root.dataset.lang==='zh'?'zh':'en'],id='rapid-target-'+(++count);
     if(!Array.isArray(d.time)||d.time.length<3||d.history?.riskBefore?.length!==d.meta.steps||d.history?.kernelByLag?.length!==d.meta.steps||!d.kernel)throw new Error('Incomplete experiment data');
     const historyCopy = historyText[root.dataset.lang === 'zh' ? 'zh' : 'en'];
+    // Typeset the fixed symbols once; slider and pointer updates only replace values.
+    const field = name => `<span data-history-field="${name}"></span>`;
+    const timeField = String.raw`\(T\) = ${field('time')}`;
+    const historyNote = historyCopy.context(field('step'), timeField, field('loss'), field('memory'), field('share'));
+    const historyReadout = historyCopy.one(field('step'), timeField, field('share'), field('age'));
     const stages=['early','crossover','tail'];
     let selected=d.landmarks.crossover,sourceStep=1,frame=0;
     const first=Math.max(0,d.time.findIndex(t=>t>0));
@@ -53,11 +60,14 @@
       <section class="rt-panel rt-main"><div class="rt-heading"><h4>${c.loss}</h4></div><svg class="rt-chart" data-loss role="img" aria-label="${c.mainAlt}"></svg><div class="rt-legend"><div class="rt-loss-keys"><span class="rt-key rt-loss"><i></i><span>R</span></span><span class="rt-key rt-forcing"><i class="rt-dashed"></i><span>F</span></span><span class="rt-key rt-memory"><i></i><span>M</span></span></div><span>${c.observed}</span></div></section>
       </div></div>
       <div class="rt-time"><label for="${id}-time">T</label><input id="${id}-time" type="range" min="0" max="1000" step="1" value="500"><output for="${id}-time" data-time></output></div>
-      <div class="rt-details"><details class="rt-history"><summary>${c.history}</summary><p class="rt-history-note"></p><svg class="rt-chart rt-history-chart" tabindex="0" role="slider" aria-valuemin="1" aria-orientation="horizontal" aria-label="${c.historyAlt}"></svg><p class="rt-history-readout" aria-live="polite"></p></details>
-      <details class="rt-meta"><summary>${c.method}</summary><p>${c.model}</p><p>${c.cutoffNote}</p></details></div>`;
+      <div class="rt-details"><details class="rt-history" data-figure-math><summary>${c.history}</summary><p class="rt-history-note">${historyNote}</p><svg class="rt-chart rt-history-chart" tabindex="0" role="slider" aria-valuemin="1" aria-orientation="horizontal" aria-label="${c.historyAlt}"></svg><p class="rt-history-readout" aria-live="polite" aria-atomic="true">${historyReadout}</p></details>
+      <details class="rt-meta" data-figure-math><summary>${c.method}</summary><p>${c.model}</p><p>${c.cutoffNote}</p></details></div>`;
     host.hidden=false;
     const fsvg=host.querySelector('[data-forcing]'),ksvg=host.querySelector('[data-kernel]'),rsvg=host.querySelector('[data-loss]');
-    const history=host.querySelector('.rt-history'),hsvg=host.querySelector('.rt-history-chart'),hread=host.querySelector('.rt-history-readout');
+    const history=host.querySelector('.rt-history'),hsvg=host.querySelector('.rt-history-chart');
+    const fieldsIn = selector => Object.fromEntries([...host.querySelectorAll(selector+' [data-history-field]')]
+      .map(node => [node.dataset.historyField, node]));
+    const contextFields = fieldsIn('.rt-history-note'), readoutFields = fieldsIn('.rt-history-readout');
     const range=host.querySelector('input[type="range"]'),out=host.querySelector('[data-time]');
     let charts={}, historyPlot;
     function axes(svg,{xmin=.05,xmax=1000,ymin=1e-6,ymax=1,xticks=[.1,1,10,100,1000],yticks=[1,.01,.0001,.000001],xlabel='',right=14}){
@@ -133,9 +143,13 @@
     }
     function updateHistorySelection() {
       const n = d.step[selected], amount = contribution(sourceStep);
-      const text = historyCopy.one(sourceStep, fmt(sourceStep * d.meta.eta),
-        percent(amount / d.memory[selected]), fmt((n - sourceStep) * d.meta.eta));
-      hread.textContent = text;
+      const time = fmt(sourceStep * d.meta.eta), share = percent(amount / d.memory[selected]);
+      const age = historyCopy.age(fmt((n - sourceStep) * d.meta.eta));
+      readoutFields.step.textContent = sourceStep;
+      readoutFields.time.textContent = time;
+      readoutFields.share.textContent = share;
+      readoutFields.age.textContent = age;
+      const text = historyCopy.one(sourceStep, 'T = ' + time, share, age);
       hsvg.setAttribute('aria-valuenow', sourceStep);
       hsvg.setAttribute('aria-valuetext', text);
       const x = historyPlot.x(sourceStep), y = historyPlot.y(amount / d.memory[selected]);
@@ -155,9 +169,11 @@
     function renderHistory() {
       if (!history.open) return;
       const n = d.step[selected], M = d.memory[selected];
-      host.querySelector('.rt-history-note').textContent = historyCopy.context(
-        n, fmt(d.time[selected]), ledgerFmt(d.risk[selected]), fmt(M), percent(M / d.risk[selected])
-      );
+      contextFields.step.textContent = n;
+      contextFields.time.textContent = fmt(d.time[selected]);
+      contextFields.loss.textContent = ledgerFmt(d.risk[selected]);
+      contextFields.memory.textContent = fmt(M);
+      contextFields.share.textContent = percent(M / d.risk[selected]);
       const w = hsvg.clientWidth, h = hsvg.clientHeight, left = 42, right = w - 20;
       if (right <= left) return;
       const top = 25, bottom = h - 38, pitch = (right - left) / n;

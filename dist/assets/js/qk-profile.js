@@ -43,13 +43,18 @@
           <svg class="qp-chart" tabindex="0" role="group" aria-label="${ds.title}. ${c.chart}"></svg>
         </section>`).join('')}</div></div>
       <div class="qp-status">
-        <span data-readout><span class="qp-desktop-hint">${c.hint}</span><span class="qp-mobile-hint">${c.mobile}</span></span>
+        <span data-readout>
+          <span data-hints><span class="qp-desktop-hint">${c.hint}</span><span class="qp-mobile-hint">${c.mobile}</span></span>
+          <strong data-selection hidden><span data-figure-math>\\(q_{\\mathcal K}\\)</span> = <span data-value></span></strong>
+        </span>
         <button type="button" class="qp-clear" hidden>${c.clear}</button>
       </div><span class="qp-sr-only" aria-live="polite" data-announcement></span>`;
     const panels=[...host.querySelectorAll('.qp-panel')].map((el,i)=>({
       el,svg:el.querySelector('svg'),values:el.querySelector('.qp-values'),data:d.datasets[i],axes:null
     }));
-    const readout=host.querySelector('[data-readout]'),clear=host.querySelector('.qp-clear'),announcement=host.querySelector('[data-announcement]');
+    const hints=host.querySelector('[data-hints]'),selection=host.querySelector('[data-selection]');
+    const qValue=selection.querySelector('[data-value]');
+    const clear=host.querySelector('.qp-clear'),announcement=host.querySelector('[data-announcement]');
     function domain(){return view==='full'?[d.qgrid[0],d.qgrid.at(-1)]:[.85,1.15];}
     function visibleIndices(){const[a,b]=domain();return d.qgrid.map((q,i)=>q>=a-1e-8&&q<=b+1e-8?i:-1).filter(i=>i>=0);}
     function render(){
@@ -96,7 +101,9 @@
         });
       });
       clear.hidden=pinned===null;
-      readout.innerHTML=show?`<strong>q<sub>𝓚</sub> = ${q.toFixed(3)}</strong>`:`<span class="qp-desktop-hint">${c.hint}</span><span class="qp-mobile-hint">${c.mobile}</span>`;
+      hints.hidden=show;
+      selection.hidden=!show;
+      qValue.textContent=show?q.toFixed(3):'';
       root.dataset.selectedQ=show?String(q):'';root.dataset.pinned=String(pinned!==null);
       if(announce&&show)announcement.textContent=`q K ${q.toFixed(3)}. `+panels.map(p=>`${p.data.title}: `+SERIES.map(key=>`${c[key]} ${fmt(p.data.curves[key].normalized[index])}`).join(', ')).join('. ');
     }

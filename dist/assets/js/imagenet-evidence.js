@@ -27,8 +27,8 @@
     const fitStartEpoch=loss.fit_start_step/stepsPerEpoch;
     if(!Number.isFinite(fitStartEpoch)||fitStartEpoch<0||fitStartEpoch>lastEpoch)throw new Error('Missing fit-window boundary');
     let view='late',lastWidth=0,frame=0;
-    host.innerHTML=`
-      <div class="ie-panels">
+    host.innerHTML=String.raw`
+      <div class="ie-panels" data-figure-math>
         <section class="ie-panel" data-panel="loss" aria-labelledby="${id}-loss">
           <div class="ie-panel-head">
             <h4 id="${id}-loss">${c.loss}</h4>
@@ -44,8 +44,12 @@
             <span><i aria-hidden="true"></i>${c.observed}</span>
             <span><i class="ie-fit-key" aria-hidden="true"></i>${c.surrogate}</span>
           </div>
-          <div class="ie-result">${c.lossFit}: q<sub>𝒦</sub><sup>fit</sup> = ${d.fit.q_kernel.toFixed(3)}</div>
-          <div class="ie-readout"></div>
+          <div class="ie-result">${c.lossFit}: \(q_{\mathcal K}^{\mathrm{fit}} = ${d.fit.q_kernel.toFixed(3)}\)</div>
+          <div class="ie-readout" style="visibility:hidden">
+            <strong>${c.epoch} <span data-value="position"></span></strong> · \(T =\) <span data-value="time"></span><br>
+            <span class="ie-value-observed">${c.measured} <span data-value="observed"></span></span> ·
+            <span class="ie-value-fit">${c.fit} <span data-value="fit"></span></span>
+          </div>
         </section>
         <section class="ie-panel" data-panel="spectrum" aria-labelledby="${id}-spectrum">
           <div class="ie-panel-head">
@@ -57,13 +61,20 @@
             <span><i aria-hidden="true"></i>${c.eigenvalues}</span>
             <span><i class="ie-fit-key" aria-hidden="true"></i>${c.powerlaw}</span>
           </div>
-          <div class="ie-result">p = ${sp.fit.p.toFixed(3)} → q<sub>𝒦</sub><sup>spec</sup> = ${sp.fit.q_kernel.toFixed(3)}</div>
-          <div class="ie-readout"></div>
+          <div class="ie-result">\(p = ${sp.fit.p.toFixed(3)} \;\to\; q_{\mathcal K}^{\mathrm{spec}} = ${sp.fit.q_kernel.toFixed(3)}\)</div>
+          <div class="ie-readout" style="visibility:hidden">
+            <strong>${c.rankReadout} <span data-value="position"></span></strong> ·
+            \(\lambda_j/\lambda_1 =\) <span class="ie-value-observed" data-value="ratio"></span>
+          </div>
         </section>
       </div>
       <div class="ie-status"><span>${c.hint}</span><button type="button" class="ie-clear" hidden>${c.clear}</button></div>
       <span class="ie-sr-only" data-announcement aria-live="polite"></span>`;
-    const panels=[...host.querySelectorAll('.ie-panel')].map(el=>({kind:el.dataset.panel,svg:el.querySelector('svg'),readout:el.querySelector('.ie-readout'),hover:null,pinned:null}));
+    const panels=[...host.querySelectorAll('.ie-panel')].map(el=>({
+      kind:el.dataset.panel,svg:el.querySelector('svg'),readout:el.querySelector('.ie-readout'),
+      fields:Object.fromEntries([...el.querySelectorAll('[data-value]')].map(field=>[field.dataset.value,field])),
+      hover:null,pinned:null
+    }));
     const clear=host.querySelector('.ie-clear'),announcement=host.querySelector('[data-announcement]');
     function base(p,opts){
       const w=p.svg.clientWidth,h=p.svg.clientHeight;if(w<100)return false;
@@ -121,23 +132,32 @@
       update();
     }
     function update(announce=false){
+      const readings=[];
       for(const p of panels){
-        if(!p.overlay)continue;p.overlay.replaceChildren();p.readout.replaceChildren();delete p.svg.dataset.selectedIndex;
+        if(!p.overlay)continue;
+        p.overlay.replaceChildren();p.readout.style.visibility='hidden';delete p.svg.dataset.selectedIndex;
         const i=p.hover??p.pinned;if(i===null)continue;const a=p.axes,isLoss=p.kind==='loss',valueX=isLoss?epochs[i]:sp.rank[i];
         if(valueX<a.xmin||valueX>a.xmax)continue;
         p.overlay.append(svgNode('line',{x1:a.x(valueX),x2:a.x(valueX),y1:a.t,y2:a.b,class:'ie-cursor'}));
         const point=(value,type)=>{if(value<a.ymin||value>a.ymax)return;p.overlay.append(svgNode('circle',{cx:a.x(valueX),cy:a.y(value),r:4,class:'ie-point '+type}));};
         if(isLoss){
           point(loss.observed[i],'ie-observed');point(loss.predicted[i],'ie-fit');
-          p.readout.innerHTML=`<strong>${c.epoch} ${valueX.toFixed(3)}</strong> · T = ${loss.time[i].toFixed(2)}<br><span class="ie-value-observed">${c.measured} ${loss.observed[i].toFixed(4)}</span> · <span class="ie-value-fit">${c.fit} ${loss.predicted[i].toFixed(4)}</span>`;
+          p.fields.position.textContent=valueX.toFixed(3);
+          p.fields.time.textContent=loss.time[i].toFixed(2);
+          p.fields.observed.textContent=loss.observed[i].toFixed(4);
+          p.fields.fit.textContent=loss.predicted[i].toFixed(4);
+          if(announce)readings.push(`${c.epoch} ${p.fields.position.textContent} · T = ${p.fields.time.textContent} · ${c.measured} ${p.fields.observed.textContent} · ${c.fit} ${p.fields.fit.textContent}`);
         }else{
           point(sp.normalized[i],'ie-observed');
-          p.readout.innerHTML=`<strong>${c.rankReadout} ${sp.rank[i].toLocaleString('en-US')}</strong> · λⱼ / λ₁ = <span class="ie-value-observed">${sci(sp.normalized[i])}</span>`;
+          p.fields.position.textContent=sp.rank[i].toLocaleString('en-US');
+          p.fields.ratio.textContent=sci(sp.normalized[i]);
+          if(announce)readings.push(`${c.rankReadout} ${p.fields.position.textContent} · λⱼ / λ₁ = ${p.fields.ratio.textContent}`);
         }
+        p.readout.style.visibility='visible';
         p.svg.dataset.selectedIndex=i;
       }
       clear.hidden=!panels.some(p=>p.pinned!==null);
-      if(announce)announcement.textContent=panels.map(p=>p.readout.textContent).filter(Boolean).join('. ');
+      if(announce)announcement.textContent=readings.join('. ');
     }
     function inspect(p,event){
       if(!p.axes)return null;const a=p.axes,rect=p.svg.getBoundingClientRect(),px=(event.clientX-rect.left)*a.w/rect.width,py=(event.clientY-rect.top)*a.h/rect.height;
@@ -160,7 +180,8 @@
     host.querySelectorAll('.ie-view').forEach(button=>button.addEventListener('click',()=>{view=button.dataset.view;panels[0].pinned=null;panels[0].hover=null;host.querySelectorAll('.ie-view').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));render();}));
     clear.addEventListener('click',reset);
     new ResizeObserver(()=>{const width=host.clientWidth;if(Math.abs(width-lastWidth)<1)return;lastWidth=width;cancelAnimationFrame(frame);frame=requestAnimationFrame(render);}).observe(host);
-    root.classList.add('is-ready');render();document.dispatchEvent(new Event('research-figure-ready'));
+    root.classList.add('is-ready');render();
+    document.dispatchEvent(new Event('research-figure-ready'));
   }
   document.querySelectorAll('[data-imagenet-evidence]').forEach(root=>mount(root).catch(error=>{const p=document.createElement('p');p.className='ie-error';p.textContent=COPY[root.dataset.lang==='zh'?'zh':'en'].error;root.querySelector('.imagenet-evidence__mount').replaceChildren(p);console.warn('Image classification evidence unavailable',error);}));
 })();

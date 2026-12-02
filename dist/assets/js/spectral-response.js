@@ -16,7 +16,7 @@
       selectedGroup:'This group', others:'rest', composition:'Shares of the current response', colorLabel:'Eigenvalue λ (log scale)', bands:'32 groups',
       hover:'The strip shows the remaining composition. Hover to inspect a group.', keyboard:'Use left and right arrow keys to select a group.',
       sumInsight:'Theoretical example. The thick curve sums all 32 groups; color fades beyond the selected time. Memory is the response to one injection.',
-      model:'Diagonal theoretical example (W = I): λⱼ = j⁻⁰·⁸, θ*ⱼ = j⁻⁰·⁷; 262,144 directions.',
+      model:String.raw`Diagonal theoretical example (\(W = I\)): \(\lambda_j = j^{-0.8}\), \(\theta_j^\star = j^{-0.7}\); 262,144 directions.`,
       scope:'Small-step / continuous-time approximation. Memory means the response to one injection, not the accumulated memory or total SGD loss.',
       formulas:'Model formulas',
     },
@@ -33,7 +33,7 @@
       selectedGroup:'该组', others:'其余', composition:'当前响应的各组占比', colorLabel:'特征值 λ（对数刻度）', bands:'32 个区间',
       hover:'色带显示当前响应的组成；悬停查看各组贡献。', keyboard:'也可使用左右方向键选择区间。',
       sumInsight:'理论示例。粗线是全部 32 组贡献的总和，所选时刻之后以浅色显示。这里的 memory 是单次注入的响应。',
-      model:'对角模型理论示例（W = I）：λⱼ = j⁻⁰·⁸，θ*ⱼ = j⁻⁰·⁷；262,144 个方向。',
+      model:String.raw`对角模型理论示例（\(W = I\)）：\(\lambda_j = j^{-0.8}\)，\(\theta_j^\star = j^{-0.7}\)；262,144 个方向。`,
       scope:'采用 small-step / continuous-time 近似。memory 指一次注入的响应，不是累积 memory 或 SGD 总 loss。',
       formulas:'模型公式',
     }
@@ -58,7 +58,7 @@
     const y=v=>y1-(Math.log10(Math.max(1e-6,Math.min(1,v)))+6)/6*(y1-y0);
     const lmin=data.eigenvalueEdges[0],xl=v=>x0+(Math.log10(v)-Math.log10(lmin))/(-Math.log10(lmin))*(x1-x0),xt=v=>x0+(Math.log10(v)+1)/3*(x1-x0);
     const groupName=b=>zh?`第 ${b+1} 组`:`Group ${b+1}`;
-    host.innerHTML=`<div class="spectral-response__toolbar">
+    host.innerHTML=String.raw`<div class="spectral-response__toolbar">
       <div class="spectral-response__response"><span class="spectral-response__title">${c.title}</span>
         <div class="figure-options" role="group" aria-label="${c.select}">
           <button class="figure-option" type="button" data-weight="forcing" aria-controls="${id}-spectral-view" aria-pressed="false">${c.forcing}</button>
@@ -71,16 +71,25 @@
       <section id="${id}-directions-view" data-directions-view hidden aria-labelledby="${id}-question">
         <h4 class="spectral-response__question" id="${id}-question">${c.question}</h4>
         <div data-directions></div>
-        <details class="spectral-response__formula"><summary>${c.formulas}</summary>
+        <details class="spectral-response__formula" data-figure-math><summary>${c.formulas}</summary>
           <p data-directions-model></p>
-          <p><i>a</i><sub>j</sub> = η²λ̂<sub>j</sub>²/B, &nbsp; <i>q</i><sub>j</sub> = (1 − ηλ̂<sub>j</sub>)² + η²λ̂<sub>j</sub>²/B</p>
-          <p><i>K</i>(ℓ) / <i>K</i>(0) = ∑<sub>j</sub> <i>a</i><sub>j</sub><i>q</i><sub>j</sub><sup>ℓ</sup> / ∑<sub>j</sub> <i>a</i><sub>j</sub></p>
+          <p>\[\begin{aligned}
+            a_j &= \frac{\eta^2\widehat{\lambda}_j^2}{B},\\
+            q_j &= (1-\eta\widehat{\lambda}_j)^2 + \frac{\eta^2\widehat{\lambda}_j^2}{B}
+          \end{aligned}\]</p>
+          <p>\[\frac{K(\ell)}{K(0)} = \frac{\sum_j a_j q_j^\ell}{\sum_j a_j}\]</p>
         </details>
       </section>
       <section id="${id}-spectral-view" data-spectral-view><div class="spectral-response__plots"><div class="spectral-response__panel"><h4 data-left-title></h4><div data-left></div><div class="spectral-response__legend"><span><i class="spectral-response__swatch spectral-response__swatch--ghost"></i>${c.initial}</span><span><i class="spectral-response__swatch"></i>${c.remaining}</span></div><div class="spectral-response__rates"><span>${c.slow}</span><span>${c.fast}</span></div></div><div class="spectral-response__panel"><h4 data-right-title></h4><div data-right></div><div class="spectral-response__legend" data-sum-legend><span><i class="spectral-response__line spectral-response__line--sum"></i>${c.total}</span><span>${c.bands}</span></div></div></div>
       <div class="spectral-response__colors"><span>${c.colorLabel}</span><div data-color-scale></div></div>
       <div class="spectral-response__ledger"><div data-addition><div class="spectral-response__readout"><span>${c.remainingTotal} <strong data-sum-value></strong></span><span class="spectral-response__normalization">(${c.normalized})</span></div><div class="spectral-response__stack" role="group" aria-label="${c.composition}">${Array.from({length:n},(_,b)=>`<span data-segment="${b}" style="background:${colors[b]}" title="${groupName(b)}"></span>`).join('')}</div></div><div class="spectral-response__band-info" data-band-info>${c.hover}</div></div>
-      <details class="spectral-response__formula"><summary>${c.formulas}</summary><p class="spectral-response__model">${c.model}</p><p class="spectral-response__scope">${c.scope}</p><p>E<sub>a</sub>(T) = ∑<sub>j</sub> w<sub>j</sub><sup>a</sup> exp(−2λ<sub>j</sub>T) / ∑<sub>j</sub> w<sub>j</sub><sup>a</sup></p><p>w<sub>j</sub><sup>F</sup> = λ<sub>j</sub>|θ*<sub>j</sub>|², &nbsp; w<sub>j</sub><sup>K</sup> = λ<sub>j</sub>²</p></details></section>`;
+      <details class="spectral-response__formula" data-figure-math>
+        <summary>${c.formulas}</summary>
+        <p class="spectral-response__model">${c.model}</p>
+        <p class="spectral-response__scope">${c.scope}</p>
+        <p>\[E_a(T) = \frac{\sum_j w_j^a \exp(-2\lambda_j T)}{\sum_j w_j^a}\]</p>
+        <p>\[w_j^F = \lambda_j |\theta_j^\star|^2,\qquad w_j^K = \lambda_j^2\]</p>
+      </details></section>`;
     const q=s=>host.querySelector(s),qa=s=>host.querySelectorAll(s);
     const caption=document.createElement('figcaption');caption.className='spectral-response__insight';caption.id=`${id}-insight`;root.append(caption);
     const scaleSvg=el('svg',{viewBox:'0 0 780 45',class:'spectral-response__colorbar',role:'img','aria-label':c.colorLabel});
@@ -160,8 +169,8 @@
     if (model && typeof window.renderSingleInjection==='function') {
       window.renderSingleInjection(q('[data-directions]'),model,root.dataset.lang,id);
       q('[data-directions-model]').textContent=zh
-        ? `八方向理论示例。取 λ̂₁ = 1，由左图的初始占比确定其余特征值的相对大小。右图使用固定学习率 η = ${model.eta} 和 batch size B = ${model.batch} 计算。qⱼ 是方向 j 每过一步保留的比例。`
-        : `Eight-direction theoretical example. We set λ̂₁ = 1 and recover the relative eigenvalues from the initial shares on the left. The bands on the right use a fixed learning rate η = ${model.eta} and batch size B = ${model.batch}. Direction j retains a fraction qⱼ per step.`;
+        ? String.raw`八方向理论示例。取 \(\widehat{\lambda}_1 = 1\)，由左图的初始占比确定其余特征值的相对大小。右图使用固定学习率 \(\eta = ${model.eta}\) 和 batch size \(B = ${model.batch}\) 计算。\(q_j\) 是方向 \(j\) 每过一步保留的比例。`
+        : String.raw`Eight-direction theoretical example. We set \(\widehat{\lambda}_1 = 1\) and recover the relative eigenvalues from the initial shares on the left. The bands on the right use a fixed learning rate \(\eta = ${model.eta}\) and batch size \(B = ${model.batch}\). Direction \(j\) retains a fraction \(q_j\) per step.`;
     } else {
       q('[data-weight="directions"]').hidden=true;
     }

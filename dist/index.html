@@ -33,25 +33,25 @@
   <link rel="stylesheet" href="./assets/css/qk-profile.css?v=20261202-figure-layout">
   <link rel="stylesheet" href="./assets/css/article-editor.css?v=1">
   <script src="./assets/js/article-editor.js?v=1" defer></script>
-  <script src="./assets/js/qk-profile.js?v=20261202-figure-layout" defer></script>
+  <script src="./assets/js/qk-profile.js?v=20261202-disclosure-math" defer></script>
   <link rel="stylesheet" href="./assets/css/corpus-zipf.css?v=20261202-figure-layout">
-  <script src="./assets/js/corpus-zipf.js?v=20261202-figure-layout" defer></script>
+  <script src="./assets/js/corpus-zipf.js?v=20261202-disclosure-math" defer></script>
   <link rel="stylesheet" href="./assets/css/imagenet-evidence.css?v=20261202-figure-layout">
-  <script src="./assets/js/imagenet-evidence.js?v=20261202-figure-layout" defer></script>
+  <script src="./assets/js/imagenet-evidence.js?v=20261202-disclosure-math" defer></script>
   <link rel="stylesheet" href="./assets/css/surrogate-parameters.css?v=20261202-figure-layout">
   <script src="./assets/js/surrogate-parameter-model.js?v=20261130-fixed-axes" defer></script>
-  <script src="./assets/js/surrogate-parameters.js?v=20261202-figure-layout" defer></script>
-  <script src="./assets/js/rapid-target.js?v=20261202-single-updates" defer></script>
-  <script src="./assets/js/spectral-examples.js?v=20261202-figure-layout" defer></script>
+  <script src="./assets/js/surrogate-parameters.js?v=20261202-disclosure-math" defer></script>
+  <script src="./assets/js/rapid-target.js?v=20261202-disclosure-math" defer></script>
+  <script src="./assets/js/spectral-examples.js?v=20261202-disclosure-math" defer></script>
   <script src="./assets/js/checkpoint-decay.js?v=20261202-compact" defer></script>
   <script src="./assets/js/schedule-law-model.js?v=20261126" defer></script>
   <script src="./assets/js/schedule-explorer.js?v=20261202-figure-layout" defer></script>
   <script src="./assets/js/reading-guide.js" defer></script>
   <script src="./assets/js/research-article.js" defer></script>
-  <script src="./assets/js/interactive-figures.js" defer></script>
+  <script src="./assets/js/interactive-figures.js?v=20261202-disclosure-math" defer></script>
   <script src="./assets/js/training-clock.js?v=20261202-layout" defer></script>
   <script src="./assets/js/single-injection.js?v=20261202-eight-directions" defer></script>
-  <script src="./assets/js/spectral-response.js?v=20261202-spectral-views" defer></script>
+  <script src="./assets/js/spectral-response.js?v=20261202-disclosure-math" defer></script>
   <script src="./assets/js/phase-explorer.js?v=20261202-figure-layout" defer></script>
   <script src="./assets/js/curvature-landscape.js?v=20261202-figure-layout" defer></script>
   <script src="./assets/vendor/mathjax/es5/tex-mml-chtml.js" defer></script>
@@ -908,7 +908,7 @@ $</p>
 
   <figure class="surrogate-parameters research-interactive-figure" id="surrogate-parameter-explorer" data-surrogate-parameters="" data-lang="en" data-src="./assets/data/surrogate-parameters.json?v=h3-a0-zero">
   <div class="surrogate-parameters__mount"></div>
-  <figcaption><strong>How parameters and LR schedules shape the surrogate.</strong> Defaults come from the 6.5B-token 8-1-1 trajectory in our 124M OpenWebText multi-checkpoint SGD experiment, with A<sub>0</sub> fixed to zero. Its fit error is nearly unchanged from the seven-parameter free fit: a constant source is not needed to fit this trajectory well. The curves evaluate these parameters under ideal schedules. Switch between total loss, forcing (including the floor), and accumulated memory; the lower panel shows LR at the same step. Batch size is 16, and base LR starts at 0.1. The plot starts at step 1,000 but retains memory from step 0. In a single-schedule view, a dotted reference shows the initial fit when it differs from the selected curve. Slider marks indicate initial values.</figcaption>
+  <figcaption><strong>How parameters and LR schedules shape the surrogate.</strong> Defaults come from the 6.5B-token 8-1-1 trajectory in our 124M OpenWebText multi-checkpoint SGD experiment, with \(A_0\) fixed to zero. Its fit error is nearly unchanged from the seven-parameter free fit: a constant source is not needed to fit this trajectory well. The curves evaluate these parameters under ideal schedules. Switch between total loss, forcing (including the floor), and accumulated memory; the lower panel shows LR at the same step. Batch size is 16, and base LR starts at 0.1. The plot starts at step 1,000 but retains memory from step 0. In a single-schedule view, a dotted reference shows the initial fit when it differs from the selected curve. Slider marks indicate initial values.</figcaption>
 </figure>
 
 </details>

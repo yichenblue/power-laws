@@ -4,8 +4,8 @@
   'use strict';
   const NS='http://www.w3.org/2000/svg';
   const COPY={
-    en:{pairNotes:{baseline:'A larger amplitude can offset faster decay in late-stage forcing.',source:'A larger decaying source can offset a smaller constant source in late-stage memory.'},compare:'Compare',context:(batch,steps)=>`Fixed batch B = ${batch} · ${steps} updates`,reset:'Reset all',baseLR:'Base LR',baseHint:'Scales the entire schedule; batch size and update count stay fixed.',current:'Total loss',forcing:'Forcing F',memoryCurve:'Memory M',reference:'Initial fit',initial:'Initial value',axis:'Log scale',viewGroup:'Loss component',setOne:'Set the tail exponent to 1',zeroMemory:'Memory is zero at every step.',stepAxis:'Step',schedule:'Learning-rate schedule',step:'Step',baseline:'Baseline',source:'Noise source',memory:'Memory',clear:'Clear selection',hint:'Hover or tap to compare values.',chart:'Use the arrow keys to inspect a step and its learning rate. Escape clears the selection.',error:'The parameter explorer could not be loaded. Reload the page to try again.',names:{L_inf:'Loss floor',A_F:'Amplitude',q_F:'Baseline/source decay',A_0:'Constant source',A_1:'Decaying source',c_K:'Memory decay scale',q_K:'Tail exponent'},changed:'6.5B-token fitted parameters and initial base LR restored.',definitions:{compare:'8-1-1 and WSD share the first 80% of training. Cosine decays from the start.',constant:'LR stays at its initial value.',811:'Relative LR: 1 → 0.316 → 0.1, changing at 80% and 90%.',wsd:'LR stays constant until 80%, then falls linearly to 10% of its initial value.',cosine:'LR follows a cosine decay to 10% of its initial value.'}},
-    zh:{pairNotes:{baseline:'幅度和衰减指数同增，可使中后段 forcing 曲线近似重合。',source:'增大衰减源项、减小恒定源项，可使中后段 memory 曲线近似重合。'},compare:'对比',context:(batch,steps)=>`固定 batch B = ${batch} · ${steps} 步`,reset:'全部重置',baseLR:'基准 LR',baseHint:'等比例缩放整条 schedule；batch size 和步数保持不变。',current:'总 loss',forcing:'Forcing F',memoryCurve:'Memory M',reference:'初始拟合',initial:'初始值',axis:'对数坐标',viewGroup:'选择 loss 分量',setOne:'将尾指数设为 1',zeroMemory:'所有训练步的 Memory 均为 0。',stepAxis:'训练步数 Step',schedule:'Learning-rate schedule',step:'步数',baseline:'基线',source:'噪声源',memory:'Memory',clear:'清除选点',hint:'悬停或点选，比较数值。',chart:'左右方向键读取当前步数的曲线值和学习率，Escape 清除选点。',error:'暂时无法加载参数探索图，请刷新页面重试。',names:{L_inf:'Loss floor',A_F:'幅度',q_F:'基线与源项衰减',A_0:'恒定源项',A_1:'衰减源项',c_K:'Memory 衰减尺度',q_K:'尾部指数'},changed:'已恢复 6.5B-token 拟合参数与初始基准 LR。',definitions:{compare:'8-1-1 与 WSD 在前 80% 的训练步重合，Cosine 从起点开始衰减。',constant:'LR 保持初始值。',811:'相对 LR 在 80% 和 90% 处，从 1 降至 0.316，再降至 0.1。',wsd:'前 80% 的 LR 保持不变，之后线性降至初始值的 10%。',cosine:'LR 按 cosine 曲线降至初始值的 10%。'}}
+    en:{pairNotes:{baseline:'A larger amplitude can offset faster decay in late-stage forcing.',source:'A larger decaying source can offset a smaller constant source in late-stage memory.'},compare:'Compare',context:(batch,steps)=>`Fixed batch ${inlineMath('B = '+batch)} · ${steps} updates`,reset:'Reset all',baseLR:'Base LR',baseHint:'Scales the entire schedule; batch size and update count stay fixed.',current:'Total loss',forcing:'Forcing F',memoryCurve:'Memory M',reference:'Initial fit',initial:'Initial value',axis:'Log scale',viewGroup:'Loss component',setOne:'Set the tail exponent to 1',zeroMemory:'Memory is zero at every step.',stepAxis:'Step',schedule:'Learning-rate schedule',step:'Step',baseline:'Baseline',source:'Noise source',memory:'Memory',clear:'Clear selection',hint:'Hover or tap to compare values.',chart:'Use the arrow keys to inspect a step and its learning rate. Escape clears the selection.',error:'The parameter explorer could not be loaded. Reload the page to try again.',names:{L_inf:'Loss floor',A_F:'Amplitude',q_F:'Baseline/source decay',A_0:'Constant source',A_1:'Decaying source',c_K:'Memory decay scale',q_K:'Tail exponent'},changed:'6.5B-token fitted parameters and initial base LR restored.',definitions:{compare:'8-1-1 and WSD share the first 80% of training. Cosine decays from the start.',constant:'LR stays at its initial value.',811:'Relative LR: 1 → 0.316 → 0.1, changing at 80% and 90%.',wsd:'LR stays constant until 80%, then falls linearly to 10% of its initial value.',cosine:'LR follows a cosine decay to 10% of its initial value.'}},
+    zh:{pairNotes:{baseline:'幅度和衰减指数同增，可使中后段 forcing 曲线近似重合。',source:'增大衰减源项、减小恒定源项，可使中后段 memory 曲线近似重合。'},compare:'对比',context:(batch,steps)=>`固定 batch ${inlineMath('B = '+batch)} · ${steps} 步`,reset:'全部重置',baseLR:'基准 LR',baseHint:'等比例缩放整条 schedule；batch size 和步数保持不变。',current:'总 loss',forcing:'Forcing F',memoryCurve:'Memory M',reference:'初始拟合',initial:'初始值',axis:'对数坐标',viewGroup:'选择 loss 分量',setOne:'将尾指数设为 1',zeroMemory:'所有训练步的 Memory 均为 0。',stepAxis:'训练步数 Step',schedule:'Learning-rate schedule',step:'步数',baseline:'基线',source:'噪声源',memory:'Memory',clear:'清除选点',hint:'悬停或点选，比较数值。',chart:'左右方向键读取当前步数的曲线值和学习率，Escape 清除选点。',error:'暂时无法加载参数探索图，请刷新页面重试。',names:{L_inf:'Loss floor',A_F:'幅度',q_F:'基线与源项衰减',A_0:'恒定源项',A_1:'衰减源项',c_K:'Memory 衰减尺度',q_K:'尾部指数'},changed:'已恢复 6.5B-token 拟合参数与初始基准 LR。',definitions:{compare:'8-1-1 与 WSD 在前 80% 的训练步重合，Cosine 从起点开始衰减。',constant:'LR 保持初始值。',811:'相对 LR 在 80% 和 90% 处，从 1 降至 0.316，再降至 0.1。',wsd:'前 80% 的 LR 保持不变，之后线性降至初始值的 10%。',cosine:'LR 按 cosine 曲线降至初始值的 10%。'}}
   };
   const DECAYS=[['811','8-1-1'],['wsd','WSD'],['cosine','Cosine']];
   const SCHEDULES=[['constant','Constant'],...DECAYS];
@@ -14,10 +14,14 @@
     {key:'forcing',label:'forcing',style:'forcing'},
     {key:'memory',label:'memoryCurve',style:'memory'}
   ];
-  const SYMBOLS={L_inf:'L<sub>∞</sub>',A_F:'A<sub>ℱ</sub>',q_F:'q<sub>ℱ</sub>',A_0:'A<sub>0</sub>',A_1:'A<sub>1</sub>',c_K:'c<sub>𝒦</sub>',q_K:'q<sub>𝒦</sub>'};
+  const inlineMath = tex => String.raw`\(${tex}\)`;
+  const SYMBOLS = {
+    L_inf: String.raw`L_\infty`, A_F: String.raw`A_{\mathcal F}`, q_F: String.raw`q_{\mathcal F}`,
+    A_0: 'A_0', A_1: 'A_1', c_K: String.raw`c_{\mathcal K}`, q_K: String.raw`q_{\mathcal K}`
+  };
   const GROUPS=[
-    {key:'baseline',controls:['L_inf'],pair:[['A_F','↑'],['q_F','↑']]},
-    {key:'source',controls:[],pair:[['A_0','↓'],['A_1','↑']]},
+    {key:'baseline',controls:['L_inf'],pair:[['A_F',String.raw`\uparrow`],['q_F',String.raw`\uparrow`]]},
+    {key:'source',controls:[],pair:[['A_0',String.raw`\downarrow`],['A_1',String.raw`\uparrow`]]},
     {key:'memory',controls:['c_K','q_K']}
   ];
   const svgNode=(tag,attrs={},text)=>{const el=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs))el.setAttribute(k,v);if(text!==undefined)el.textContent=text;return el;};
@@ -98,14 +102,14 @@
     const xValues=d.step,n=xValues.length,last=n-1;
     let schedule='compare',changed=false,hover=null,pinned=null,axes=null,overlay=null,frame=0,resizeFrame=0,lastWidth=0,pending=false;
     function renderControl(key,descriptionId){
-      return `<div class="sp-control" data-parameter="${key}"><div class="sp-control-heading"><label for="${id}-${key}"><span class="sp-symbol" aria-hidden="true">${SYMBOLS[key]}</span><span>${c.names[key]}</span></label><output for="${id}-${key}"></output></div><div class="sp-range"><input id="${id}-${key}" type="range" min="0" max="1000" step="1" aria-label="${key}: ${c.names[key]}" aria-describedby="${id}-${key}-initial${descriptionId?' '+descriptionId:''}"><span class="sp-initial-marker" aria-hidden="true"></span><span class="sp-sr" id="${id}-${key}-initial">${c.initial}: ${paramText(key,defaults[key])}</span>${key==='q_K'?`<button class="sp-one" type="button" title="${c.setOne}" aria-label="${c.setOne}">1</button>`:''}</div></div>`;
+      return `<div class="sp-control" data-parameter="${key}"><div class="sp-control-heading"><label for="${id}-${key}"><span class="sp-symbol" aria-hidden="true">${inlineMath(SYMBOLS[key])}</span><span>${c.names[key]}</span></label><output for="${id}-${key}"></output></div><div class="sp-range"><input id="${id}-${key}" type="range" min="0" max="1000" step="1" aria-label="${key}: ${c.names[key]}" aria-describedby="${id}-${key}-initial${descriptionId?' '+descriptionId:''}"><span class="sp-initial-marker" aria-hidden="true"></span><span class="sp-sr" id="${id}-${key}-initial">${c.initial}: ${paramText(key,defaults[key])}</span>${key==='q_K'?`<button class="sp-one" type="button" title="${c.setOne}" aria-label="${c.setOne}">1</button>`:''}</div></div>`;
     }
     function renderGroup({key,controls,pair}){
       const rows=controls.map(key=>renderControl(key)).join('');
       let pairedRows='';
       if(pair){
         const noteId=id+'-'+key+'-pair';
-        const directions=pair.map(([name,arrow])=>`<span>${SYMBOLS[name]} ${arrow}</span>`).join('');
+        const directions=pair.map(([name,arrow])=>`<span>${inlineMath(String.raw`${SYMBOLS[name]}\,${arrow}`)}</span>`).join('');
         pairedRows=`<div class="sp-pair sp-pair-${key}">
           ${pair.map(([name])=>renderControl(name,noteId)).join('')}
           <div class="sp-pair-note"><span class="sp-pair-directions" aria-hidden="true">${directions}</span><span id="${noteId}">${c.pairNotes[key]}</span></div>
@@ -116,9 +120,18 @@
     const scheduleOptions = [['compare',c.compare],...SCHEDULES].map(([key,label]) =>
       `<button type="button" class="figure-option sp-schedule" data-schedule="${key}" aria-pressed="${key===schedule}" aria-controls="${id}-chart">${label}</button>`
     ).join('');
-    const viewOptions = VIEWS.map(v =>
-      `<label class="figure-option sp-view sp-view-${v.style}"><input class="sp-sr" type="radio" name="${id}-view" value="${v.key}" ${v===view?'checked':''} aria-controls="${id}-chart"><span>${c[v.label]}</span></label>`
+    const componentLabel = v => c[v.label].replace(/\b([FM])$/, symbol => inlineMath(symbol));
+    const metricNames = VIEWS.map(v =>
+      `<span data-metric="${v.key}" ${v===view?'':'hidden'}>${componentLabel(v)}</span>`
     ).join('');
+    const eta = inlineMath(String.raw`\eta`);
+    const compareReadings = DECAYS.map(([key,label]) =>
+      `<span data-mode="compare" data-run="${key}" hidden><i class="sp-swatch sp-swatch-${key}" aria-hidden="true"></i>${label} <strong data-reading="${key}-loss"></strong> · ${eta} <span data-reading="${key}-lr"></span></span>`
+    ).join('');
+    const viewOptions = VIEWS.map(v =>
+      `<label class="figure-option sp-view sp-view-${v.style}"><input class="sp-sr" type="radio" name="${id}-view" value="${v.key}" ${v===view?'checked':''} aria-controls="${id}-chart" aria-label="${c[v.label]}"><span>${componentLabel(v)}</span></label>`
+    ).join('');
+    host.dataset.figureMath = '';
     host.innerHTML=`
       <div class="sp-toolbar">
         <div class="sp-filter">
@@ -137,7 +150,7 @@
           <div class="sp-definition"></div>
         </div>
         <div class="sp-base-lr">
-          <label for="${id}-base-lr">${c.baseLR} <span class="sp-symbol" aria-hidden="true">η<sub>0</sub></span></label>
+          <label for="${id}-base-lr">${c.baseLR} <span class="sp-symbol" aria-hidden="true">${inlineMath(String.raw`\eta_0`)}</span></label>
           <div class="sp-range"><input id="${id}-base-lr" type="range" min="0" max="1000" step="1" aria-label="${c.baseLR}" aria-describedby="${id}-base-lr-description"><span class="sp-initial-marker" aria-hidden="true"></span></div>
           <output for="${id}-base-lr"></output><span class="sp-sr" id="${id}-base-lr-description">${c.initial}: ${tickNumber(defaultLR)}. ${c.baseHint}</span>
         </div>
@@ -147,11 +160,26 @@
         <span class="sp-reference-legend" hidden><i aria-hidden="true"></i>${c.reference}</span>
       </div>
       <svg id="${id}-chart" class="sp-chart" role="group" tabindex="0"></svg>
-      <div class="sp-inspection"><div class="sp-readout">${c.hint}</div><button type="button" class="sp-clear" hidden>${c.clear}</button></div>
+      <div class="sp-inspection"><div class="sp-readout">
+        <span data-mode="hint" data-reading="hint">${c.hint}</span>
+        <strong data-mode="compare" hidden><span data-reading="compareStep"></span> · ${metricNames}</strong>
+        ${compareReadings}
+        <span data-mode="single" hidden><strong data-reading="step"></strong> · ${inlineMath('T')} <span data-reading="time"></span> · ${eta} <span data-reading="lr"></span></span>
+        <strong data-mode="single" data-reading="metric" hidden>${metricNames} <span data-reading="current"></span></strong>
+        <span data-mode="reference" hidden>${c.reference} <span data-reading="initial"></span> · ${inlineMath(String.raw`\Delta`)} <span data-reading="delta"></span></span>
+      </div><button type="button" class="sp-clear" hidden>${c.clear}</button></div>
       <div class="sp-controls-note"><i aria-hidden="true"></i>${c.initial}</div>
       <div class="sp-controls">${GROUPS.map(renderGroup).join('')}</div>
       <span class="sp-sr" aria-live="polite" data-announcement></span>`;
     const svg=host.querySelector('.sp-chart'),readout=host.querySelector('.sp-readout'),resetButton=host.querySelector('.sp-reset'),clearButton=host.querySelector('.sp-clear'),announcement=host.querySelector('[data-announcement]'),definition=host.querySelector('.sp-definition'),referenceLegend=host.querySelector('.sp-reference-legend'),scheduleLegend=host.querySelector('.sp-schedule-legend');
+    const readings = Object.fromEntries([...readout.querySelectorAll('[data-reading]')].map(el => [el.dataset.reading,el]));
+    const metricLabels = [...readout.querySelectorAll('[data-metric]')];
+    function displayReadout(mode) {
+      for(const item of readout.children){
+        const referenceVisible = item.dataset.mode==='reference' && mode==='single' && showReference;
+        item.hidden = item.dataset.mode!==mode && !referenceVisible;
+      }
+    }
     const lrControl=host.querySelector('.sp-base-lr'),lrInput=lrControl.querySelector('input'),lrOutput=lrControl.querySelector('output');
     const controls=[...host.querySelectorAll('.sp-control')].map(el=>{
       const key=el.dataset.parameter;
@@ -229,7 +257,7 @@
     function inspectUpdate(announce=false){
       if(!overlay)return;overlay.replaceChildren();for(const key of ['selectedIndex','selectedCurrent','selectedReference','selectedForcing','selectedMemory'])delete svg.dataset[key];
       const i=hover??pinned;clearButton.hidden=pinned===null;
-      if(i===null||i<first||i>=n){readout.textContent=view.key==='memory'&&params.A_0===0&&params.A_1===0?c.zeroMemory:c.hint;return;}
+      if(i===null||i<first||i>=n){displayReadout('hint');readings.hint.textContent=view.key==='memory'&&params.A_0===0&&params.A_1===0?c.zeroMemory:c.hint;return;}
       const px=axes.x(xValues[i]);
       overlay.append(svgNode('line',{x1:px,x2:px,y1:axes.t,y2:axes.b,class:'sp-cursor'}),svgNode('line',{x1:px,x2:px,y1:axes.lt,y2:axes.lb,class:'sp-cursor'}));
       if(showReference&&reference[view.key][i]>0)overlay.append(svgNode('circle',{cx:px,cy:axes.y(reference[view.key][i]),r:3.5,class:'sp-point sp-point-reference'}));
@@ -239,17 +267,32 @@
       }
       svg.dataset.selectedIndex=i;
       const stepLabel=c.step+' '+Math.round(xValues[i]).toLocaleString('en-US');
-      if(schedule==='compare'){
-        readout.innerHTML=`<strong>${stepLabel} · ${c[view.label]}</strong>`+runs.map(({key,label,values})=>
-          `<span data-run="${key}"><i class="sp-swatch sp-swatch-${key}" aria-hidden="true"></i>${label} <strong>${number(values[view.key][i])}</strong> · η ${tickNumber(values.learning_rate[i])}</span>`
-        ).join(' ');
+      const comparing = schedule==='compare';
+      displayReadout(comparing?'compare':'single');
+      let description = stepLabel+' · '+c[view.label];
+      if(comparing){
+        readings.compareStep.textContent=stepLabel;
+        for(const {key,label,values} of runs){
+          const value=number(values[view.key][i]), lr=tickNumber(values.learning_rate[i]);
+          readings[key+'-loss'].textContent=value;
+          readings[key+'-lr'].textContent=lr;
+          if(announce)description+=' '+label+' '+value+' · η '+lr;
+        }
       }else{
         const values=runs[0].values,current=values[view.key][i],initial=reference[view.key][i];
         const difference=current-initial,delta=(difference>=0?'+':'')+number(difference);
-        readout.innerHTML=`<span><strong>${stepLabel}</strong> · T ${number(values.time[i])} · η ${tickNumber(values.learning_rate[i])}</span><strong class="sp-value-${view.style}">${c[view.label]} ${number(current)}</strong>${showReference?`<span>${c.reference} ${number(initial)} · Δ ${delta}</span>`:''}`;
+        readings.step.textContent=stepLabel;
+        readings.time.textContent=number(values.time[i]);
+        readings.lr.textContent=tickNumber(values.learning_rate[i]);
+        readings.current.textContent=number(current);
+        if(showReference){
+          readings.initial.textContent=number(initial);
+          readings.delta.textContent=delta;
+        }
+        if(announce)description=stepLabel+' · T '+readings.time.textContent+' · η '+readings.lr.textContent+' '+c[view.label]+' '+readings.current.textContent+(showReference?' '+c.reference+' '+readings.initial.textContent+' · Δ '+delta:'');
         Object.assign(svg.dataset,{selectedCurrent:current,selectedReference:initial,selectedForcing:values.forcing[i],selectedMemory:values.memory[i]});
       }
-      if(announce)announcement.textContent=readout.textContent;
+      if(announce)announcement.textContent=description;
     }
     function select(event){if(!axes)return null;const rect=svg.getBoundingClientRect(),px=(event.clientX-rect.left)*axes.w/rect.width,py=(event.clientY-rect.top)*axes.h/rect.height;if(px<axes.l||px>axes.r||py<axes.t||py>axes.lb)return null;const frac=(px-axes.l)/(axes.r-axes.l),v=axes.xmin+frac*(axes.xmax-axes.xmin);return clamp(nearest(xValues,v),first,last);}
     function clear(){hover=null;pinned=null;announcement.textContent='';inspectUpdate();}
@@ -264,6 +307,8 @@
       referenceLegend.hidden=!showReference;
       scheduleLegend.hidden=!comparing;
       host.dataset.component=view.style;
+      for(const label of metricLabels)label.hidden=label.dataset.metric!==view.key;
+      readings.metric.className='sp-value-'+view.style;
       svg.setAttribute('aria-label',c[view.label]+'. '+runs.map(run=>run.label).join(', ')+'. '+c.chart);
       const domainCurves=[];
       for(const run of runs){
@@ -343,7 +388,8 @@
     svg.addEventListener('click',event=>{const i=select(event);if(i===null)return;pinned=pinned===i?null:i;hover=null;inspectUpdate(true);});
     svg.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();clear();return;}if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const i=hover??pinned??first,step=event.shiftKey?10:1;pinned=event.key==='Home'?first:event.key==='End'?last:clamp(i+(event.key==='ArrowLeft'?-step:step),first,last);hover=null;inspectUpdate(true);});
     new ResizeObserver(()=>{const width=host.clientWidth;if(Math.abs(width-lastWidth)<1)return;lastWidth=width;cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(draw);}).observe(host);
-    updateControls();compute();root.classList.add('is-ready');document.dispatchEvent(new Event('research-figure-ready'));
+    updateControls();compute();root.classList.add('is-ready');
+    document.dispatchEvent(new Event('research-figure-ready'));
   }
   document.querySelectorAll('[data-surrogate-parameters]').forEach(root=>mount(root).catch(error=>{const p=document.createElement('p');p.className='sp-error';p.textContent=COPY[root.dataset.lang==='zh'?'zh':'en'].error;root.querySelector('.surrogate-parameters__mount').replaceChildren(p);console.warn('Surrogate parameter explorer unavailable',error);}));
 })();

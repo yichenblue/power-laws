@@ -8,12 +8,12 @@
     zh:{choose:'选择构造',hint:'悬停对照同一时刻的值，也可使用方向键。',swipe:'横向滑动查看三张图。',seeds:'SGD ·',runs:'次运行中位数',band:'阴影：中间 50% 的运行。',note:'Memory 指单次注入的响应。',dataSpectrum:'数据谱',targetSpectrum:'目标能量',mode:'方向 j',spectrumNote:'前 128 个方向，首项归一为 1；双对数坐标。',zeroNote:'零值单独标出。',spectrumAria:'可用方向键对照两张谱图中的同一方向。'}
   };
   const CASES={
-    polynomial_canonical:{en:['Power-law baseline','Power-law spectrum and target give a loss close to T⁻¹⁄² before the finite-width cutoff.'],zh:['幂律基准','谱与目标都呈幂律，loss 在有限宽度截断前接近 T⁻¹⁄²。'],formula:'λⱼ = j<sup>−0.8</sup> &nbsp; |θⱼ★|² ∝ j<sup>−0.6</sup>',q:[.5,.75,.5]},
-    polynomial_sparse_target:{en:['Sparse target','The target is nonzero only at square-numbered coordinates, with compensating weights. Its cumulative mass keeps the baseline power law.'],zh:['稀疏目标','目标仅在平方数编号的方向上非零，并补偿相应权重。累计谱权重仍保留基准幂律。'],formula:'λⱼ = j<sup>−0.8</sup> &nbsp; |θⱼ★|² ∝ j<sup>−0.6</sup>cⱼ &nbsp; c<sub>k²</sub> = 2k−1; cⱼ = 0 otherwise',q:[.5,.75,.5]},
-    stretched_exponential:{en:['Stretched spectrum','The spectrum is not a power law. Loss nevertheless follows a power law with a logarithmic correction: T⁻¹(log T)⁻².'],zh:['拉伸指数谱','特征值不呈幂律，但 loss 仍具有带对数修正的幂律形式：T⁻¹(log T)⁻²。'],formula:'λⱼ = e<sup>1−√j</sup> &nbsp; |θⱼ★|² ∝ j<sup>−3/2</sup>',q:[1,2,1]},
-    geometric_spectrum:{en:['Geometric spectrum','Widely spaced eigenvalues produce an overall T⁻⁷⁄⁴ decay with repeating variation in log time, rather than a pure-power asymptotic.'],zh:['等比间隔谱','特征值按等比间隔排列，整体衰减约为 T⁻⁷⁄⁴，但叠加随对数时间重复的起伏，不能渐近为常数倍纯幂律。'],formula:'λⱼ = e<sup>−1.4(j−1)</sup> &nbsp; |θⱼ★|² ∝ λⱼ<sup>0.75</sup>',q:[1.75,2,1.75]},
-    polynomial_rapid_target:{en:['Rapid target','Forcing falls faster than any power because slow directions carry little target energy. SGD loss still develops a T⁻³⁄⁴ memory tail.'],zh:['快速衰减目标','慢方向上的目标能量很少，使 forcing 比任何幂律都衰减得快；SGD loss 随后仍出现 T⁻³⁄⁴ 的 memory 尾部。'],formula:'λⱼ = j<sup>−0.8</sup> &nbsp; |θⱼ★|² ∝ e<sup>−j</sup>',q:[null,.75,.75]},
-    spectral_gap:{en:['Spectral gap','A positive spectral gap removes arbitrarily slow modes. This clean-label, zero-floor example shows exponential loss decay.'],zh:['谱间隙','正特征值与零之间存在间隙，不再有任意缓慢的方向。这个 clean-label、零 loss floor 的例子呈指数衰减。'],formula:'λⱼ = 10<sup>−(j−1)/63</sup>, 1 ≤ j ≤ 64 &nbsp; |θⱼ★|² ∝ j<sup>−1</sup>; λⱼ = |θⱼ★|² = 0, j > 64',q:[null,null,null]}
+    polynomial_canonical:{en:['Power-law baseline',String.raw`Power-law spectrum and target give a loss close to \(T^{-1/2}\) before the finite-width cutoff.`],zh:['幂律基准',String.raw`谱与目标都呈幂律，loss 在有限宽度截断前接近 \(T^{-1/2}\)。`],formula:String.raw`\(\lambda_j=j^{-0.8}\), \(\lvert\theta_j^\star\rvert^2\propto j^{-0.6}\)`,q:[.5,.75,.5]},
+    polynomial_sparse_target:{en:['Sparse target','The target is nonzero only at square-numbered coordinates, with compensating weights. Its cumulative mass keeps the baseline power law.'],zh:['稀疏目标','目标仅在平方数编号的方向上非零，并补偿相应权重。累计谱权重仍保留基准幂律。'],formula:String.raw`\(\lambda_j=j^{-0.8}\), \(\lvert\theta_j^\star\rvert^2\propto j^{-0.6}c_j\), \(c_{k^2}=2k-1\), \(c_j=0\) otherwise`,q:[.5,.75,.5]},
+    stretched_exponential:{en:['Stretched spectrum',String.raw`The spectrum is not a power law. Loss nevertheless follows a power law with a logarithmic correction: \(T^{-1}(\log T)^{-2}\).`],zh:['拉伸指数谱',String.raw`特征值不呈幂律，但 loss 仍具有带对数修正的幂律形式：\(T^{-1}(\log T)^{-2}\)。`],formula:String.raw`\(\lambda_j=e^{1-\sqrt{j}}\), \(\lvert\theta_j^\star\rvert^2\propto j^{-3/2}\)`,q:[1,2,1]},
+    geometric_spectrum:{en:['Geometric spectrum',String.raw`Widely spaced eigenvalues produce an overall \(T^{-7/4}\) decay with repeating variation in log time, rather than a pure-power asymptotic.`],zh:['等比间隔谱',String.raw`特征值按等比间隔排列，整体衰减约为 \(T^{-7/4}\)，但叠加随对数时间重复的起伏，不能渐近为常数倍纯幂律。`],formula:String.raw`\(\lambda_j=e^{-1.4(j-1)}\), \(\lvert\theta_j^\star\rvert^2\propto\lambda_j^{0.75}\)`,q:[1.75,2,1.75]},
+    polynomial_rapid_target:{en:['Rapid target',String.raw`Forcing falls faster than any power because slow directions carry little target energy. SGD loss still develops a \(T^{-3/4}\) memory tail.`],zh:['快速衰减目标',String.raw`慢方向上的目标能量很少，使 forcing 比任何幂律都衰减得快；SGD loss 随后仍出现 \(T^{-3/4}\) 的 memory 尾部。`],formula:String.raw`\(\lambda_j=j^{-0.8}\), \(\lvert\theta_j^\star\rvert^2\propto e^{-j}\)`,q:[null,.75,.75]},
+    spectral_gap:{en:['Spectral gap','A positive spectral gap removes arbitrarily slow modes. This clean-label, zero-floor example shows exponential loss decay.'],zh:['谱间隙','正特征值与零之间存在间隙，不再有任意缓慢的方向。这个 clean-label、零 loss floor 的例子呈指数衰减。'],formula:String.raw`\(\lambda_j=10^{-(j-1)/63}\), \(\lvert\theta_j^\star\rvert^2\propto j^{-1}\) \((1\le j\le64)\); \(\lambda_j=\lvert\theta_j^\star\rvert^2=0\) \((j>64)\)`,q:[null,null,null]}
   };
   const sup=s=>String(s).replace(/[-0-9]/g,x=>({'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'}[x]));
   const powLabel=q=>({'.5':'T⁻¹⁄²','0.5':'T⁻¹⁄²','0.75':'T⁻³⁄⁴','1':'T⁻¹','1.75':'T⁻⁷⁄⁴','2':'T⁻²'}[q]);
@@ -28,21 +28,47 @@
     const lang=root.dataset.lang==='zh'?'zh':'en',c=C[lang],host=root.querySelector('.spectral-examples__interactive'),id='se-'+(++serial);
     const response=await fetch(root.dataset.src);if(!response.ok)throw new Error('Spectral example data unavailable');
     const d=await response.json();let chosen=d.cases[0],variant=chosen.variants.find(v=>v.id===chosen.defaultVariant)||chosen.variants.at(-1),hover=null,charts=[],spectrumHover=null,spectrumCharts=[],frame=0;
-    host.innerHTML=`<div class="se-selection">
+    host.innerHTML=String.raw`<div class="se-selection">
       <span class="se-selection-label" id="${id}-choose">${c.choose}</span>
       <div class="se-cases figure-options" role="group" aria-labelledby="${id}-choose">${d.cases.map(v=>`<button class="se-case figure-option" type="button" data-case="${v.id}" aria-pressed="false">${CASES[v.id][lang][0]}</button>`).join('')}</div>
-      <div class="se-description" aria-live="polite"></div>
-      <div class="se-config"><div class="se-formula"></div><div class="se-parameters"></div></div>
+      <div class="se-description" aria-live="polite">${d.cases.map(v=>`<div data-case-copy="${v.id}"${chosen.id===v.id?'':' hidden'}>${CASES[v.id][lang][1]}</div>`).join('')}</div>
+      <div class="se-config">
+        <div class="se-formula">${d.cases.map(v=>`<span data-case-copy="${v.id}"${chosen.id===v.id?'':' hidden'}>${CASES[v.id].formula.replace('otherwise',lang==='zh'?'（其他方向）':'otherwise')}</span>`).join('')}</div>
+        <div class="se-parameters">\(\eta=\) <data data-number="eta"></data> · \(B=\) <data data-number="batch"></data> · \(d=\) <data data-number="width"></data></div>
+      </div>
     </div>
-    <div class="se-spectra">${[c.dataSpectrum,c.targetSpectrum].map((title,i)=>`<section class="se-spectrum-panel"><div class="se-spectrum-heading"><h4>${title}</h4><span class="${i?'rt-forcing':'rt-memory'}">${i?'|θⱼ★|²':'λⱼ'}</span></div><svg class="rt-chart se-spectrum-chart" data-spectrum="${i}" role="img" tabindex="0"></svg></section>`).join('')}</div>
-    <div class="se-spectrum-readout" aria-live="polite"></div>
-    <div class="se-strip"><div class="rt-panels">${['Forcing','Memory','Loss'].map((title,i)=>`<section class="rt-panel"><div class="rt-heading"><h4>${title}</h4></div><svg class="rt-chart" data-panel="${i}" role="img" tabindex="0"></svg><div class="rt-legend">${i<2?`<span class="rt-key ${i?'rt-memory':'rt-forcing'}"><i></i><span>${i?'k(T)':'F(T)'}</span></span><span class="rt-key ${i?'rt-mass-memory':'rt-mass-forcing'}"><i></i><span>ν<sup>${i?'𝓚':'𝓕'}</sup>((0,T<sup>−1</sup>])</span></span>`:'<span class="rt-key rt-loss"><i></i><span class="se-loss-label"></span></span><span class="se-band-label"></span>'}</div></section>`).join('')}</div></div>
-    <div class="se-footnotes"><div class="se-readout" aria-live="polite"></div><div class="se-note"></div></div>`;
-    const svgs=[...host.querySelectorAll('.se-strip svg')],spectrumSvgs=[...host.querySelectorAll('.se-spectrum-chart')],read=host.querySelector('.se-readout');
+    <div class="se-spectra">${[c.dataSpectrum,c.targetSpectrum].map((title,i)=>`<section class="se-spectrum-panel"><div class="se-spectrum-heading"><h4>${title}</h4><span class="${i?'rt-forcing':'rt-memory'}">${i?String.raw`\(\lvert\theta_j^\star\rvert^2\)`:String.raw`\(\lambda_j\)`}</span></div><svg class="rt-chart se-spectrum-chart" data-spectrum="${i}" role="img" tabindex="0"></svg></section>`).join('')}</div>
+    <div class="se-spectrum-readout" aria-live="polite">
+      <div data-mode-hint>${c.spectrumNote.replace('j = 1',String.raw`\(j=1\)`)} <span data-zero-note>${c.zeroNote}</span></div>
+      <div data-mode-values hidden>
+        <span>\(j=\) <strong data-number="mode"></strong></span>
+        <span class="rt-memory">\(\lambda_j/\lambda_1=\) <strong data-number="eigenvalue"></strong></span>
+        <span class="rt-forcing">\(\lvert\theta_j^\star\rvert^2/\lvert\theta_1^\star\rvert^2=\) <strong data-number="energy"></strong></span>
+      </div>
+    </div>
+    <div class="se-strip"><div class="rt-panels">${['Forcing','Memory','Loss'].map((title,i)=>`<section class="rt-panel"><div class="rt-heading"><h4>${title}</h4></div><svg class="rt-chart" data-panel="${i}" role="img" tabindex="0"></svg><div class="rt-legend">${i<2?`<span class="rt-key ${i?'rt-memory':'rt-forcing'}"><i></i><span>${i?String.raw`\(k(T)\)`:String.raw`\(F(T)\)`}</span></span><span class="rt-key ${i?'rt-mass-memory':'rt-mass-forcing'}"><i></i><span>${String.raw`\(\nu^{\mathcal ${i?'K':'F'}}((0,T^{-1}])\)`}</span></span>`:'<span class="rt-key rt-loss"><i></i><span class="se-loss-label"></span></span><span class="se-band-label"></span>'}</div></section>`).join('')}</div></div>
+    <div class="se-footnotes">
+      <div class="se-readout" aria-live="polite">
+        <div data-curve-hint></div>
+        <div data-curve-values hidden>
+          <span><strong>\(T\) <data data-number="time"></data></strong></span>
+          <span>\(F\) <data data-number="forcing"></data> · \(\nu^{\mathcal F}\) <data data-number="massF"></data></span>
+          <span>\(k\) <data data-number="kernel"></data> · \(\nu^{\mathcal K}\) <data data-number="massK"></data></span>
+          <span>\(R\) <data data-number="loss"></data></span>
+        </div>
+      </div>
+      <div class="se-note">${c.note}</div>
+    </div>`;
+    // Each TeX label stays mounted. Inspection and resizing only change the numeric text.
+    const numbers=Object.fromEntries([...host.querySelectorAll('[data-number]')].map(node=>[node.dataset.number,node]));
+    const modeHint=host.querySelector('[data-mode-hint]'),modeValues=host.querySelector('[data-mode-values]');
+    const curveHint=host.querySelector('[data-curve-hint]'),curveValues=host.querySelector('[data-curve-values]');
+    const svgs=[...host.querySelectorAll('.se-strip svg')],spectrumSvgs=[...host.querySelectorAll('.se-spectrum-chart')];
     host.hidden=false;root.classList.add('is-ready');
     // Plot literal construction coordinates, separately from cumulative spectral mass.
     function renderSpectra(){
       const data=chosen.spectrum,modes=data.mode,zerosPresent=data.targetEnergy.includes(0)||data.eigenvalue.includes(0);
+      host.querySelector('[data-zero-note]').hidden=!zerosPresent;
       spectrumCharts=spectrumSvgs.map((svg,i)=>{
         const values=i?data.targetEnergy:data.eigenvalue,positive=values.filter(v=>v>0),hasZeros=values.includes(0);
         const w=Math.max(240,svg.clientWidth),h=188,l=44,r=w-10,top=14,b=hasZeros?132:150,zeroY=151,axisY=158;
@@ -76,7 +102,7 @@
           const k=data.inactiveAfter;plot.append(make('line',{x1:x(k+.5),x2:x(k+.5),y1:top,y2:zeroY,class:'rt-cursor'}));
           svg.append(make('text',{x:x(k)-7,y:top+13,'text-anchor':'end',class:'se-gap-label'},'j > '+k+': 0'));
         }
-        return{svg,values,modes,w,l,r,top,b,x,y,xMin,xSpan,cursor,zerosPresent,color};
+        return{svg,values,modes,w,l,r,top,b,x,y,xMin,xSpan,cursor,color};
       });
       renderSpectrumHover();
     }
@@ -86,10 +112,13 @@
         const j=spectrumHover,x=a.x(a.modes[j]),y=a.y(a.values[j]);
         a.cursor.append(make('line',{x1:x,x2:x,y1:a.top,y2:158,class:'rt-cursor'}),make('circle',{cx:x,cy:y,r:4,class:'rt-point '+a.color}));
       }
-      const output=host.querySelector('.se-spectrum-readout');
-      if(spectrumHover===null){output.textContent=c.spectrumNote+(spectrumCharts.some(a=>a.zerosPresent)?' '+c.zeroNote:'');return;}
+      modeHint.hidden=spectrumHover!==null;
+      modeValues.hidden=spectrumHover===null;
+      if(spectrumHover===null)return;
       const data=chosen.spectrum,j=spectrumHover;
-      output.innerHTML=`<span>j = <strong>${data.mode[j]}</strong></span><span class="rt-memory">λⱼ / λ₁ = <strong>${fmt(data.eigenvalue[j])}</strong></span><span class="rt-forcing">|θⱼ★|² / |θ₁★|² = <strong>${fmt(data.targetEnergy[j])}</strong></span>`;
+      numbers.mode.textContent=data.mode[j];
+      numbers.eigenvalue.textContent=fmt(data.eigenvalue[j]);
+      numbers.energy.textContent=fmt(data.targetEnergy[j]);
     }
     function reference(i,t){let q=CASES[chosen.id].q[i];if(q===null)return null;if(chosen.id==='stretched_exponential')return t**(-q)*Math.log(Math.max(t,1.001))**(i===1?1:-2);return t**(-q);}
     function axes(svg,i,series){
@@ -113,8 +142,12 @@
     function path(a,time,values,step=false){let p='',active=false;for(let j=0;j<time.length;j++){let t=time[j],v=values[j];if(t<a.xmin||t>a.xmax||!Number.isFinite(v)){active=false;continue;}let x=a.x(t),y=a.y(Math.max(v,a.ymin*1e-4));if(!active){p+=`M${x},${y}`;active=true;}else p+=step?`H${x}V${y}`:`L${x},${y}`;}return p;}
     function render(){
       const info=CASES[chosen.id];host.querySelectorAll('[data-case]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.case===chosen.id)));
-      host.querySelector('.se-description').textContent=info[lang][1];host.querySelector('.se-formula').innerHTML=info.formula.replace('otherwise',lang==='zh'?'（其他方向）':'otherwise');
-      host.querySelector('.se-parameters').textContent=`η = ${variant.eta} · B = ${variant.batch} · d = ${variant.width.toLocaleString()}`;
+      host.querySelectorAll('[data-case-copy]').forEach(node=>{node.hidden=node.dataset.caseCopy!==chosen.id;});
+      numbers.eta.textContent=variant.eta;
+      numbers.batch.textContent=variant.batch;
+      numbers.width.textContent=variant.width.toLocaleString();
+      const strip=host.querySelector('.se-strip');
+      curveHint.textContent=(strip.scrollWidth>strip.clientWidth+1?c.swipe:'')+c.hint;
       host.querySelector('.se-loss-label').textContent=`${c.seeds} ${variant.seedCount} ${c.runs}`;
       host.querySelector('.se-band-label').textContent=c.band;
       renderSpectra();
@@ -134,14 +167,20 @@
             a.svg.append(make('text',{x:Math.min(a.r-3,Math.max(a.l+65,lx+35)),y:Math.max(a.top+14,Math.min(a.b-12,ly)),'text-anchor':'end',class:'se-reference'},label));
         }
       });
-      host.querySelector('.se-note').textContent=c.note;
       root.dataset.case=chosen.id;root.dataset.variant=variant.id;root.dataset.view='original';renderHover();
     }
     function renderHover(){
       for(let a of charts){a.cursor.replaceChildren();if(hover===null||hover<a.xmin||hover>a.xmax)continue;let x=a.x(hover);a.cursor.append(make('line',{x1:x,x2:x,y1:a.top,y2:a.b,class:'rt-cursor'}));for(let s of a.series){let j=s.step?before(s.time,hover):near(s.time,hover),v=s.values[j];if(v>=a.ymin&&v<=a.ymax)a.cursor.append(make('circle',{cx:x,cy:a.y(v),r:3.3,class:'se-marker'}));}}
-      if(hover===null){read.textContent=(host.querySelector('.se-strip').scrollWidth>host.querySelector('.se-strip').clientWidth+1?c.swipe:'')+c.hint;return;}
+      curveHint.hidden=hover!==null;
+      curveValues.hidden=hover===null;
+      if(hover===null)return;
       const j=near(variant.time,hover),r=near(variant.loss.time,hover),m=before(variant.massTime,hover);
-      read.innerHTML=`<span><strong>T ${fmt(hover)}</strong></span><span>F ${fmt(variant.forcing[j])} · ν<sup>𝓕</sup> ${fmt(variant.massForcing[m])}</span><span>k ${fmt(variant.kernel[j])} · ν<sup>𝓚</sup> ${fmt(variant.massKernel[m])}</span><span>R ${fmt(variant.loss.median[r])}</span>`;
+      numbers.time.textContent=fmt(hover);
+      numbers.forcing.textContent=fmt(variant.forcing[j]);
+      numbers.massF.textContent=fmt(variant.massForcing[m]);
+      numbers.kernel.textContent=fmt(variant.kernel[j]);
+      numbers.massK.textContent=fmt(variant.massKernel[m]);
+      numbers.loss.textContent=fmt(variant.loss.median[r]);
     }
     host.querySelectorAll('[data-case]').forEach(b=>b.addEventListener('click',()=>{chosen=d.cases.find(v=>v.id===b.dataset.case);variant=chosen.variants.find(v=>v.id===chosen.defaultVariant)||chosen.variants.at(-1);hover=null;spectrumHover=null;render();}));
     svgs.forEach((svg,i)=>{
@@ -156,7 +195,9 @@
       svg.addEventListener('keydown',e=>{if(e.key==='Escape'){spectrumHover=null;renderSpectrumHover();return;}if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const last=chosen.spectrum.mode.length-1;spectrumHover=e.key==='Home'?0:e.key==='End'?last:Math.max(0,Math.min(last,(spectrumHover??0)+(e.key==='ArrowRight'?1:-1)));renderSpectrumHover();});
     });
     new ResizeObserver(()=>{if(frame)cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{frame=0;if(root.clientWidth)render();});}).observe(root);
-    render();document.dispatchEvent(new Event('research-figure-ready'));
+    render();
+    host.setAttribute('data-figure-math','');
+    document.dispatchEvent(new Event('research-figure-ready'));
   }
   document.querySelectorAll('[data-spectral-examples]').forEach(root=>{
     let started=false;const details=root.closest('details');
