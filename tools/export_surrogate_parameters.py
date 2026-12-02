@@ -57,7 +57,7 @@ def export() -> dict:
     ]
     assert all(p['min'] <= p['default'] <= p['max'] for p in params)
     horizon = float(provenance['updates'])
-    display_start = 1000
+    display_start = 20_000
     peak = provenance['peak_learning_rate']
     final = peak / 10
     first_drop, second_drop = .8 * horizon, .9 * horizon
