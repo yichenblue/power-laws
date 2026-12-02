@@ -36,6 +36,10 @@
     "opening.1uh4kfk.1": {
       "source": "训练一边消除已有误差，一边通过随机梯度引入新的扰动。当前 loss 同时包含尚未学会的信号和过去扰动留下的影响。学习率与 batch size 会改变两者之间的平衡。",
       "text": "上图展示了这样的尝试，它背后的出发点并不复杂：训练一边消除已有误差，一边通过随机梯度引入新的扰动。当前 loss 同时包含尚未学会的信号和过去扰动留下的影响。学习率与 batch size 会改变两者之间的平衡。"
+    },
+    "where-power-law-decay-comes-from.1i5c7ja.1": {
+      "source": "无法识别机制，会给预测后续 loss 带来更严重的问题。当学习率和 batch size 都固定时，只要训练仍处于同一幂律区间，就可以用拟合出的指数，从已有的 loss 曲线预测后续的 loss。但如果学习率或 batch size 随训练变化，就必须识别是哪种机制在主导 loss。比如，降低学习率对累积 memory 的影响远大于对 forcing 的影响。以内在时间衡量，只要 forcing 仍主导 loss，改变 schedule 就不会改变 loss 的幂律指数。而当累积 memory 主导 loss 时，不同的 schedule 可以产生截然不同的幂律指数。我们会在后文具体讨论这种影响。",
+      "text": "而不识别机制会带来更严重的问题：当学习率和 batch size 都固定时，只拟合幂律指数没有问题，拟合出的幂律指数也足以预测接下来的 loss，但如果学习率或 batch size 随训练变化，就必须识别是哪种机制在主导 loss。因为调整schedule（比如降低learning rate），对 memory 的影响要显著大于对 forcing 的影响。当 loss 由 forcing 主导时，schedule 不会对 loss 的幂律指数产生影响，先前拟合出的幂律指数依然有效；而当 loss 由 memory 主导时，不同的 schedule 会带来完全不同的幂律指数，先前拟合出的幂律指数完全失效。我们将在后文讨论 schedule 对 loss 幂律的这种影响。\n"
     }
   }
 }
