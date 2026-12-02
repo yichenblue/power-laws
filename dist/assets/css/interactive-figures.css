@@ -128,10 +128,6 @@
 .research-interactive-figure [data-color-scale] {min-width:0;flex:1;}
 .research-interactive-figure .spectral-response__colorbar {margin:0;}
 .research-interactive-figure .spectral-response__colorbar text {font-size:12px;}
-.research-interactive-figure .spectral-response__ledger {padding:8px 0 0;border:0;}
-.research-interactive-figure .spectral-response__readout {font-size:13px;}
-.research-interactive-figure .spectral-response__stack {height:10px;}
-.research-interactive-figure .spectral-response__band-info {font-size:12px;margin-top:6px;}
 .research-article .page__content .research-interactive-figure > .spectral-response__insight {min-height:0;}
 .research-article .page__content .research-interactive-figure .spectral-response__formula {margin-top:12px;}
 .research-interactive-figure .spectral-response__formula summary {min-height:32px;display:list-item;}

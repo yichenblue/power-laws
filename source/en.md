@@ -461,7 +461,7 @@ Consider the existing error before introducing any new noise. In a quadratic los
   <figcaption><strong>Figure 2. The same step size removes a larger fraction of error in the steeper direction.</strong> <span class="curvature-landscape__interactive-note">Thick colored paths show completed updates; open circles mark the starting points.</span></figcaption>
 </figure>
 
-Write \\(\lambda\\) for a direction's curvature and \\(T_t=\sum_{s<t}\eta_s\\) for **intrinsic time**, the learning rate accumulated over the updates. A small full-gradient step multiplies the error by \\(1-\eta_t\lambda\\), so by time \\(T\\) its squared error has decayed approximately as \\(\exp(-2\lambda T)\\). In Figure 2, advance both directions through the same updates and watch how much error remains in each.
+Write \\(\lambda\\) for a direction's curvature and \\(T_t=\sum_{s<t}\eta_s\\) for **intrinsic time**, the learning rate accumulated over the updates. A small full-gradient step multiplies the error by \\(1-\eta_t\lambda\\), so by time \\(T\\) its squared error has decayed approximately as \\(\exp(-2\lambda T)\\). Lei Wu and coauthors use the same exponential factor to describe how quickly each eigendirection is learned in their FSL analysis ([Li et al., 2025, Eq. (30)](https://proceedings.neurips.cc/paper_files/paper/2025/file/92abec9d3f278c648dfe99c8b8f35954-Paper-Conference.pdf#page=31)). In Figure 2, advance both directions through the same updates and watch how much error remains in each.
 
 <details markdown="1">
 <summary><strong>Derivation: how curvature sets error-decay rates</strong></summary>
@@ -551,8 +551,6 @@ The eigenvalues set the decay speeds, while the initial error in each direction 
 At intrinsic time \\(T\\), directions with \\(\lambda\gg 1/T\\) have lost most of their initial error, while directions with \\(\lambda\lesssim1/T\\) still contribute. The threshold moves toward zero with training. How much weight remains in directions below it? If the cumulative weight below a small eigenvalue \\(x\\) is proportional to \\(x^q\\), the response left at time \\(T\\) scales as \\(T^{-q}\\). Many exponential decays can therefore add up to a power law.
 
 For forcing, the weight of a slow direction is the energy the target places there. For the response to a single noise injection, the relevant spectral weight in our model is the squared eigenvalue. A direction that carries almost no initial signal can still carry error from a stochastic update.
-
-Follow the 32 groups through intrinsic time, or select the eight-direction example to trace one direction over 20 updates.
 
 <figure id="spectral-response-explorer" class="spectral-response research-interactive-figure" data-spectral-response data-src="./assets/data/spectral-response.json?v=20261202-eight-directions" data-lang="en">
   <img class="spectral-response__fallback" src="./assets/images/spectral-response-static.svg?v=20261202-spectral-views" alt="32 color-coded groups of spectral contributions add up to the single-injection memory response, with their remaining weights shown at T = 10." loading="lazy" decoding="async">

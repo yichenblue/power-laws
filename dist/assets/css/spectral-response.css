@@ -13,6 +13,7 @@
 .spectral-response__plots {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:1.35rem;}
 .spectral-response__panel {min-width:0;}
 .research-article .page__content .spectral-response__panel h4 {font:600 16px/1.4 var(--research-sans);margin:0 0 .6rem;letter-spacing:0;min-height:1.4em;}
+.spectral-response__sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
 .spectral-response__chart {display:block;width:100%;height:auto;overflow:visible;}
 .spectral-response__chart text {fill:var(--research-muted);font:16px var(--research-sans);}
 .spectral-response__chart .spectral-axis-label {fill:var(--research-ink);}
@@ -41,11 +42,6 @@
 .spectral-response__time label,.spectral-response__time output {font:500 15px/1.4 var(--research-sans);white-space:nowrap;}
 .spectral-response__time input {width:100%;min-width:70px;height:24px;margin:0;accent-color:var(--spectral-selected);cursor:pointer;}
 .spectral-response__time output {color:var(--spectral-selected);min-width:44px;text-align:right;font-variant-numeric:tabular-nums;}
-.spectral-response__ledger {padding:12px 0;border-bottom:1px solid var(--research-rule);}
-.spectral-response__readout {display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font:500 14px/1.5 var(--research-sans);}
-.spectral-response__normalization {font:400 12px/1.5 var(--research-sans);color:var(--research-muted);}
-.spectral-response__readout strong {font-weight:600;font-variant-numeric:tabular-nums;}
-.spectral-response__band-info {display:flex;flex-wrap:wrap;gap:2px 16px;font:13px/1.5 var(--research-sans);font-variant-numeric:tabular-nums;color:var(--research-muted);margin-top:8px;min-height:1.5em;}
 .research-article .page__content .spectral-response__insight {margin:.75rem 0 0;min-height:3.1em;font:15px/1.55 var(--research-sans);color:var(--research-ink);}
 .spectral-response__fallback {display:block;}
 .spectral-response.is-ready>.spectral-response__fallback {display:none;}
@@ -63,9 +59,6 @@
 .spectral-response__colorbar {display:block;width:100%;height:auto;margin-top:4px;overflow:visible;}
 .spectral-response__colorbar text {fill:var(--research-muted);font:13px var(--research-sans);}
 .spectral-response__colorbar line {stroke:var(--research-muted);stroke-width:1;}
-.spectral-response__stack {display:flex;width:100%;height:15px;margin:8px 0 0;border-radius:2px;background:var(--research-wash);}
-.spectral-response__stack > span {flex-grow:0;flex-shrink:0;min-width:0;cursor:crosshair;position:relative;}
-.spectral-response__stack > span.is-highlighted {outline:2px solid var(--research-heading);outline-offset:1px;z-index:1;}
 
 /* The response choice and its time coordinate precede the two linked plots. */
 .spectral-response.research-interactive-figure .spectral-response__toolbar {
@@ -97,11 +90,6 @@
 .spectral-response .spectral-response__time label {grid-area:label;}
 .spectral-response .spectral-response__time output {grid-area:value;}
 .spectral-response .spectral-response__time input {grid-area:track; min-height:34px; min-width:0;}
-.spectral-response.research-interactive-figure .spectral-response__ledger {
-  margin-top:10px;
-  padding-top:12px;
-  border-top:1px solid var(--research-rule);
-}
 @container (max-width:620px) {
   .spectral-response.research-interactive-figure .spectral-response__toolbar {
     grid-template-columns:minmax(0,1fr);

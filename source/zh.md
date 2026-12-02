@@ -435,7 +435,7 @@ $$
   <figcaption><strong>图 2. 相同步长下，较陡的方向每次消除更大比例的误差。</strong><span class="curvature-landscape__interactive-note">粗彩线表示已走过的轨迹，空心圆表示起点。</span></figcaption>
 </figure>
 
-将一个方向的曲率记为 \\(\lambda\\)，并把学习率累加成 intrinsic time（内在时间）\\(T=\sum_{s<t}\eta_s\\)。这一方向的平方误差，在小步长近似下按 \\(e^{-2\lambda T}\\) 衰减。于是，在时刻 \\(T\\)，\\(\lambda\\) 远大于 \\(1/T\\) 的方向大多已经学会，\\(\lambda\\) 小于或接近 \\(1/T\\) 的方向仍有误差留下。
+将一个方向的曲率记为 \\(\lambda\\)，并把学习率累加成 intrinsic time（内在时间）\\(T=\sum_{s<t}\eta_s\\)。这一方向的平方误差，在小步长近似下按 \\(e^{-2\lambda T}\\) 衰减。于是，在时刻 \\(T\\)，\\(\lambda\\) 远大于 \\(1/T\\) 的方向大多已经学会，\\(\lambda\\) 小于或接近 \\(1/T\\) 的方向仍有误差留下。Lei Wu 与合作者的 FSL 论文也用这一指数衰减因子刻画了不同特征方向的学习速度（[Li et al., 2025，式 (30)](https://proceedings.neurips.cc/paper_files/paper/2025/file/92abec9d3f278c648dfe99c8b8f35954-Paper-Conference.pdf#page=31)）。
 
 这给出了一个移动的谱阈值：训练越久，剩余 loss 越取决于更小特征值的方向。粗略地说，我们只需问，阈值 \\(1/T\\) 以下还有多少误差权重？
 
@@ -530,8 +530,6 @@ $$
 {: #when-do-these-learning-speeds-produce-a-power-law}
 
 而且，forcing 与 memory 使用的权重不同。Forcing 看目标在慢方向上有多少能量；在我们的模型中，单次 memory 的谱权重与特征值的平方有关。一个方向可能几乎没有初始信号需要学习，却依然承载随机更新带来的误差。
-
-拖动内在时间滑条，可以看到 32 组中哪些先衰减、哪些在后期仍有贡献。切换到「八方向示例」，可以单独跟踪一个方向在 20 步内的变化。
 
 <figure id="spectral-response-explorer" class="spectral-response research-interactive-figure" data-spectral-response data-src="./assets/data/spectral-response.json?v=20261202-eight-directions" data-lang="zh">
   <img class="spectral-response__fallback" src="./assets/images/spectral-response-static.svg?v=20261202-spectral-views" alt="32 组谱贡献按特征值大小着色，相加得到单次 memory response，并展示 T = 10 时各组的剩余权重。" loading="lazy" decoding="async">

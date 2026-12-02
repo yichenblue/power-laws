@@ -12,9 +12,8 @@
       left:'Spectral weights', right:'Contributions and total',
       initial:'Initial weight', remaining:'Remaining contribution', total:'Sum', group:'Group', slow:'Smaller λ · slower decay', fast:'Larger λ · faster decay',
       time:'Intrinsic time T', eigenvalue:'Eigenvalue λ', weight:'Weight per group', responseAxis:'Response',
-      remainingTotal:'Remaining response', normalized:'initial = 100%',
-      selectedGroup:'This group', others:'rest', composition:'Shares of the current response', colorLabel:'Eigenvalue λ (log scale)', bands:'32 groups',
-      hover:'The strip shows the remaining composition. Hover to inspect a group.', keyboard:'Use left and right arrow keys to select a group.',
+      colorLabel:'Eigenvalue λ (log scale)', bands:'32 groups',
+      keyboard:'Use left and right arrow keys to select a group.',
       sumInsight:'Theoretical example. The thick curve sums all 32 groups; color fades beyond the selected time. Memory is the response to one injection.',
       formulas:'Model formulas',
     },
@@ -27,9 +26,8 @@
       left:'谱权重', right:'各组贡献与总响应',
       initial:'初始权重', remaining:'剩余贡献', total:'总和', group:'第', slow:'λ 较小 · 衰减较慢', fast:'λ 较大 · 衰减较快',
       time:'Intrinsic time T', eigenvalue:'特征值 λ', weight:'每组的权重', responseAxis:'响应',
-      remainingTotal:'剩余响应', normalized:'初始为 100%',
-      selectedGroup:'该组', others:'其余', composition:'当前响应的各组占比', colorLabel:'特征值 λ（对数刻度）', bands:'32 个区间',
-      hover:'色带显示当前响应的组成；悬停查看各组贡献。', keyboard:'也可使用左右方向键选择区间。',
+      colorLabel:'特征值 λ（对数刻度）', bands:'32 个区间',
+      keyboard:'也可使用左右方向键选择区间。',
       sumInsight:'理论示例。粗线是全部 32 组贡献的总和，所选时刻之后以浅色显示。这里的 memory 是单次注入的响应。',
       formulas:'模型公式',
     }
@@ -76,9 +74,8 @@
           <p>\[\frac{K(\ell)}{K(0)} = \frac{\sum_j a_j q_j^\ell}{\sum_j a_j}\]</p>
         </details>
       </section>
-      <section id="${id}-spectral-view" data-spectral-view><div class="spectral-response__plots"><div class="spectral-response__panel"><h4 data-left-title></h4><div data-left></div><div class="spectral-response__legend"><span><i class="spectral-response__swatch spectral-response__swatch--ghost"></i>${c.initial}</span><span><i class="spectral-response__swatch"></i>${c.remaining}</span></div><div class="spectral-response__rates"><span>${c.slow}</span><span>${c.fast}</span></div></div><div class="spectral-response__panel"><h4 data-right-title></h4><div data-right></div><div class="spectral-response__legend" data-sum-legend><span><i class="spectral-response__line spectral-response__line--sum"></i>${c.total}</span><span>${c.bands}</span></div></div></div>
+      <section id="${id}-spectral-view" data-spectral-view><div class="spectral-response__plots"><div class="spectral-response__panel"><h4 data-left-title></h4><div data-left></div><span class="spectral-response__sr-only" data-selection-status aria-live="polite" aria-atomic="true"></span><div class="spectral-response__legend"><span><i class="spectral-response__swatch spectral-response__swatch--ghost"></i>${c.initial}</span><span><i class="spectral-response__swatch"></i>${c.remaining}</span></div><div class="spectral-response__rates"><span>${c.slow}</span><span>${c.fast}</span></div></div><div class="spectral-response__panel"><h4 data-right-title></h4><div data-right></div><div class="spectral-response__legend" data-sum-legend><span><i class="spectral-response__line spectral-response__line--sum"></i>${c.total}</span><span>${c.bands}</span></div></div></div>
       <div class="spectral-response__colors"><span>${c.colorLabel}</span><div data-color-scale></div></div>
-      <div class="spectral-response__ledger"><div data-addition><div class="spectral-response__readout"><span>${c.remainingTotal} <strong data-sum-value></strong></span><span class="spectral-response__normalization">(${c.normalized})</span></div><div class="spectral-response__stack" role="group" aria-label="${c.composition}">${Array.from({length:n},(_,b)=>`<span data-segment="${b}" style="background:${colors[b]}" title="${groupName(b)}"></span>`).join('')}</div></div><div class="spectral-response__band-info" data-band-info>${c.hover}</div></div>
       </section>`;
     const q=s=>host.querySelector(s),qa=s=>host.querySelectorAll(s);
     const caption=document.createElement('figcaption');caption.className='spectral-response__insight';caption.id=`${id}-insight`;root.append(caption);
@@ -114,7 +111,7 @@
       const base=el('rect',{x:a+.7,width:z-a-1.4,class:'spectral-initial'}),bar=el('rect',{x:a+1.5,width:z-a-3,class:'spectral-remaining'});
       base.style.fill=color;base.style.stroke=color;bar.style.fill=color;
       const hit=el('rect',{x:a,y:y0,width:z-a,height:y1-y0,class:'spectral-hit'});
-      hit.addEventListener('pointerenter',()=>{q('[data-band-info]').setAttribute('aria-live','off');highlight(b);});hit.addEventListener('click',()=>{q('[data-band-info]').setAttribute('aria-live','polite');highlight(b);});
+      hit.addEventListener('pointerenter',()=>highlight(b));hit.addEventListener('click',()=>highlight(b,true));
       initial.push(base);remaining.push(bar);left.plot.append(base,bar,hit);
       const line=el('path',{class:'spectral-band',stroke:color,'data-band-curve':b}),dot=el('circle',{r:3.4,fill:color,class:'spectral-band-dot'});bandPaths.push(line);bandDots.push(dot);sumCurves.append(line);
     }
@@ -124,29 +121,37 @@
     const paths={};for(const family of ['forcing','memory']){const r=data.responses[family];paths[family]={total:path(r.total),bands:Array.from({length:n},(_,b)=>path(r.bands.map(row=>row[b])))};}
     function updatePalette(){
       const next=palette();colors=next.bandColors;
-      colors.forEach((color,b)=>{initial[b].style.fill=color;initial[b].style.stroke=color;remaining[b].style.fill=color;bandPaths[b].setAttribute('stroke',color);bandDots[b].setAttribute('fill',color);q(`[data-segment="${b}"]`).style.background=color;});
+      colors.forEach((color,b)=>{initial[b].style.fill=color;initial[b].style.stroke=color;remaining[b].style.fill=color;bandPaths[b].setAttribute('stroke',color);bandDots[b].setAttribute('fill',color);});
       gradient.querySelectorAll('stop').forEach((stop,i)=>stop.setAttribute('stop-color',next.stops[i].color));
     }
     new MutationObserver(updatePalette).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
     const mixed=(f,k)=>mix*f+(1-mix)*k;
     function visible(node,show){node.style.display=show?'':'none';}
-    function highlight(b){selected=b;bandPaths.forEach((p,i)=>p.classList.toggle('is-highlighted',i===b));remaining.forEach((r,i)=>r.classList.toggle('is-highlighted',i===b));qa('[data-segment]').forEach((r,i)=>r.classList.toggle('is-highlighted',i===b));root.classList.toggle('has-selected-group',b>=0);bandDots.forEach((dot,i)=>visible(dot,i===b&&mixed(data.responses.forcing.bands[timeIndex][i],data.responses.memory.bands[timeIndex][i])>=1e-6));if(b<0)column.setAttribute('width','0');else{column.setAttribute('x',xl(data.eigenvalueEdges[b]));column.setAttribute('width',xl(data.eigenvalueEdges[b+1])-xl(data.eigenvalueEdges[b]));}bandInfo();}
-    function bandInfo(){
-      const out=q('[data-band-info]');
-      if(selected<0){out.textContent=c.hover;return;}
-      const a=data.eigenvalueEdges[selected],b=data.eigenvalueEdges[selected+1],v=mixed(data.responses.forcing.bands[timeIndex][selected],data.responses.memory.bands[timeIndex][selected]),total=mixed(data.responses.forcing.total[timeIndex],data.responses.memory.total[timeIndex]);
-      const range=document.createElement('span'),contribution=document.createElement('span');
-      range.textContent=`λ ${a.toPrecision(2)}–${b.toPrecision(2)}`;
-      contribution.textContent=`${c.selectedGroup} ${pct(v)} + ${c.others} ${pct(Math.max(0,total-v))} ≈ ${pct(total)}`;
-      out.replaceChildren(range,contribution);
+    function highlight(b,announce=false){
+      selected=b;
+      bandPaths.forEach((path,i)=>path.classList.toggle('is-highlighted',i===b));
+      remaining.forEach((bar,i)=>bar.classList.toggle('is-highlighted',i===b));
+      root.classList.toggle('has-selected-group',b>=0);
+      bandDots.forEach((dot,i)=>visible(dot,i===b&&mixed(data.responses.forcing.bands[timeIndex][i],data.responses.memory.bands[timeIndex][i])>=1e-6));
+      if(b<0){
+        column.setAttribute('width','0');
+      }else{
+        column.setAttribute('x',xl(data.eigenvalueEdges[b]));
+        column.setAttribute('width',xl(data.eigenvalueEdges[b+1])-xl(data.eigenvalueEdges[b]));
+      }
+      if(announce){
+        const status=q('[data-selection-status]');
+        if(b<0){status.textContent='';return;}
+        const contribution=mixed(data.responses.forcing.bands[timeIndex][b],data.responses.memory.bands[timeIndex][b]);
+        status.textContent=`${groupName(b)}, λ ${data.eigenvalueEdges[b].toPrecision(2)}–${data.eigenvalueEdges[b+1].toPrecision(2)}, ${c.remaining} ${pct(contribution)}`;
+      }
     }
     function updateTime(){
       timeIndex=Number(q('input').value);const t=data.times[timeIndex],f=data.responses.forcing,k=data.responses.memory,x=xt(t),value=mixed(f.total[timeIndex],k.total[timeIndex]);
       q('output').textContent=number(t);q('input').setAttribute('aria-valuetext',`T = ${number(t)}`);root.dataset.spectralTime=String(t);
       elapsed.setAttribute('width',Math.max(0,Math.min(x1-x0,x-x0)));
-      cursor.setAttribute('x1',x);cursor.setAttribute('x2',x);sumDot.setAttribute('cx',x);sumDot.setAttribute('cy',y(value));q('[data-sum-value]').textContent=pct(value);
-      for(let b=0;b<n;b++){const v=mixed(f.bands[timeIndex][b],k.bands[timeIndex][b]),top=y(v);remaining[b].setAttribute('y',top);remaining[b].setAttribute('height',Math.max(0,y1-top));bandDots[b].setAttribute('cx',x);bandDots[b].setAttribute('cy',top);visible(bandDots[b],selected===b&&v>=1e-6);const segment=q(`[data-segment="${b}"]`);segment.style.flexBasis=`${100*v/value}%`;segment.title=`${groupName(b)}: ${pct(v/value)} ${zh?'的当前剩余响应':'of the current response'}`;}
-      bandInfo();
+      cursor.setAttribute('x1',x);cursor.setAttribute('x2',x);sumDot.setAttribute('cx',x);sumDot.setAttribute('cy',y(value));
+      for(let b=0;b<n;b++){const v=mixed(f.bands[timeIndex][b],k.bands[timeIndex][b]),top=y(v);remaining[b].setAttribute('y',top);remaining[b].setAttribute('height',Math.max(0,y1-top));bandDots[b].setAttribute('cx',x);bandDots[b].setAttribute('cy',top);visible(bandDots[b],selected===b&&v>=1e-6);}
     }
     function renderWeights(){
       const f=data.responses.forcing,k=data.responses.memory;
@@ -215,9 +220,7 @@
     qa('[data-weight]').forEach(button=>button.addEventListener('click',()=>{
       if (button.dataset.weight!==mode) updateMode(button.dataset.weight);
     }));
-    qa('[data-segment]').forEach((segment,b)=>{segment.addEventListener('pointerenter',()=>{q('[data-band-info]').setAttribute('aria-live','off');highlight(b);});segment.addEventListener('click',()=>{q('[data-band-info]').setAttribute('aria-live','polite');highlight(b);});});
-    q('.spectral-response__stack').addEventListener('pointerleave',()=>highlight(-1));
-    left.svg.addEventListener('pointerleave',()=>highlight(-1));left.svg.addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight','Home','End','Escape'].includes(event.key))return;event.preventDefault();q('[data-band-info]').setAttribute('aria-live','polite');q('[data-band-info]').setAttribute('aria-atomic','true');highlight(event.key==='Escape'?-1:event.key==='Home'?0:event.key==='End'?n-1:Math.max(0,Math.min(n-1,(selected<0?Math.floor(n/2):selected)+(event.key==='ArrowRight'?1:-1))));});
+    left.svg.addEventListener('pointerleave',()=>highlight(-1));left.svg.addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight','Home','End','Escape'].includes(event.key))return;event.preventDefault();highlight(event.key==='Escape'?-1:event.key==='Home'?0:event.key==='End'?n-1:Math.max(0,Math.min(n-1,(selected<0?Math.floor(n/2):selected)+(event.key==='ArrowRight'?1:-1))),true);});
     motion.addEventListener?.('change',()=>updateMode(mode,false));host.hidden=false;updateMode(mode,false);root.classList.add('is-ready');document.dispatchEvent(new Event('research-figure-ready'));
   }
   document.querySelectorAll('[data-spectral-response]').forEach(root=>fetch(root.dataset.src).then(r=>{if(!r.ok)throw new Error('Spectral data unavailable.');return r.json();}).then(data=>mount(root,data)).catch(()=>root.classList.remove('is-ready')));
