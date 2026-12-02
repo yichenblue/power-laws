@@ -648,8 +648,6 @@ F_{W,&gt;0}(T)\propto T^{-q_{\mathcal F}},\\
   <figcaption><strong>图 4.</strong> 用响应来比较各训练区域。切换区域，可以看到同一条注入路径下，forcing 和单次扰动消退得快慢如何改变总 loss。图中的 \(q_{\mathcal F}\) 和 \(q_{\mathcal K}\) 分别描述这两种衰减。</figcaption>
 </figure>
 
-<p id="why-response-exponents">\(\alpha,\beta\) 描述<strong>不同特征方向之间</strong>的差异：特征值和目标系数怎样随方向编号衰减。\(q_{\mathcal F},q_{\mathcal K}\) 描述<strong>训练过程中</strong>的变化：初始误差消退多快，一次噪声注入的影响能持续多久。比较不同训练方案时，直接用到的正是这两种时间响应。即使底层谱和目标系数没有规则的幂律，只要响应有幂律尾部，这两个指数仍然有意义。</p>
-
 <h3 id="how-training-schedules-transform-the-response">退火可以减少新噪声，但不能立即清除旧噪声</h3>
 
 <p>若后期让 \(r(T)\) 增长得更快，新噪声会减少。但早期已经注入的误差仍需按 \(k(T)\) 消退。在论文的幂律窗口及相应条件下，相对于同 schedule 的 clean-label SGD，标签噪声额外响应的衰减指数受 \(q_{\mathcal K}\) 限制。这就是 memory ceiling。</p>

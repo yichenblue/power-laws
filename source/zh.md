@@ -654,9 +654,6 @@ $$
   <figcaption><strong>图 4.</strong> 用响应来比较各训练区域。切换区域，可以看到同一条注入路径下，forcing 和单次扰动消退得快慢如何改变总 loss。图中的 \(q_{\mathcal F}\) 和 \(q_{\mathcal K}\) 分别描述这两种衰减。</figcaption>
 </figure>
 
-\\(\alpha,\beta\\) 描述**不同特征方向之间**的差异：特征值和目标系数怎样随方向编号衰减。\\(q_{\mathcal F},q_{\mathcal K}\\) 描述**训练过程中**的变化：初始误差消退多快，一次噪声注入的影响能持续多久。比较不同训练方案时，直接用到的正是这两种时间响应。即使底层谱和目标系数没有规则的幂律，只要响应有幂律尾部，这两个指数仍然有意义。
-{: #why-response-exponents}
-
 ### 退火可以减少新噪声，但不能立即清除旧噪声
 {: #how-training-schedules-transform-the-response}
 

@@ -705,9 +705,6 @@ For some more slowly decaying spectra, the total weight of the memory response d
   <figcaption><strong>Figure 4. How the response shapes loss.</strong> An idealized surrogate with matched amplitudes, noise level, and injection factor across regions. The loss view shows \(R=F+M\); the response views show \(F\) and the single-injection kernel \(k\), or their time integrals.</figcaption>
 </figure>
 
-\\(\alpha,\beta\\) describe differences **across feature directions**: how eigenvalues and target coefficients decay with the direction index. \\(q_{\mathcal F},q_{\mathcal K}\\) describe changes **over the course of training**: how quickly the initial error decays and how long the effect of a single noise injection lasts. Comparing training schedules uses these two time responses directly. Even if the underlying spectrum and target coefficients do not follow regular power laws, the two exponents remain meaningful as long as the responses have power-law tails.
-{: #why-response-exponents}
-
 <details markdown="1">
 <summary>From a power-law spectrum and target to the response exponents</summary>
 
