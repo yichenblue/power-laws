@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="./assets/css/standalone.css?v=20261124-interactives">
   <link rel="stylesheet" href="./assets/css/training-clock.css?v=20261202-layout">
   <link rel="stylesheet" href="./assets/css/single-injection.css?v=20261202-eight-directions">
-  <link rel="stylesheet" href="./assets/css/spectral-response.css?v=20261202-spectral-panel">
+  <link rel="stylesheet" href="./assets/css/spectral-response.css?v=20261202-figure-transition">
   <link rel="stylesheet" href="./assets/css/phase-explorer.css?v=20261202-figure-layout">
   <link rel="stylesheet" href="./assets/css/interactive-figures.css?v=20261202-figure-layout">
   <link rel="stylesheet" href="./assets/css/static-loss-figures.css?v=20261202-figure-layout">
@@ -546,6 +546,8 @@ t_{\mathrm{learn},j}\asymp\frac1{\eta\lambda_j}.\]
   <div class="spectral-response__interactive" hidden=""></div>
   <figcaption class="spectral-response__fallback-note">小步长极限下的对角模型示例：\(W=I\)，\(\lambda_j=j^{-0.8}\)，\(\theta_j^\star=j^{-0.7}\)，共 262,144 个方向。两种响应均归一化为从 1 开始；memory 指单次注入的响应。</figcaption>
 </figure>
+
+<p id="from-one-update-to-loss">上图的「单次注入的 memory」视图把各个特征方向的贡献加起来，画出一次扰动随时间衰减的蓝色曲线。SGD 每一步都会引入新的扰动，它们在当前时刻留下的贡献之和就是累积 memory。图 3 的左图跟踪初始误差（forcing），中图跟踪一次扰动的衰减，右图把 forcing 与累积 memory 相加，得到总 loss。</p>
 
 <figure id="rapid-target-explorer" class="rapid-target research-interactive-figure" data-rapid-target="" data-src="./assets/data/rapid-target-response.json?v=20261202-single-updates" data-lang="zh">
   <div class="rapid-target__fallback">

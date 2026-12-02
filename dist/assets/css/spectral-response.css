@@ -113,3 +113,7 @@
   font:600 16px/1.45 var(--research-sans);
   color:var(--research-heading);
 }
+
+.research-article .page__content > #from-one-update-to-loss {
+  margin-block:clamp(2.5rem, 4vw, 3.5rem);
+}
