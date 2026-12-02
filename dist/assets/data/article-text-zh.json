@@ -1,4 +1,33 @@
 {
   "version": 1,
-  "text": {}
+  "text": {
+    "clock.note.0": {
+      "source": "WSD（蓝色）和 8-1-1（橙色）各有一对实验。深色分支固定 batch size、降低学习率，浅色分支固定学习率、按对应倍数增大 batch size。浅色分支读完相同数量的 token 所需的更新步数更少，因此同色的两条 loss 曲线在 Step 横轴上错开。",
+      "text": "WSD schedule （蓝色）和 8-1-1 schedule（橙色）对应的loss。深色分支固定 batch size、降低学习率，浅色分支固定学习率、按对应倍数增大 batch size。"
+    },
+    "clock.note.1": {
+      "source": "换成 intrinsic time 后，蓝色 WSD 与橙色 8-1-1 各自成对接近重合，两组之间仍有区别。",
+      "text": "横轴换成 intrinsic time 后，WSD schedule （蓝色）与 8-1-1 schedule（橙色）各自几乎重合。"
+    },
+    "clock.note.2": {
+      "source": "用 8-1-1 的 LR 轨迹拟合 surrogate，橙色长虚线显示拟合结果。",
+      "text": "用 8-1-1 的 LR 轨迹拟合 re-parameterized FSL，橙色长虚线显示拟合结果。"
+    },
+    "clock.note.3": {
+      "source": "冻结全部拟合参数，只替换 schedule：蓝色长虚线预测 WSD。",
+      "text": "冻结全部拟合参数（7个），只替换 schedule：蓝色长虚线预测 WSD。"
+    },
+    "training-clock-setup.13fwemm.1": {
+      "source": "灰线是 300M nanoGPT 以固定学习率和 batch size 进行 SGD 训练的最后一段。从同一检查点出发，8-1-1 分两次降学习率（橙色），WSD 逐渐降学习率（蓝色）。每组的深色曲线固定 batch、降低学习率，浅色曲线固定学习率、按对应倍数增大 batch，使两条轨迹的",
+      "text": "我们使用固定 LR 和 batch size 的 SGD 训练一个 300M nanoGPT（灰线）。从同一checkpoint出发，8-1-1 分两次降学习率（橙色），WSD 逐渐降学习率（蓝色）。每组的深色曲线固定 batch、降低学习率，浅色曲线固定学习率、按对应倍数增大 batch，使两条轨迹的"
+    },
+    "training-clock-setup.13t0ymb.1": {
+      "source": "匹配。把横轴从更新步数换成累计学习率（intrinsic time），同色的两条验证 loss 曲线就接近重合。沿用",
+      "text": "匹配。把横轴从更新步数换成累计学习率（intrinsic time），同色的两条 loss 曲线就接近重合。沿用"
+    },
+    "training-clock-setup.lkk48d.1": {
+      "source": "的方法，我们只用 8-1-1 的深橙色曲线拟合 FSL。固定这组参数，只把输入的 schedule 换成 WSD，模型也能预测 WSD 的验证 loss 轨迹（蓝色长虚线）。",
+      "text": "的方法，我们只用 8-1-1 的深橙色曲线拟合我们 paper 中的 re-parameterized FSL。固定这组参数，只把输入的 schedule 换成 WSD，模型也能成功预测 WSD 的验证 loss 轨迹（蓝色长虚线）。"
+    }
+  }
 }
