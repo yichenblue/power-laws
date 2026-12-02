@@ -16,8 +16,6 @@
       selectedGroup:'This group', others:'rest', composition:'Shares of the current response', colorLabel:'Eigenvalue λ (log scale)', bands:'32 groups',
       hover:'The strip shows the remaining composition. Hover to inspect a group.', keyboard:'Use left and right arrow keys to select a group.',
       sumInsight:'Theoretical example. The thick curve sums all 32 groups; color fades beyond the selected time. Memory is the response to one injection.',
-      model:String.raw`Diagonal theoretical example (\(W = I\)): \(\lambda_j = j^{-0.8}\), \(\theta_j^\star = j^{-0.7}\); 262,144 directions.`,
-      scope:'Small-step / continuous-time approximation. Memory means the response to one injection, not the accumulated memory or total SGD loss.',
       formulas:'Model formulas',
     },
     zh:{
@@ -33,8 +31,6 @@
       selectedGroup:'该组', others:'其余', composition:'当前响应的各组占比', colorLabel:'特征值 λ（对数刻度）', bands:'32 个区间',
       hover:'色带显示当前响应的组成；悬停查看各组贡献。', keyboard:'也可使用左右方向键选择区间。',
       sumInsight:'理论示例。粗线是全部 32 组贡献的总和，所选时刻之后以浅色显示。这里的 memory 是单次注入的响应。',
-      model:String.raw`对角模型理论示例（\(W = I\)）：\(\lambda_j = j^{-0.8}\)，\(\theta_j^\star = j^{-0.7}\)；262,144 个方向。`,
-      scope:'采用 small-step / continuous-time 近似。memory 指一次注入的响应，不是累积 memory 或 SGD 总 loss。',
       formulas:'模型公式',
     }
   };
@@ -83,13 +79,7 @@
       <section id="${id}-spectral-view" data-spectral-view><div class="spectral-response__plots"><div class="spectral-response__panel"><h4 data-left-title></h4><div data-left></div><div class="spectral-response__legend"><span><i class="spectral-response__swatch spectral-response__swatch--ghost"></i>${c.initial}</span><span><i class="spectral-response__swatch"></i>${c.remaining}</span></div><div class="spectral-response__rates"><span>${c.slow}</span><span>${c.fast}</span></div></div><div class="spectral-response__panel"><h4 data-right-title></h4><div data-right></div><div class="spectral-response__legend" data-sum-legend><span><i class="spectral-response__line spectral-response__line--sum"></i>${c.total}</span><span>${c.bands}</span></div></div></div>
       <div class="spectral-response__colors"><span>${c.colorLabel}</span><div data-color-scale></div></div>
       <div class="spectral-response__ledger"><div data-addition><div class="spectral-response__readout"><span>${c.remainingTotal} <strong data-sum-value></strong></span><span class="spectral-response__normalization">(${c.normalized})</span></div><div class="spectral-response__stack" role="group" aria-label="${c.composition}">${Array.from({length:n},(_,b)=>`<span data-segment="${b}" style="background:${colors[b]}" title="${groupName(b)}"></span>`).join('')}</div></div><div class="spectral-response__band-info" data-band-info>${c.hover}</div></div>
-      <details class="spectral-response__formula" data-figure-math>
-        <summary>${c.formulas}</summary>
-        <p class="spectral-response__model">${c.model}</p>
-        <p class="spectral-response__scope">${c.scope}</p>
-        <p>\[E_a(T) = \frac{\sum_j w_j^a \exp(-2\lambda_j T)}{\sum_j w_j^a}\]</p>
-        <p>\[w_j^F = \lambda_j |\theta_j^\star|^2,\qquad w_j^K = \lambda_j^2\]</p>
-      </details></section>`;
+      </section>`;
     const q=s=>host.querySelector(s),qa=s=>host.querySelectorAll(s);
     const caption=document.createElement('figcaption');caption.className='spectral-response__insight';caption.id=`${id}-insight`;root.append(caption);
     const scaleSvg=el('svg',{viewBox:'0 0 780 45',class:'spectral-response__colorbar',role:'img','aria-label':c.colorLabel});
