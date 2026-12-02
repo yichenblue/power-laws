@@ -547,7 +547,7 @@ t_{\mathrm{learn},j}\asymp\frac1{\eta\lambda_j}.\]
   <figcaption class="spectral-response__fallback-note">小步长极限下的对角模型示例：\(W=I\)，\(\lambda_j=j^{-0.8}\)，\(\theta_j^\star=j^{-0.7}\)，共 262,144 个方向。两种响应均归一化为从 1 开始；memory 指单次注入的响应。</figcaption>
 </figure>
 
-<p id="from-one-update-to-loss">上图的「单次注入的 memory」视图把各个特征方向的贡献加起来，画出一次扰动随时间衰减的蓝色曲线。SGD 每一步都会引入新的扰动，它们在当前时刻留下的贡献之和就是累积 memory。图 3 的左图跟踪初始误差（forcing），中图跟踪一次扰动的衰减，右图把 forcing 与累积 memory 相加，得到总 loss。</p>
+<p id="from-one-update-to-loss">上图把各特征方向的贡献相加，得到随时间衰减的响应。图 3 检验论文对响应衰减的预测。左图和中图分别考察 forcing 和单次注入的 memory。每幅图的浅色阶梯线累加特征值 \(\lambda_j\le 1/T\) 的慢方向上的权重。如果这一累计谱权重在理论适用的尺度范围内按 \(T^{-q}\) 衰减，对应的深色响应曲线也应具有相同的幂律指数 \(q\)。</p>
 
 <figure id="rapid-target-explorer" class="rapid-target research-interactive-figure" data-rapid-target="" data-src="./assets/data/rapid-target-response.json?v=20261202-single-updates" data-lang="zh">
   <div class="rapid-target__fallback">
@@ -556,7 +556,7 @@ t_{\mathrm{learn},j}\asymp\frac1{\eta\lambda_j}.\]
     <img src="./assets/images/main-fig2-loss.png" alt="小 batch size 下的 SGD 风险逐渐进入由 memory 项控制的幂律尾部。" />
   </div>
   <div class="rapid-target__interactive" hidden=""></div>
-  <figcaption><strong>图 3.</strong> 相同的谱，不同的衰减机制。取 \(\lambda_j=j^{-0.8}\)，目标系数平方随 \(e^{-j}\) 衰减。Forcing 比任意负幂衰减得快，单次 memory 的尾部按 \(T^{-3/4}\) 衰减。图中的小 batch SGD 风险取 20 次运行的平均。</figcaption>
+  <figcaption><strong>图 3. 累计谱权重与响应的衰减。</strong> 本例取 \(\lambda_j=j^{-0.8}\)、\(\lvert\theta_j^\star\rvert^2\propto e^{-j}\)。左图中，慢方向上的目标能量很小，橙色的累计权重和 forcing 都比任意负幂衰减得快。中图按 \(\lambda_j^2\) 加权，蓝色阶梯线与单次响应 \(k(T)\) 在图示幂律区间近似平行，斜率约为 \(-3/4\)。右图显示累积 memory 主导后期的 loss。空心点是 20 次 SGD 运行的均值。</figcaption>
 </figure>
 
 <p id="loss-slope-takeaway">这组例子说明了一个容易被忽略的问题：观测到 loss 呈幂律，并不足以反推出它的来源。未学会的信号可以形成幂律，训练噪声的历史影响也可以形成幂律。不同机制可能给出相近的斜率，这就是仅凭总 loss 指数无法识别机制的原因。</p>

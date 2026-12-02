@@ -562,7 +562,7 @@ Follow the 32 groups through intrinsic time, or select the eight-direction examp
   <figcaption class="spectral-response__fallback-note">Diagonal theoretical example with \(W=I\), \(\lambda_j=j^{-0.8}\), \(\theta_j^\star=j^{-0.7}\), and 262,144 directions, in the small-step limit. Both responses are normalized to start at one; memory is the response to a single injection.</figcaption>
 </figure>
 
-In the single-injection memory view above, the blue curve sums contributions across directions to show how one disturbance decays. Each SGD update introduces fresh noise. The contributions that remain from all past updates add up to the accumulated memory. In Figure 3, the left panel tracks the initial error (forcing), the middle panel tracks one disturbance, and the right panel adds accumulated memory to forcing to give the total loss.
+The figure above builds each response by adding contributions across eigendirections. Figure 3 tests the paper’s prediction for how that response decays. For forcing and single-injection memory separately, the light staircase sums the weights of the slow directions with \\(\lambda_j\le 1/T\\). If this cumulative spectral weight falls as \\(T^{-q}\\) over the scaling window, the corresponding dark response curve should have the same power-law exponent \\(q\\).
 {: #from-one-update-to-loss}
 
 <figure id="rapid-target-explorer" class="rapid-target research-interactive-figure" data-rapid-target data-src="./assets/data/rapid-target-response.json?v=20261202-single-updates" data-lang="en">
@@ -572,7 +572,7 @@ In the single-injection memory view above, the blue curve sums contributions acr
     <img src="./assets/images/main-fig2-loss.png" alt="Small-batch SGD risk crossing into the memory-controlled power-law tail.">
   </div>
   <div class="rapid-target__interactive" hidden></div>
-  <figcaption><strong>Figure 3. The weighted mass explains each response’s decay.</strong> Here \(\lambda_j=j^{-0.8}\) and \(\lvert\theta_j^\star\rvert^2\propto e^{-j}\), so the slow directions carry little target energy. Forcing decays faster than any inverse power. The single-injection response and its weighted mass retain a tail close to \(T^{-3/4}\), which the small-batch SGD loss eventually follows. Open circles show the mean over 20 runs.</figcaption>
+  <figcaption><strong>Figure 3. Comparing each response with its cumulative spectral weight.</strong> Here \(\lambda_j=j^{-0.8}\) and \(\lvert\theta_j^\star\rvert^2\propto e^{-j}\). Little target energy lies in slow directions, so both the orange staircase and forcing fall faster than any inverse power. The middle panel weights each direction by \(\lambda_j^2\). Its blue staircase and single-injection response \(k(T)\) run nearly parallel with slope about \(-3/4\) in the scaling window. On the right, accumulated memory dominates late in training. Open circles show the mean loss over 20 SGD runs.</figcaption>
 </figure>
 
 The same slope in a measured loss curve can come from slowly fading target error or from the lingering effects of past noise. The slope alone cannot identify which process produced it.
