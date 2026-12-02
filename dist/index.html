@@ -705,7 +705,9 @@ T^{1-q_{\mathcal K}}, &amp; 0&lt;q_{\mathcal K}&lt;1 \quad(\mathrm{LM}),\\
   <figcaption><strong>Figure 4. How the response shapes loss.</strong> An idealized surrogate with matched amplitudes, noise level, and injection factor across regions. The loss view shows \(R=F+M\); the response views show \(F\) and the single-injection kernel \(k\), or their time integrals.</figcaption>
 </figure>
 
-<p>Figure 4 organizes these behaviors by what a schedule encounters: how quickly the target error fades and how long an injected disturbance lasts. Different underlying spectra or targets can produce similar response exponents. The red band on the response map marks the effective coordinates fitted to LLM loss. Inferring a spectrum from those two coordinates alone would require additional information.</p>
+<p id="why-response-exponents"><strong>Why use the response exponents \(q_{\mathcal F},q_{\mathcal K}\)?</strong> In the power-law random-feature model, \(\alpha\) describes how data-covariance eigenvalues decay with direction index \(j\), and \(\beta\) describes how target-coefficient magnitudes decay with \(j\). In the LM and IM regions, we can convert between the two pairs of coordinates. The response exponents tell us directly how quickly initial error decays with intrinsic time \(T\) (\(q_{\mathcal F}\)) and how quickly the effect of a single noise injection fades with elapsed intrinsic time (\(q_{\mathcal K}\)).</p>
+
+<p>For example, increasing the batch size midway through training at a fixed learning rate reduces newly injected noise. To predict the subsequent loss, we still need \(F(T)\) for the remaining initial error and \(k(T-u)\) to weight the noise injected at each earlier time \(u\). Even when individual eigenvalues and target coefficients follow irregular sequences, the two response exponents remain well defined if the cumulative weights on slow directions satisfy the power-law criterion above. Figure 4 can therefore show effective exponents fitted to LLM loss curves without first assigning the LLM values of \(\alpha\) and \(\beta\).</p>
 
 <details>
   <summary>From a power-law spectrum and target to the response exponents</summary>

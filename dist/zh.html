@@ -648,7 +648,9 @@ F_{W,&gt;0}(T)\propto T^{-q_{\mathcal F}},\\
   <figcaption><strong>图 4.</strong> 用响应来比较各训练区域。切换区域，可以看到同一条注入路径下，forcing 和单次扰动消退得快慢如何改变总 loss。图中的 \(q_{\mathcal F}\) 和 \(q_{\mathcal K}\) 分别描述这两种衰减。</figcaption>
 </figure>
 
-<p>为什么使用 \(q_{\mathcal F}\)、\(q_{\mathcal K}\)，而不一直使用数据谱和目标的参数？因为不同微观结构可能给出相同的响应规律。对于 schedule 而言，直接相关的是信号消退多快、噪声影响持续多久。这两个坐标让我们比较响应，而不必先把真实模型认定为某一种幂律谱模型。</p>
+<p id="why-response-exponents"><strong>为什么用响应指数 \(q_{\mathcal F},q_{\mathcal K}\)？</strong> 在幂律随机特征模型中，\(\alpha\) 描述数据协方差的特征值怎样随方向编号 \(j\) 衰减，\(\beta\) 描述目标系数的大小怎样随 \(j\) 衰减。在 LM 和 IM 区域，这两组坐标可以互相换算。用响应指数读图，\(q_{\mathcal F}\) 直接给出初始误差随内在时间 \(T\) 衰减的幂次，\(q_{\mathcal K}\) 则给出一次噪声注入的影响随注入后经过的内在时间衰减的幂次。</p>
+
+<p>例如，保持学习率不变，中途增大 batch size 会减少新注入的噪声。要预测随后的 loss，仍要用 \(F(T)\) 描述剩余的初始误差，并用 \(k(T-u)\) 给过去每个时刻 \(u\) 注入的噪声加权。即使特征值和目标系数逐项没有规则的幂律，只要它们在慢方向上的累计权重满足前文的幂律判据，两种响应仍有确定的衰减指数。因此，图 4 可以标出从 LLM 训练曲线拟合出的有效指数，无须先为 LLM 指定 \(\alpha,\beta\)。</p>
 
 <details id="phase-diagram-comparison">
   <summary><strong>与 4+3 相图的对比</strong></summary>
