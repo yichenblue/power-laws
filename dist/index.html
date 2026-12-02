@@ -781,24 +781,17 @@ aT^{-q_{\mathcal K}}\!\left[1+q_{\mathcal K}\displaystyle\int_1^T u^{-\vartheta}
 
 <p>For the second test we follow <a href="https://arxiv.org/abs/2509.19189">Li et al. (2025)</a>: fit one schedule and predict another. We make the noise injection depend directly on the joint ratio \(r(T)\), so the same formula can describe runs that change batch size at a fixed learning rate.</p>
 
-<p>The surrogate has three parts: a loss floor, a declining baseline, and the surviving effects of past noise injections. Write the prediction as</p>
+<p>The predicted loss is the sum of a loss floor, a baseline that decays with intrinsic time, and the effects of earlier noise injections that persist at time \(T\).</p>
 
-<p>$
-\widehat L(T)=L_\infty+f(T)
-+\int_0^T\frac{J(u)}{r(u)}\,k(T-u)\,\mathrm du,
-$</p>
+\[\begin{aligned}
+\widehat L(T)
+&amp;= L_\infty + A_{\mathcal F}(1+T)^{-q_{\mathcal F}} \\
+&amp;\quad + \int_0^T
+\frac{A_0+A_1(1+u)^{-q_{\mathcal F}}}
+     {r(u)\bigl(1+c_{\mathcal K}(T-u)\bigr)^{q_{\mathcal K}}}\,\mathrm du .
+\end{aligned}\]
 
-<p>where</p>
-
-<p>$
-\begin{aligned}
- f(T)&amp;=A_{\mathcal F}(1+T)^{-q_{\mathcal F}},<br />
- J(u)&amp;=A_0+A_1(1+u)^{-q_{\mathcal F}},<br />
- k(v)&amp;=(1+c_{\mathcal K}v)^{-q_{\mathcal K}}.
-\end{aligned}
-$</p>
-
-<p>The baseline \(f\) falls as intrinsic time advances. The noise source \(J\) has a constant part and a part that weakens during training, while \(k\) describes the lasting effect of one injection. The offsets by one keep these functions finite at time zero. All seven parameters are effective quantities fitted to loss over a finite window. The baseline is inferred from that fit, and the noise-source amplitudes can differ from the baseline amplitude.</p>
+<p>In the numerator, \(A_0\) is the constant part of the noise source and \(A_1(1+u)^{-q_{\mathcal F}}\) is the part that decays during training. The ratio \(r(u)\) scales the injection at time \(u\), and its effect on the current loss decays with the elapsed intrinsic time \(T-u\). The offsets of one keep the power-law terms finite at time zero. All seven parameters are fitted to loss over a finite training window. The baseline is inferred from that fit, and the noise-source amplitudes can differ from the baseline amplitude.</p>
 
 <p>For the paper’s main 300M test, we fix \(q_{\mathcal K}=1\) and fit the other six parameters to the raw fixed-batch 8-1-1 validation losses. We freeze the fit and supply the known WSD path. The model never sees WSD loss after the checkpoint when fitting.</p>
 

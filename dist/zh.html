@@ -705,16 +705,17 @@ aT^{-q_{\mathcal K}}\!\left[1+q_{\mathcal K}\displaystyle\int_1^T u^{-\vartheta}
 
 <p>第二项检验更进一步。我们沿用 <a href="https://arxiv.org/abs/2509.19189">Li 等人</a>的“拟合一种 schedule，再预测另一种”流程，但将噪声注入直接写成联合比值 \(r(T)\) 的函数，使模型也能描述固定学习率、改变 batch size 的训练。</p>
 
-<p>近似模型由三部分组成：loss floor、随内在时间下降的 baseline，以及历次噪声注入留下的影响。为避免把一个长公式当成黑箱，可以先写成</p>
+<p>预测 loss 由三项组成，分别是 loss floor、随内在时间衰减的 baseline，以及历次噪声注入在时刻 \(T\) 留下的影响。</p>
 
 \[\begin{aligned}
-\widehat L(T)&amp;=L_\infty+f(T)+\int_0^T\frac{J(u)}{r(u)}\,k(T-u)\,\mathrm du,\\
-f(T)&amp;=A_{\mathcal F}(1+T)^{-q_{\mathcal F}},\qquad
-J(u)=A_0+A_1(1+u)^{-q_{\mathcal F}},\\
-k(v)&amp;=(1+c_{\mathcal K}v)^{-q_{\mathcal K}}.
+\widehat L(T)
+&amp;= L_\infty + A_{\mathcal F}(1+T)^{-q_{\mathcal F}} \\
+&amp;\quad + \int_0^T
+\frac{A_0+A_1(1+u)^{-q_{\mathcal F}}}
+     {r(u)\bigl(1+c_{\mathcal K}(T-u)\bigr)^{q_{\mathcal K}}}\,\mathrm du .
 \end{aligned}\]
 
-<p>\(f\) 描述 baseline 的下降；\(J\) 允许噪声源有恒定部分和随训练减弱的部分；\(k\) 描述一次注入的历史影响。加上 1 避免在时间原点发散。这是一个七参数的有限窗口 surrogate，参数由 loss 拟合；其中的 baseline 不是独立测得的无噪声轨迹，噪声源幅度也不必等于 baseline 的幅度。</p>
+<p>积分分子中的 \(A_0\) 是噪声源的恒定部分，\(A_1(1+u)^{-q_{\mathcal F}}\) 是随训练减弱的部分。时刻 \(u\) 的注入强度还取决于当时的比值 \(r(u)\)，这次注入对当前 loss 的影响随经过的内在时间 \(T-u\) 衰减。幂律项中的偏移量 1 使各项在时间原点取有限值。模型的七个参数都由有限训练窗口内的 loss 拟合得到，baseline 也由这次拟合推断。噪声源和 baseline 的幅度可以不同。</p>
 
 <p>在主要的 300M 检验中，我们固定 \(q_{\mathcal K}=1\)，仅用固定 batch 的 8-1-1 原始 validation loss 拟合其余六个参数。随后冻结参数，只换入已知的 WSD 路径，预测它在分叉后的 loss。拟合不使用 WSD 分叉后的观测。</p>
 
