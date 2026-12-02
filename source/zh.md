@@ -740,8 +740,9 @@ LM 示例保留了 \\(\vartheta=1\\) 时的对数因子。两个预设分别取 
 
 WSD 与 8-1-1 提供两条不同路径：前者在尾段逐渐降低学习率，后者分成两个较低学习率的阶段。对每条路径，我们各比较上述两种实现。
 
-<figure id="matched-paths-by-clock" class="research-result-pair">
-  <div class="research-result-pair__panels">
+<figure id="matched-paths-by-clock" class="research-interactive-figure figure5" data-figure5 data-lang="zh" data-src="./assets/data/training-clock.json">
+  <div class="figure5__mount"></div>
+  <div class="research-result-pair__panels figure5__fallback">
     <a class="research-result-pair__panel" href="./assets/images/training-clock-step.svg"><img src="./assets/images/training-clock-step.svg" alt="以更新步数为横轴时，同一条比值路径的两种实现分开。" loading="lazy" decoding="async"></a>
     <a class="research-result-pair__panel" href="./assets/images/training-clock-intrinsic.svg"><img src="./assets/images/training-clock-intrinsic.svg" alt="换成内在时间后，每种颜色的两条曲线接近重合。" loading="lazy" decoding="async"></a>
   </div>
@@ -772,13 +773,13 @@ $$
 
 开场动画展示的是同一 300M 实验的另一种拟合，七个参数全部由 8-1-1 确定；下面的误差对应固定 \\(q_{\mathcal K}=1\\) 的检验。
 
-<figure id="fixed-memory-transfer" class="research-result-pair">
-  <div class="research-result-pair__panels research-transfer-panels">
+<figure id="fixed-memory-transfer" class="research-interactive-figure" data-figure6 data-lang="zh" data-src="./assets/data/figure6-prediction.json">
+  <div data-figure6-panels class="research-result-pair__panels research-transfer-panels">
     <a class="research-result-pair__panel" href="./assets/images/main-fig5-fit.png"><img src="./assets/images/main-fig5-fit.png" alt="固定记忆指数为 1，在 8-1-1 的验证 loss 上拟合其余六个参数。" loading="lazy" decoding="async"></a>
     <a class="research-result-pair__panel" href="./assets/images/main-fig5-transfer.png"><img src="./assets/images/main-fig5-transfer.png" alt="保持相同参数，预测 WSD 分叉以后的验证 loss。" loading="lazy" decoding="async"></a>
     <a class="research-result-pair__panel" href="./assets/images/main-fig5-profile.png"><img src="./assets/images/main-fig5-profile.png" alt="在一系列固定记忆指数下重新拟合，比较两种 WSD 实现的预测误差。" loading="lazy" decoding="async"></a>
   </div>
-  <figcaption><strong>图 6.</strong> 拟合、预测与敏感性检查。左图在 8-1-1 上拟合，中图使用冻结的参数预测 WSD。右图对每个指定的记忆指数重复同一流程，再比较 WSD 尾段的预测误差；每条误差曲线按自身最小值归一化。</figcaption>
+  <figcaption><strong>图 6.</strong> 左图比较 8-1-1 的实测 loss 与拟合值，中图比较 WSD 的实测 loss 与冻结参数后的预测值。右图依次固定记忆指数，每次都只用 8-1-1 重新拟合其余参数。橙线给出 8-1-1 的拟合误差，两条蓝线给出两种 WSD 实现的尾段预测误差。每条误差曲线均除以自身在扫描范围内的最小值。</figcaption>
 </figure>
 
 8-1-1 拟合的 RMSE 为 \\(1.31\times10^{-3}\\) nats/token；固定 batch size 的 WSD 运行在分叉后尾段的预测 RMSE 为 \\(1.58\times10^{-3}\\) nats/token。前者衡量对已知曲线的描述，后者检验换 schedule 后是否还能预测。我们最关心的是后者。
@@ -810,7 +811,7 @@ $$
 
 如果不预先固定 \\(q_{\mathcal K}\\)，而只用 8-1-1 让七个参数自由拟合，会得到什么？当前实验中，124M 模型在 OpenWebText、FineWeb 和 peS2o 上分别给出 1.017、0.952 和 0.995；300M OpenWebText 实验给出 0.989。这些指数都接近 1。每个数据集分别训练和拟合；跨 schedule 预测时，同一数据集内沿用同一组参数。
 
-还可以对每个指定的记忆指数重新拟合其余六个参数。下图比较三个 124M 数据集上 8-1-1 分叉后拟合误差的变化；图 6 右侧报告的是 300M 模型在留出 WSD 轨迹上的预测误差。
+还可以对每个指定的记忆指数重新拟合其余六个参数。下图比较三个 124M 数据集上 8-1-1 分叉后的拟合误差。要看同一个指数对跨 schedule 预测的影响，可以对照<a href="#fixed-memory-transfer">图 6</a> 中 300M 模型的两条蓝色 WSD 误差曲线。
 
 <figure class="qk-profile research-interactive-figure" id="qk-profile-explorer" data-qk-profile data-lang="zh" data-src="./assets/data/qk-profiles-124m.json?v=near-one-005">
   <div class="qk-profile__mount"></div>

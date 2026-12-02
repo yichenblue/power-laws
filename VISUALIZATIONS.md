@@ -112,8 +112,8 @@ adjusted to make them coincide.
   metadata records point selection and hashes.
 - Surrogate: the saved seven-parameter 8-1-1 fit, including freely fitted
   `q_K = 0.9890456795873844`; all parameters are frozen for WSD prediction.
-  This is distinct from the fixed-`q_K=1` comparison and its RMSE, retained
-  in the experimental-details disclosure. No new fit or experiment was
+  Figure 6 uses a separate fixed-`q_K=1` comparison and reports its RMSE.
+  No new fit or experiment was
   performed for the animation.
 - Original renderer/data loader:
   `iclr2027/experiments/experiments/nanogpt_local/plot_e2e_sgd_b16_free_q_figure1_panels_300m_v001.py`
@@ -126,13 +126,36 @@ not another measured variable. Reduced-motion preference replaces animated
 transitions with direct stage changes. Hover/keyboard inspection identifies
 nearest plotted points rather than inventing interpolated measurements.
 
-The no-JavaScript fallback and the archived two-clock static comparison use
-exactly the same observations. The latter is no longer embedded in the article;
-the fixed-exponent fit/transfer/profile triptych is also no longer embedded.
+Figure 5 compares the optimizer-step and intrinsic-time axes side by side.
+Both panels and their static alternatives use the same observations as the
+opening animation. The shared prefix is drawn once per panel; each branch
+ends at the last observation for its own run.
 Reproduce the clock assets from the enclosing research repository:
 
 ```sh
 ./.venv/bin/python output/sites/power-laws-standalone/tools/render_clock_static.py output/sites/power-laws-standalone/dist/assets/data/training-clock.json
+```
+
+## Figure 6: fixed-exponent fit, frozen prediction, and sensitivity
+
+`dist/assets/data/figure6-prediction.json` pairs the 300M fixed-batch 8-1-1
+and WSD validation records with the surrogate values from the paper. The first
+two panels display the original common intrinsic-time window and preserve the
+paper's display smoothing. Their model curves both use the same six fitted
+parameters and fixed memory exponent of one. RMSE is computed on unsmoothed
+losses over the full 8-1-1 fit or the full post-fork WSD tail, including the
+checkpoint. These scoring windows extend beyond the displayed comparison.
+
+The sensitivity panel shows the 8-1-1 fit and the two WSD transfers. Each error
+is the mean Huber loss on post-fork log cross-entropy residuals. Each series
+is divided by its own minimum on the original 49-point scan (0.4–1.6). The
+plot shows the paper's 0.5–1.6 window. The exporter verifies both RMSE values
+against the saved results and records hashes of its inputs.
+
+Reproduce the numeric export from the enclosing research workspace:
+
+```sh
+./.venv/bin/python output/sites/power-laws-standalone/tools/figure6_export.py . --verify
 ```
 
 ## ImageNet-32 loss fit and raw-pixel spectrum

@@ -814,8 +814,9 @@ We trained a 300M nanoGPT with plain SGD on 6.5B OpenWebText tokens. All runs sh
 
 WSD and 8-1-1 give two distinct ratio paths. Over the final 20% of training, WSD reduces the learning rate gradually. The 8-1-1 schedule spends the last two tenths of training at two successively lower rates. Each path has a fixed-batch run and a fixed-learning-rate run.
 
-<figure id="paired-ratio-paths" class="research-interactive-figure">
-  <div class="research-result-pair__panels">
+<figure id="paired-ratio-paths" class="research-interactive-figure figure5" data-figure5 data-lang="en" data-src="./assets/data/training-clock.json">
+  <div class="figure5__mount"></div>
+  <div class="research-result-pair__panels figure5__fallback">
     <a class="research-result-pair__panel" href="./assets/images/training-clock-step.svg"><img src="./assets/images/training-clock-step.svg" alt="Paired fixed-batch and fixed-learning-rate validation curves separate against optimizer step." loading="lazy"></a>
     <a class="research-result-pair__panel" href="./assets/images/training-clock-intrinsic.svg"><img src="./assets/images/training-clock-intrinsic.svg" alt="On an intrinsic-time axis the two implementations of each ratio path nearly coincide." loading="lazy"></a>
   </div>
@@ -850,13 +851,13 @@ The baseline \\(f\\) falls as intrinsic time advances. The noise source \\(J\\) 
 
 For the paper's main 300M test, we fix \\(q_{\mathcal K}=1\\) and fit the other six parameters to the raw fixed-batch 8-1-1 validation losses. We freeze the fit and supply the known WSD path. The model never sees WSD loss after the checkpoint when fitting.
 
-<figure id="held-out-wsd-prediction" class="research-interactive-figure">
-  <div class="research-result-pair__panels research-transfer-panels">
+<figure id="held-out-wsd-prediction" class="research-interactive-figure" data-figure6 data-lang="en" data-src="./assets/data/figure6-prediction.json">
+  <div data-figure6-panels class="research-result-pair__panels research-transfer-panels">
     <a class="research-result-pair__panel" href="./assets/images/main-fig5-fit.png"><img src="./assets/images/main-fig5-fit.png" alt="Measured 8-1-1 validation loss and the response model fitted on this trajectory." loading="lazy"></a>
     <a class="research-result-pair__panel" href="./assets/images/main-fig5-transfer.png"><img src="./assets/images/main-fig5-transfer.png" alt="WSD validation loss and a prediction using the frozen 8-1-1 fit." loading="lazy"></a>
     <a class="research-result-pair__panel" href="./assets/images/main-fig5-profile.png"><img src="./assets/images/main-fig5-profile.png" alt="Normalized WSD tail prediction error across candidate memory exponents." loading="lazy"></a>
   </div>
-  <figcaption><strong>Figure 6. Fitting, prediction, and sensitivity to the memory exponent.</strong> Left: the 8-1-1 fit. Center: prediction using the WSD schedule. Right: at each candidate memory exponent, refit the remaining parameters using only 8-1-1, then score WSD after the fork. Each error curve is normalized by its own minimum. The profile measures the sensitivity of prediction to the exponent.</figcaption>
+  <figcaption><strong>Figure 6. Fitting, prediction, and sensitivity to the memory exponent.</strong> The first two panels compare measured loss with the 8-1-1 fit and the frozen WSD prediction. In the third panel, each candidate exponent is held fixed while the other parameters are refitted on 8-1-1 alone. Orange shows the 8-1-1 fit error. The two blues show tail prediction error for the two WSD runs. Each curve is divided by its own minimum over the scan.</figcaption>
 </figure>
 
 The 8-1-1 fit has an RMSE of \\(1.31\times10^{-3}\\) nats/token. On the **held-out fixed-batch WSD tail**, the prediction RMSE is \\(1.58\times10^{-3}\\) nats/token. The second number answers the checkpoint question: it measures what happens when we change the training schedule and make a prediction with the original parameters.
@@ -897,7 +898,7 @@ Optimizer choice is another boundary. In our hybrid Muon experiments, short-run 
 <details markdown="1">
 <summary>Explore sensitivity of the 124M 8-1-1 fits to the memory exponent</summary>
 
-The interactive scan below asks how a fixed exponent changes the **8-1-1 fit**. The right panel of Figure 6 instead scores predictions on the WSD tail. In both cases the other six parameters are refitted using 8-1-1 alone.
+The interactive scan below shows how the fixed exponent affects the **8-1-1 fit** across three 124M datasets. To see how it affects transfer to another schedule, compare the two blue WSD error curves for the 300M model in [Figure 6](#held-out-wsd-prediction). In both scans the other six parameters are refitted using 8-1-1 alone.
 
 <figure class="qk-profile research-interactive-figure" id="qk-profile-explorer" data-qk-profile data-lang="en" data-src="./assets/data/qk-profiles-124m.json?v=near-one-005">
   <div class="qk-profile__mount"></div>
