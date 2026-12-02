@@ -798,25 +798,15 @@ For the second test we follow [Li et al. (2025)](https://arxiv.org/abs/2509.1918
 The predicted loss is the sum of a loss floor, a baseline that decays with intrinsic time, and the effects of earlier noise injections that persist at time \\(T\\).
 
 $$
-\begin{aligned}
-\widehat L(T)
-&= L_\infty + A_{\mathcal F}(1+T)^{-q_{\mathcal F}} \\
-&\quad + \int_0^T
-\frac{A_0+A_1(1+u)^{-q_{\mathcal F}}}
-     {r(u)\bigl(1+c_{\mathcal K}(T-u)\bigr)^{q_{\mathcal K}}}\,\mathrm du .
-\end{aligned}
+\widehat L(T) = L_\infty + A_{\mathcal F}(1+T)^{-q_{\mathcal F}} + \int_0^T \frac{A_0+A_1(1+u)^{-q_{\mathcal F}}}{r(u)\bigl(1+c_{\mathcal K}(T-u)\bigr)^{q_{\mathcal K}}}\,\mathrm du.
 $$
 
 In the numerator, \\(A_0\\) is the constant part of the noise source and \\(A_1(1+u)^{-q_{\mathcal F}}\\) is the part that decays during training. The ratio \\(r(u)\\) scales the injection at time \\(u\\), and its effect on the current loss decays with the elapsed intrinsic time \\(T-u\\). The offsets of one keep the power-law terms finite at time zero. All seven parameters are fitted to loss over a finite training window. The baseline is inferred from that fit, and the noise-source amplitudes can differ from the baseline amplitude.
 
-For the paper's main 300M test, we fix \\(q_{\mathcal K}=1\\) and fit the other six parameters to the raw fixed-batch 8-1-1 validation losses. We freeze the fit and supply the known WSD path. The model never sees WSD loss after the checkpoint when fitting.
-
-The 8-1-1 fit has an RMSE of \\(1.31\times10^{-3}\\) nats/token. On the **held-out fixed-batch WSD tail**, the prediction RMSE is \\(1.58\times10^{-3}\\) nats/token. The second number answers the checkpoint question: it measures what happens when we change the training schedule and make a prediction with the original parameters.
+[Figure](#training-clock-animation) shows the fitted and predicted loss curves for the 300M model.
 
 This result supports the forcing–memory description as a predictive model in these runs. It leaves open what spectrum a trained LLM has and how its learned representation evolves during pretraining.
 {: .research-takeaway #prediction-takeaway}
-
-[Figure](#training-clock-animation) shows a complementary fit that also estimates \\(q_{\mathcal K}\\) on the 8-1-1 trajectory. The RMSE values above come from the fixed-exponent test.
 
 <details markdown="1">
 <summary>Explore how the surrogate parameters and schedules change a 124M trajectory</summary>

@@ -724,22 +724,12 @@ WSD 与 8-1-1 提供两条不同路径：前者在尾段逐渐降低学习率，
 预测 loss 由三项组成，分别是 loss floor、随内在时间衰减的 baseline，以及历次噪声注入在时刻 \\(T\\) 留下的影响。
 
 $$
-\begin{aligned}
-\widehat L(T)
-&= L_\infty + A_{\mathcal F}(1+T)^{-q_{\mathcal F}} \\
-&\quad + \int_0^T
-\frac{A_0+A_1(1+u)^{-q_{\mathcal F}}}
-     {r(u)\bigl(1+c_{\mathcal K}(T-u)\bigr)^{q_{\mathcal K}}}\,\mathrm du .
-\end{aligned}
+\widehat L(T) = L_\infty + A_{\mathcal F}(1+T)^{-q_{\mathcal F}} + \int_0^T \frac{A_0+A_1(1+u)^{-q_{\mathcal F}}}{r(u)\bigl(1+c_{\mathcal K}(T-u)\bigr)^{q_{\mathcal K}}}\,\mathrm du.
 $$
 
 积分分子中的 \\(A_0\\) 是噪声源的恒定部分，\\(A_1(1+u)^{-q_{\mathcal F}}\\) 是随训练减弱的部分。时刻 \\(u\\) 的注入强度还取决于当时的比值 \\(r(u)\\)，这次注入对当前 loss 的影响随经过的内在时间 \\(T-u\\) 衰减。幂律项中的偏移量 1 使各项在时间原点取有限值。模型的七个参数都由有限训练窗口内的 loss 拟合得到，baseline 也由这次拟合推断。噪声源和 baseline 的幅度可以不同。
 
-在主要的 300M 检验中，我们固定 \\(q_{\mathcal K}=1\\)，仅用固定 batch 的 8-1-1 原始 validation loss 拟合其余六个参数。随后冻结参数，只换入已知的 WSD 路径，预测它在分叉后的 loss。拟合不使用 WSD 分叉后的观测。
-
-[图](#training-clock-animation)展示的是同一 300M 实验的另一种拟合，七个参数全部由 8-1-1 确定；下面的误差对应固定 \\(q_{\mathcal K}=1\\) 的检验。
-
-8-1-1 拟合的 RMSE 为 \\(1.31\times10^{-3}\\) nats/token；固定 batch size 的 WSD 运行在分叉后尾段的预测 RMSE 为 \\(1.58\times10^{-3}\\) nats/token。前者衡量对已知曲线的描述，后者检验换 schedule 后是否还能预测。我们最关心的是后者。
+[图](#training-clock-animation)展示了用这个公式得到的 300M 模型拟合曲线和预测曲线。
 
 这些结果支持 forcing–memory 作为有效预测结构，但没有证明 LLM 的表示被冻结，或其真实谱满足随机特征模型的假设。这里转移的是可检验的响应描述，而不是把简单模型与 LLM 直接等同。
 {: #prediction-takeaway}
