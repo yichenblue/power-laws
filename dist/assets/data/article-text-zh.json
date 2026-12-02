@@ -28,6 +28,10 @@
     "training-clock-setup.lkk48d.1": {
       "source": "的方法，我们只用 8-1-1 的深橙色曲线拟合 FSL。固定这组参数，只把输入的 schedule 换成 WSD，模型也能预测 WSD 的验证 loss 轨迹（蓝色长虚线）。",
       "text": "的方法，我们只用 8-1-1 的深橙色曲线拟合我们 paper 中的 re-parameterized FSL。固定这组参数，只把输入的 schedule 换成 WSD，模型也能成功预测 WSD 的验证 loss 轨迹（蓝色长虚线）。"
+    },
+    "opening.iqr1tu.1": {
+      "source": "在每个计算预算下，对不同规模模型的训练所能达到的 loss 取最小值，就得到 compute-optimal frontier。要理解它何时遵循幂律、何时不遵循，需要先研究构成它的单模型训练曲线：模型和数据固定后，loss 在什么条件下呈幂律下降，训练 schedule 又怎样改变这一规律。",
+      "text": "要理解 scaling law 何时遵循幂律、何时不遵循，需要先研究构成它的单模型训练曲线：模型和数据固定后，loss 在什么条件下呈幂律下降，训练 schedule 又怎样改变这一规律。"
     }
   }
 }
