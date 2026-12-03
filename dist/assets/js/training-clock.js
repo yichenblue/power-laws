@@ -99,7 +99,7 @@
     ].map(s=>({...s,points:s.model?data.surrogate.series[s.id.startsWith('wsd')?'wsd':'811']:data.observed.series[s.id].map(p=>[p[1],p[2],p[0]])}));
     const observed=[...prefix,...series.filter(s=>!s.model).flatMap(s=>s.points)];
     const td=bounds(observed,0,.02), sd=bounds(observed,2,.02), yd=bounds(observed,1,.07);
-    let timeline=STOPS[1],playing=false,transitioning=false,frame=0,from=0,start=0,width=0,height=0,stage=-1,inspectX=null;
+    let timeline=STOPS[3],playing=false,transitioning=false,frame=0,from=0,start=0,width=0,height=0,stage=-1,inspectX=null;
     let left=62,right=0,top=30,bottom=0,frontWidth=0,frontBottom=0,vertical=0,depthX=0,depthY=0,tilt=0;
     let state=phases(timeline);
     const panel=el('div',{class:'training-clock'});

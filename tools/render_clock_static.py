@@ -11,14 +11,13 @@ import re
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.lines import Line2D
 from static_loss_panels import render_panel
 
 SITE = Path(__file__).resolve().parents[1]
 COLORS = {"wsd-lr": "#2166AC", "wsd-batch": "#8DB9D8",
           "811-lr": "#D66A00", "811-batch": "#F2B678"}
-LABELS = {"wsd-lr": "WSD · LR schedule, fixed batch size", "wsd-batch": "WSD · Batch size schedule, fixed learning rate",
-          "811-lr": "8-1-1 · LR schedule, fixed batch size", "811-batch": "8-1-1 · Batch size schedule, fixed learning rate"}
+LABELS = {"wsd-lr": "WSD · vary LR at fixed batch", "wsd-batch": "WSD · vary batch at fixed LR",
+          "811-lr": "8-1-1 · vary LR at fixed batch", "811-batch": "8-1-1 · vary batch at fixed LR"}
 
 
 def render_article_clocks(data):
@@ -46,16 +45,18 @@ def render_article_clocks(data):
                      reference=data["fork"][axis], series=lines)
 
 
-def render(data, kind, filename, hero=False):
+def render(data, kind, filename, *, surrogate=None):
+    hero = surrogate is not None
     col = 0 if kind == "step" else 1
     fig, ax = plt.subplots(figsize=(8.0, 4.6) if hero else (4.4, 3.8))
     fig.patch.set_facecolor("white")
     ax.set_facecolor("white")
+    handles = {}
     for key in ("wsd-batch", "811-batch", "wsd-lr", "811-lr"):
         points = data["series"][key]
-        ax.plot([p[col] for p in points], [p[2] for p in points],
-                color=COLORS[key], lw=2 if "batch" in key else 1.6,
-                label=LABELS[key], zorder=3)
+        handles[key], = ax.plot([p[col] for p in points], [p[2] for p in points],
+                                color=COLORS[key], lw=2 if "batch" in key else 1.6,
+                                label=LABELS[key], zorder=3)
     prefix = data["prefix"]
     ax.plot([p[col] for p in prefix], [p[2] for p in prefix], color="#929DA8", lw=1.5)
     ax.axvline(data["fork"][col], color="#96A1AA", ls=(0,(2,3)), lw=1, zorder=1)
@@ -78,18 +79,25 @@ def render(data, kind, filename, hero=False):
     for side in ("left", "bottom"):
         ax.spines[side].set_color("#AAB8C3")
         ax.spines[side].set_linewidth(.8)
-    ax.set_title("Different step counts" if kind == "step" else "Each pair nearly overlaps",
-                 fontsize=13, loc="left", pad=17, color="#182B3A", weight="medium")
     if hero:
-        order = ("wsd-lr", "811-lr", "wsd-batch", "811-batch")
-        handles = [Line2D([0], [0], color=COLORS[k], lw=2.4, label=LABELS[k]) for k in order]
-        fig.legend(handles=handles,ncol=2,frameon=False,loc="upper center",fontsize=11.5)
-        ax.set_title("")
-        fig.subplots_adjust(left=.12,right=.98,bottom=.16,top=.85)
+        for key, color, label in (("811", "#A34800", "8-1-1 · fitted loss"),
+                                  ("wsd", "#164F83", "WSD · frozen prediction")):
+            times, losses = zip(*surrogate["series"][key])
+            handles[key], = ax.plot(times, losses, color=color, lw=2.1,
+                                    dashes=(6, 3), label=label, zorder=4)
+        order = ("wsd-lr", "wsd-batch", "wsd", "811-lr", "811-batch", "811")
+        fig.legend(handles=[handles[k] for k in order], ncol=2, frameon=False,
+                   loc="upper center", fontsize=11.5, handlelength=3.5)
+        fig.subplots_adjust(left=.12,right=.98,bottom=.16,top=.78)
     else:
+        ax.set_title("Different step counts" if kind == "step" else "Each pair nearly overlaps",
+                     fontsize=13, loc="left", pad=17, color="#182B3A", weight="medium")
         fig.subplots_adjust(left=.19,right=.97,bottom=.20,top=.85)
-    fig.savefig(SITE / "dist/assets/images" / filename, format="svg", metadata={"Date":None})
+    output = SITE / "dist/assets/images" / filename
+    fig.savefig(output, format="svg", metadata={"Date":None})
     plt.close(fig)
+    if hero:
+        output.write_text(re.sub(r" +$", "", output.read_text(), flags=re.MULTILINE))
 
 
 if __name__ == "__main__":
@@ -99,12 +107,13 @@ if __name__ == "__main__":
     raw=args.source.read_text()
     if args.source.suffix == ".html":
         raw=re.search(r'<script type="application/json" id="layer-observations">(.*?)</script>',raw,re.S).group(1)
-    data=json.loads(raw)["observed"]
+    record=json.loads(raw)
+    data=record["observed"]
     plt.rcParams.update({"font.family":"DejaVu Sans","text.color":"#253746",
                          "axes.labelcolor":"#253746","xtick.color":"#607280","ytick.color":"#607280",
                          "svg.fonttype":"none","svg.hashsalt":"power-laws-clock-static"})
     render(data,"step","training-clock-step.svg")
     render(data,"intrinsic","training-clock-intrinsic.svg")
-    render(data,"intrinsic","training-clock-static.svg",hero=True)
+    render(data,"intrinsic","training-clock-static.svg",surrogate=record["surrogate"])
     render_article_clocks(data)
     print("Rendered the training-clock images and the two Figure 5 panels.")

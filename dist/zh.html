@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>简化模型能告诉我们哪些大模型训练规律？</title>
-  <meta name="description" content="同一次 300M 语言模型拟合预测了另一种学习率方案下的 loss，也在随机特征模型的相图上标出了这次训练的位置。两个响应指数怎样把简化模型和大模型联系起来？">
+  <title>两种模型，一张相图：简化模型如何对齐大语言模型？</title>
+  <meta name="description" content="用 8-1-1 拟合，预测 WSD，再把同一次 300M 训练放上随机特征模型的相图。沿着这条预测曲线，追踪简化模型和大语言模型怎样对齐。">
   <meta name="author" content="Yichen Wang">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="简化模型能告诉我们哪些大模型训练规律？">
-  <meta property="og:description" content="同一次 300M 语言模型拟合预测了另一种学习率方案下的 loss，也在随机特征模型的相图上标出了这次训练的位置。两个响应指数怎样把简化模型和大模型联系起来？">
+  <meta property="og:title" content="两种模型，一张相图：简化模型如何对齐大语言模型？">
+  <meta property="og:description" content="用 8-1-1 拟合，预测 WSD，再把同一次 300M 训练放上随机特征模型的相图。沿着这条预测曲线，追踪简化模型和大语言模型怎样对齐。">
   <meta property="og:url" content="https://yichenblue.github.io/power-laws/zh.html">
   <link rel="canonical" href="https://yichenblue.github.io/power-laws/zh.html">
   <link rel="alternate" hreflang="en" href="./index.html">
@@ -48,7 +48,7 @@
   <script src="./assets/js/reading-guide.js" defer></script>
   <script src="./assets/js/research-article.js" defer></script>
   <script src="./assets/js/interactive-figures.js?v=20261202-reading-position" defer></script>
-  <script src="./assets/js/training-clock.js?v=20261202-layout" defer></script>
+  <script src="./assets/js/training-clock.js?v=20261203-wsd-opening" defer></script>
   <script src="./assets/js/single-injection.js?v=20261202-eight-directions" defer></script>
   <script src="./assets/js/spectral-response.js?v=20261202-figure-numbers" defer></script>
   <script src="./assets/js/phase-explorer.js?v=20261203-fit-selection" defer></script>
@@ -61,7 +61,7 @@
     <article class="page">
       <div class="page__inner-wrap">
         <header id="article-start" tabindex="-1">
-          <h1 class="page__title">简化模型能告诉我们哪些大模型训练规律？</h1>
+          <h1 class="page__title">两种模型，一张相图：简化模型如何对齐大语言模型？</h1>
           <p class="reading-guide-note">正文约 19 分钟；可选内容约 20 分钟 · <button id="copy-edit" class="copy-launch" type="button" hidden>编辑文字</button></p>
         </header>
         <aside class="reading-guide" aria-label="文章导航">
@@ -72,53 +72,61 @@
                 <li><a href="#article-start">概览</a></li>
 
                 <li>
-                  <a href="#where-do-llms-land">这次语言模型训练落在相图的哪里？</a>
+                  <a href="#where-do-llms-land">预测 WSD 的那次拟合，在相图上落在哪里？</a>
 
                 </li>
 
                 <li>
-                  <a href="#why-sgd-has-memory">在简化模型里，究竟能算出什么？</a>
+                  <a href="#why-sgd-has-memory">在简化模型里，把一次更新的影响单独算出来</a>
 
                 </li>
 
                 <li>
-                  <a href="#where-power-law-decay-comes-from">相图的两根轴从哪里来？</a>
+                  <a href="#where-power-law-decay-comes-from">把两种响应变成相图上的坐标</a>
 
                 </li>
 
                 <li>
-                  <a href="#how-data-and-schedules-change-loss" class="reading-guide__part">给定响应，改变训练方案会怎样？</a>
+                  <a href="#how-data-and-schedules-change-loss" class="reading-guide__part">把学习率和 batch size 写成对响应的干预</a>
 
                   <ul class="reading-guide__subsections">
 
-                    <li><a href="#how-training-schedules-transform-the-response">退火可以减少新噪声，但不能立即清除旧噪声</a></li>
+                    <li><a href="#how-training-schedules-transform-the-response">一次退火，还能改变多少已经注入的噪声？</a></li>
 
                   </ul>
 
                 </li>
 
                 <li>
-                  <a href="#from-theory-to-llm-pretraining" class="reading-guide__part">回到大模型，检验对训练干预的预测</a>
+                  <a href="#from-theory-to-llm-pretraining" class="reading-guide__part">从一条 LLM 轨迹估计响应，再预测另一条</a>
 
                   <ul class="reading-guide__subsections">
 
-                    <li><a href="#two-implementations-of-the-same-ratio-path">同一条路径，换一种实现</a></li>
+                    <li><a href="#estimate-response-from-one-run">只用 8-1-1 估计七个参数</a></li>
 
-                    <li><a href="#fit-one-schedule-and-predict-another">改变路径，参数不动还能预测吗？</a></li>
+                    <li><a href="#two-implementations-of-the-same-ratio-path">先固定比值路径，换一种实现</a></li>
 
-                    <li><a href="#why-loss-drops-when-learning-rate-falls">在不同 checkpoint 降低学习率</a></li>
+                    <li><a href="#fit-one-schedule-and-predict-another">再改变路径，用冻结的参数预测 WSD</a></li>
 
                   </ul>
 
                 </li>
 
                 <li>
-                  <a href="#why-does-the-memory-exponent-keep-landing-near-one">LLM 在相图上的位置能定得多准？</a>
+                  <a href="#why-does-the-memory-exponent-keep-landing-near-one" class="reading-guide__part">换语料、优化器和 checkpoint，对齐的位置还稳吗？</a>
+
+                  <ul class="reading-guide__subsections">
+
+                    <li><a href="#why-loss-drops-when-learning-rate-falls">在四个 checkpoint 重复同一种干预</a></li>
+
+                    <li><a href="#how-well-are-the-coordinates-identified">有限的训练记录能分辨多近的指数？</a></li>
+
+                  </ul>
 
                 </li>
 
                 <li>
-                  <a href="#from-explanation-to-prediction">从预测一条轨迹，到理解它的位置</a>
+                  <a href="#from-explanation-to-prediction">简化模型对齐了大语言模型的什么？</a>
 
                 </li>
 
@@ -135,22 +143,20 @@
 
 <p>Yichen Wang · Fanghui Liu · Yudong Chen</p>
 
-<p class="research-lead" id="introduction">只看一个语言模型在一种学习率方案下的训练记录，能预测它换一种方案后的 loss 吗？我们从一个只训练输出权重的随机特征模型出发，用它描述误差如何消退。在一个 300M 语言模型上，只用 8-1-1 轨迹拟合参数，就预测到了同一 checkpoint 出发、改用 warmup–stable–decay（WSD）后的验证 loss。</p>
+<p class="research-lead" id="introduction">一个只训练输出层的随机特征模型，怎样和一个会学习内部表示的大语言模型对齐？我们的切入点是训练中两种可以追踪的变化：初始误差消退得多快，一次随机更新的影响又能持续多久。简化模型给出了这两种响应的规律。要看它们在语言模型上是否有用，可以做一个检验：只看一种学习率方案下的训练，预测改用另一种方案后的整条 loss 曲线。</p>
 
-<p>在下面的动画中选择「WSD 预测」。深橙色实线是用来拟合的 8-1-1 训练记录。固定全部七个参数，只把输入换成 WSD 的训练方案，就得到蓝色长虚线。蓝色实线是实际跑完 WSD 后测得的结果，可以直接检验预测。</p>
+<p>我们在一个 300M nanoGPT 上做了这个检验。从同一 checkpoint 出发，8-1-1 分两次降低学习率，warmup–stable–decay（WSD）则在尾段逐渐降低学习率。我们只用 8-1-1 的记录拟合七个参数，固定它们，再输入 WSD 的学习率方案。<a href="#training-clock-animation" data-figure-ref>图1</a>中的蓝色虚线是预测，蓝色实线是实测的 WSD 验证 loss。虚线跟上了实线在退火阶段的下弯。同一次拟合还告诉我们，这个语言模型落在简化模型相图的什么位置。</p>
 
 <figure id="training-clock-animation" class="research-interactive-figure">
   <div data-training-clock="" data-clock-src="./assets/data/training-clock.json" data-lang="zh">
-    <img class="training-clock__fallback" src="./assets/images/training-clock-static.svg" alt="Intrinsic time 下的 WSD 与 8-1-1 配对曲线；选择阶段可以对比时钟、拟合和冻结参数后的预测。" width="800" height="460" loading="eager" fetchpriority="high" decoding="async" />
+    <img class="training-clock__fallback" src="./assets/images/training-clock-static.svg?v=20261203-wsd-opening" alt="300M nanoGPT 从同一 checkpoint 出发。用 8-1-1 拟合后冻结参数，比较 WSD 预测曲线和实测验证 loss。" width="800" height="460" loading="eager" fetchpriority="high" decoding="async" />
   </div>
-  <figcaption id="training-clock-setup"><strong data-figure-number>图1.</strong> <strong>从 8-1-1 预测 WSD。</strong>300M nanoGPT 在 OpenWebText 上用普通 SGD 训练。灰线是固定学习率和 batch size 的共享前缀。分叉后，8-1-1 分两次降学习率（橙色），WSD 逐渐降学习率（蓝色）。每种颜色的深线固定 batch、调学习率，浅线固定学习率、调 batch，两种实现匹配整条 \(B/\eta\) 路径。沿用 <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a> 的拟合与迁移方法，我们用论文中重新参数化的 functional scaling law（FSL）拟合深橙色轨迹。WSD 的 loss 仅用于检验预测。</figcaption>
+  <figcaption id="training-clock-setup"><strong data-figure-number>图1.</strong> <strong>在 8-1-1 上拟合，在 WSD 上检验。</strong>300M nanoGPT 在 OpenWebText 上用普通 SGD 训练。灰色是两条方案共有的训练前缀，深橙色是用于拟合的 8-1-1 轨迹。切换到前面的动画阶段，还可以比较固定 batch 调学习率与固定学习率调 batch 的两种实现。拟合与跨方案预测沿用 <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a> 的流程。</figcaption>
 </figure>
 
-<h2 id="where-do-llms-land">这次语言模型训练落在相图的哪里？</h2>
+<h2 id="where-do-llms-land">预测 WSD 的那次拟合，在相图上落在哪里？</h2>
 
-<p>刚才预测 WSD 的那次拟合，还给出了两个数：\(q_{\mathcal F}=0.291\) 和 \(q_{\mathcal K}=0.989\)。在随机特征模型中，前者描述可学习的初始误差怎样消退，后者描述一次随机更新对未来误差的影响怎样消退。论文按这两种响应的行为划分了 \(3+3(+2)\) 个传播区域。既然从 LLM 的训练记录也能估计这两个指数，我们就能在同一张图上标出这次训练的位置。</p>
-
-<p>在下面的相图中，先找到刚才预测 WSD 的 300M 点。它落在 \(q_{\mathcal K}=1\) 线的下方，紧贴长期记忆区 LM₁ 与可积记忆区 IM₁ 的交界。这个位置有动力学含义。若一次扰动的长时影响按 \(v^{-q_{\mathcal K}}\) 消退，持续等强度注入时，过去扰动留下的总权重在边界下方会一直增长，在上方则趋于有限值。</p>
+<p>刚刚画出蓝色虚线的七个参数中，有两个也是简化模型相图的坐标。横轴 \(q_{\mathcal F}\) 衡量可学习的初始误差消退多快，纵轴 \(q_{\mathcal K}\) 衡量一次噪声注入的影响消退多快。那条 300M 训练轨迹给出 \((q_{\mathcal F},q_{\mathcal K})=(0.291,0.989)\)。<a href="#phase-explorer" data-figure-ref>图2</a>把这组数标在论文的 \(3+3(+2)\) 相图上。</p>
 
 <figure class="phase-explorer research-interactive-figure" id="phase-explorer" data-phase-explorer="" data-map-source="./assets/images/phase-map-paper.svg" data-source="./assets/data/phase-explorer.json?v=20261203-fit-selection" data-lang="zh">
   <div class="phase-explorer__fallback">
@@ -160,106 +166,19 @@
   <figcaption><strong data-figure-number>图2.</strong> <strong>不同训练设置下的响应指数。</strong>圆环标出<a href="#training-clock-animation" data-figure-ref>图1</a>用来预测 WSD 的 300M 拟合。先看全部点与横线之间的距离，再放大到 1 附近。选择一个点可以查看它的两个指数、训练时钟和拟合设置。</figcaption>
 </figure>
 
-<p>默认图汇集了自然文本训练的 20 个主要拟合。横线是理论给出的 \(q_{\mathcal K}=1\) 边界。在 0–2 的纵轴上，20 个点的中位数为 0.953，其中 19 个落在 0.8–1.2。Hybrid Muon 的拟合为 0.794，稍低于这一区间。各点使用各自的训练窗口和时钟，多 checkpoint 与不同 schedule 的拟合有些共用训练前缀，因此这个计数描述的是图中的分布。</p>
+<p>这个点落在长期记忆区 LM₁ 一侧，紧贴它与可积记忆区 IM₁ 的分界线 \(q_{\mathcal K}=1\)。这条线之所以重要，是因为在简化模型中，如果过去的每一步都注入同等强度的噪声，留到今天的总权重在线上方趋向有限值，在线下方仍会增长。放眼图中的 20 个主要拟合，19 个的 \(q_{\mathcal K}\) 落在 0.8–1.2。位置来自训练记录，边界的含义来自理论。</p>
 
-<table>
-  <thead>
-    <tr>
-      <th>拟合设置</th>
-      <th>\(q_{\mathcal K}\)</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>四组基准 SGD（124M / 300M）</td>
-      <td>0.952–1.017</td>
-    </tr>
-    <tr>
-      <td>8-1-1，峰值 LR 提到 0.1（124M / 300M）</td>
-      <td>0.948、0.960</td>
-    </tr>
-    <tr>
-      <td>124M SGD，四个分叉点由早到晚</td>
-      <td>0.942、0.852、1.018、0.953</td>
-    </tr>
-    <tr>
-      <td>124M Adam，同样四个分叉点</td>
-      <td>0.999、0.939、0.959、1.063</td>
-    </tr>
-    <tr>
-      <td>124M SGD，直接拟合五条 WSD（峰值 LR 0.0025–0.1）</td>
-      <td>0.869–0.972</td>
-    </tr>
-    <tr>
-      <td>300M Hybrid Muon，8-1-1</td>
-      <td>0.794</td>
-    </tr>
-  </tbody>
-</table>
+<p>我们怎么知道该用这两个坐标？要回答这个问题，得回到简化模型，看一次随机更新究竟在 loss 里留下了什么。</p>
 
-<p>两组峰值 LR 为 0.1 的结果来自论文的跨 schedule 检验。多 checkpoint 实验则在 0.65B、1.30B、2.60B 和 5.20B tokens 处分叉，分别用每条 8-1-1 轨迹自由拟合七参。这组 SGD 和 Adam 使用的拟合时钟都是 \(T=\sum_t\eta_t\)；Hybrid Muon 使用归一化的平方时钟 \(T=\sum_t(\eta_t/\eta_{\rm base})^2\)。时钟决定扰动的“年龄”怎样计算，因此比较优化器时也要看点旁的拟合设置。</p>
+<h2 id="why-sgd-has-memory">在简化模型里，把一次更新的影响单独算出来</h2>
 
-<details>
-  <summary>图 1 的 300M 点与三个基准 124M 点的完整坐标</summary>
-
-  <table>
-    <thead>
-      <tr>
-        <th>训练数据与模型</th>
-        <th style="text-align: right">tokens</th>
-        <th style="text-align: right">\(q_{\mathcal F}\)</th>
-        <th style="text-align: right">\(q_{\mathcal K}\)</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>OpenWebText，300M（<a href="#training-clock-animation" data-figure-ref>图1</a>）</td>
-        <td style="text-align: right">6.5B</td>
-        <td style="text-align: right">0.291</td>
-        <td style="text-align: right">0.989</td>
-      </tr>
-      <tr>
-        <td>OpenWebText，124M</td>
-        <td style="text-align: right">2.5B</td>
-        <td style="text-align: right">0.374</td>
-        <td style="text-align: right">1.017</td>
-      </tr>
-      <tr>
-        <td>FineWeb，124M</td>
-        <td style="text-align: right">2.5B</td>
-        <td style="text-align: right">0.405</td>
-        <td style="text-align: right">0.952</td>
-      </tr>
-      <tr>
-        <td>peS2o V2，124M</td>
-        <td style="text-align: right">2.5B</td>
-        <td style="text-align: right">0.365</td>
-        <td style="text-align: right">0.995</td>
-      </tr>
-    </tbody>
-  </table>
-
-</details>
-
-<p>要理解为什么可以这样对齐，先倒回到能够精确计算这两个响应的模型。</p>
-
-<h2 id="why-sgd-has-memory">在简化模型里，究竟能算出什么？</h2>
-
-<p>我们从固定表示的线性随机特征模型出发：输入经过一个固定随机映射，只有输出权重参与训练。对于 Gaussian 输入、平方损失和在线 SGD，在给定随机表示后，期望平方预测误差 \(R_t\) 满足精确递推</p>
+<p>在随机特征模型里，输入先经过固定的随机映射，SGD 只更新输出权重。在高斯输入、平方损失和在线 SGD 的设定下，给定随机表示后，我们可以把期望平方预测误差 \(R_t\) 精确地写成两项：</p>
 
 \[R_t=F_t+\sum_{s&lt;t}K_{t,s}\bigl(R_s+\sigma^2\bigr).\]
 
-<p>\(F_t\) 是 forcing：初始目标误差在没有反馈时如何传播。\(K_{t,s}\) 是 memory kernel：第 \(s\) 步注入的误差如何影响第 \(t\) 步。噪声源包含剩余预测误差 \(R_s\)，也包含标签噪声方差 \(\sigma^2\)。所以即使标签完全干净，minibatch 采样仍然可能产生 memory。</p>
+<p>第一项 \(F_t\) 称为 forcing，描述初始目标误差随训练消退的过程。求和项是历次随机更新留下的 memory。第 \(s\) 步的噪声源取决于当时剩余的误差 \(R_s\) 和标签噪声方差 \(\sigma^2\)，而核 \(K_{t,s}\) 决定这次注入到第 \(t\) 步还剩多少影响。即使标签完全干净，minibatch 采样也会把尚未消退的误差带入后续更新。</p>
 
-<p>设学习率为 \(\eta_t\)，batch size 为 \(B_t\)，minibatch 梯度误差为 \(\xi_t\)。普通 SGD 可以写成</p>
-
-\[\theta_{t+1}=\theta_t-\eta_t\nabla\mathcal L(\theta_t)-\eta_t\xi_t.\]
-
-<p>给定当前参数并独立采样时，\(\xi_t\) 的条件均值为零，协方差为 \(\Sigma(\theta_t)/B_t\)，其中 \(\Sigma\) 是单样本梯度的协方差。因此，每一步参数扰动的方差尺度是 \(\eta_t^2/B_t\)。</p>
-
-<p>但扰动有多大，只是问题的一半。下一步更新从已经被扰动的参数出发，再下一步也是如此。过去的扰动可能很快被消除，也可能持续影响很久。我们把这种历史影响称为 memory；在这里，它指一次随机扰动对后来 loss 的影响能持续多久。</p>
-
-<p>递推揭示了两种可以分别考察的时间响应：即使两次训练今天的误差一样，尚未学会的信号和过去采样留下的误差也可以占不同比重。给定随机表示时，我们可以算出它们各自怎样传播。在 LLM 上，能够观测的是总的验证 loss；能否从中估计这些响应，还需要用另一次训练干预来检验。</p>
+<p>这个区分决定了我们可以拿什么与 LLM 对齐。简化模型给出两种响应各自的传播规律。在语言模型实验中，我们观测到的是总验证 loss。要从总量中区分它们，需要找一种干预，使两种响应以不同方式改变。</p>
 
 <details>
   <summary><strong>推导：SGD 噪声如何影响后续 loss</strong></summary>
@@ -421,9 +340,9 @@ M_{n,s}\eta_s^3\mathbb E\|\xi_s\|^3.\]
 
 </details>
 
-<h2 id="where-power-law-decay-comes-from">相图的两根轴从哪里来？</h2>
+<h2 id="where-power-law-decay-comes-from">把两种响应变成相图上的坐标</h2>
 
-<p id="different-directions-learn-at-different-speeds">先暂时忽略新注入的噪声。在<a href="#fast-slow-landscape" data-figure-ref>图3</a>的二次损失中，不同方向有不同曲率。较陡的方向梯度较大，同样的参数偏差通常消除得更快；较平的方向则需要更长时间。</p>
+<p id="different-directions-learn-at-different-speeds">先看 forcing。把初始误差拆到简化模型的各个特征方向上，同样一次梯度更新会更快地消除陡峭方向上的误差。<a href="#fast-slow-landscape" data-figure-ref>图3</a>从相同偏差出发，比较在陡、缓两个方向上分别走四步的结果。</p>
 
 <figure id="fast-slow-landscape" class="research-interactive-figure curvature-landscape" data-curvature-landscape="" data-lang="zh">
   <a class="curvature-landscape__fallback" href="./assets/images/fast-slow-landscape.png" aria-label="放大快方向与慢方向的 landscape 示意图">
@@ -433,9 +352,7 @@ M_{n,s}\eta_s^3\mathbb E\|\xi_s\|^3.\]
   <figcaption><strong data-figure-number>图3.</strong> <strong>相同步长下，较陡的方向每次消除更大比例的误差。</strong><span class="curvature-landscape__interactive-note">粗彩线表示已走过的轨迹，空心圆表示起点。</span></figcaption>
 </figure>
 
-<p>将一个方向的曲率记为 \(\lambda\)，并把学习率累加成 intrinsic time（内在时间）\(T=\sum_{s&lt;t}\eta_s\)。这一方向的平方误差，在小步长近似下按 \(e^{-2\lambda T}\) 衰减。于是，在时刻 \(T\)，\(\lambda\) 远大于 \(1/T\) 的方向大多已经学会，\(\lambda\) 小于或接近 \(1/T\) 的方向仍有误差留下。Lei Wu 与合作者的 FSL 论文也用这一指数衰减因子刻画了不同特征方向的学习速度（<a href="https://proceedings.neurips.cc/paper_files/paper/2025/file/92abec9d3f278c648dfe99c8b8f35954-Paper-Conference.pdf#page=31">Li et al., 2025，式 (30)</a>）。</p>
-
-<p>这给出了一个移动的谱阈值：训练越久，剩余 loss 越取决于更小特征值的方向。粗略地说，我们只需问，阈值 \(1/T\) 以下还有多少误差权重？</p>
+<p>把一个方向的曲率记为 \(\lambda\)，把累加的学习率记作内在时间 \(T=\sum_{s&lt;t}\eta_s\)。在小步长近似下，这一方向的平方误差按 \(e^{-2\lambda T}\) 衰减。到时刻 \(T\)，\(\lambda\) 远大于 \(1/T\) 的方向大多已经学会，剩余误差主要来自阈值附近及其以下的慢方向。<a href="https://proceedings.neurips.cc/paper_files/paper/2025/file/92abec9d3f278c648dfe99c8b8f35954-Paper-Conference.pdf#page=31">Li et al. (2025)，式 (30)</a> 也用这个衰减因子描述不同方向的学习速度。</p>
 
 <details>
   <summary><strong>推导：曲率如何决定误差衰减速度</strong></summary>
@@ -506,9 +423,9 @@ t_{\mathrm{learn},j}\asymp\frac1{\eta\lambda_j}.\]
 
 \[\text{阈值 }x\text{ 以下的累计权重}\ \propto\ x^q\quad\Longrightarrow\quad\text{时刻 }T\text{ 的剩余响应}\ \propto\ T^{-q}.\]
 
-<p id="when-do-these-learning-speeds-produce-a-power-law">单个方向虽然指数衰减，许多不同时间尺度的方向相加，却可以形成幂律。这里重要的是累计权重，而不只是第 \(j\) 个特征值是否恰好满足某个幂律公式。</p>
+<p id="when-do-these-learning-speeds-produce-a-power-law">于是，每个方向都可以指数衰减，加起来却呈幂律。关键在于阈值 \(1/T\) 以下还累积着多少权重。</p>
 
-<p>而且，forcing 与 memory 使用的权重不同。Forcing 看目标在慢方向上有多少能量；在我们的模型中，单次 memory 的谱权重与特征值的平方有关。一个方向可能几乎没有初始信号需要学习，却依然承载随机更新带来的误差。</p>
+<p>现在对一次噪声注入做同样的计算。在给定方向上，它和初始误差服从同一个衰减因子，但有不同的起始权重。forcing 按目标在该方向上的能量加权，单次 memory 按特征值的平方加权。因此，几乎没有目标信号的慢方向，仍能让一次随机更新的影响持续很久。</p>
 
 <figure id="spectral-response-explorer" class="spectral-response research-interactive-figure" data-spectral-response="" data-src="./assets/data/spectral-response.json?v=20261202-eight-directions" data-lang="zh">
   <img class="spectral-response__fallback" src="./assets/images/spectral-response-static.svg?v=20261202-spectral-views" alt="32 组谱贡献按特征值大小着色，相加得到单次 memory response，并展示 T = 10 时各组的剩余权重。" loading="lazy" decoding="async" />
@@ -528,13 +445,11 @@ t_{\mathrm{learn},j}\asymp\frac1{\eta\lambda_j}.\]
   <figcaption><strong data-figure-number>图5.</strong> <strong>累计谱权重与响应的衰减。</strong> 本例取 \(\lambda_j=j^{-0.8}\)、\(\lvert\theta_j^\star\rvert^2\propto e^{-j}\)。左图中，慢方向上的目标能量很小，橙色的累计权重和 forcing 都比任意负幂衰减得快。中图按 \(\lambda_j^2\) 加权，蓝色阶梯线与单次响应 \(k(T)\) 在图示幂律区间近似平行，斜率约为 \(-3/4\)。右图显示累积 memory 主导后期的 loss。空心点是 20 次 SGD 运行的均值。</figcaption>
 </figure>
 
-<p id="loss-slope-takeaway">这组例子说明了一个容易被忽略的问题：观测到 loss 呈幂律，并不足以反推出它的来源。未学会的信号可以形成幂律，训练噪声的历史影响也可以形成幂律。不同机制可能给出相近的斜率，这就是仅凭总 loss 指数无法识别机制的原因。</p>
+<p id="loss-slope-takeaway"><a href="#rapid-target-explorer" data-figure-ref>图5</a>给出了一个可以辨别两者的例子。慢方向上几乎没有目标能量，左图的 forcing 很快消退。中图的一次噪声注入却留下了幂律尾部，多次注入后，右图的总 loss 也出现了长尾。只拟合右图的一条斜率，就会漏掉产生它的机制。</p>
 
-<p>固定学习率和 batch size 时，同一幂律窗口内的 loss 斜率可以用来外推这条曲线。要预测换方案后的 loss，还得知道斜率来自哪个分量：在内在时间上，若 forcing 仍主导，指数可以保持；若累积 memory 主导，改变噪声注入路径就可能改变指数。这正是开篇用两个响应坐标给语言模型定位的理由。</p>
+<p>在同一学习率和 batch size 下，两种机制可以给出相近的 loss 斜率。要预测换方案后的曲线，区别就很重要：在内在时间上，若 forcing 仍主导，它的指数可以保持；若历史噪声主导，改变注入路径就可能改变总 loss 的指数。</p>
 
-<p>反过来，幂律也不是必然的。如果只有有限个正特征值，最慢的正模态最终也会被学会，相应瞬态会转为指数衰减。若谱只在有限范围内具有尺度结构，幂律通常也只存在于相应的时间窗口。</p>
-
-<p>我们的理论将移动阈值的直觉变成了分量层面的充要判据：在论文规定的大宽度、长时间极限及谱窗口条件下，forcing 或单次 memory 具有幂律尾部，当且仅当各自低频累计谱权重具有相应的渐近形式。这个结论分别针对两个分量，并不是任意总 loss 或真实 LLM 幂律的充要条件。总 loss 还要计入历史累积与反馈。</p>
+<p>论文给出了区分两种来源的谱判据。在规定的大宽度、长时间极限和谱窗口内，forcing 或单次 memory 具有幂律尾部，当且仅当各自的低频累计谱权重具有对应的渐近形式。有限个正特征值的模型最终会进入指数衰减，即使它在中间一段时间看起来像幂律。在 LLM 上，我们从可观测窗口估计这两个响应指数；对低频谱的充要判据来自简化模型。</p>
 
 <details>
   <summary>推导：两种响应各自的低频累计谱权重</summary>
@@ -598,31 +513,27 @@ q_{\mathcal K}=2-\frac{1}{2\alpha}.\]
 
 <p id="why-response-exponents">\(\alpha,\beta\) 描述<strong>不同特征方向之间</strong>的差异：特征值和目标系数怎样随方向编号衰减。\(q_{\mathcal F},q_{\mathcal K}\) 描述<strong>训练过程中</strong>的变化：初始误差消退多快，一次噪声注入的影响能持续多久。比较不同训练方案时，直接用到的正是这两种时间响应。即使底层谱和目标系数没有规则的幂律，只要响应有幂律尾部，这两个指数仍然有意义。</p>
 
-<p id="three-kinds-of-memory">回看<a href="#phase-explorer" data-figure-ref>图2</a>。\(q_{\mathcal K}=1\) 决定单次扰动响应是否可积；\(q_{\mathcal F}=1\) 对初始误差响应提出同一个问题；\(q_{\mathcal F}=q_{\mathcal K}\) 则标出二者衰减一样快的位置。这三条线划出三个长期记忆区和三个可积记忆区。当 \(0&lt;\alpha&lt;1/4\) 时，平方谱权重随宽度增长，还要单独区分两个有限宽度区（finite bulk，FB）。这两个区域保留了显式的宽度依赖。\(3+3(+2)\) 数的就是这些传播情形。</p>
+<p id="three-kinds-of-memory">现在可以读出<a href="#phase-explorer" data-figure-ref>图2</a>的分区了。\(q_{\mathcal K}=1\) 标记单次噪声响应的可积性边界，\(q_{\mathcal F}=1\) 对初始误差响应给出同一条界限，\(q_{\mathcal F}=q_{\mathcal K}\) 则表示二者衰减得一样快。这三条线划出三个长期记忆区和三个可积记忆区。对 \(0&lt;\alpha&lt;1/4\)，平方谱权重随宽度增长，还须单独处理两个显式依赖宽度的有限宽度区（finite bulk）。这就是论文的 \(3+3(+2)\)。</p>
 
-<h2 id="how-data-and-schedules-change-loss">给定响应，改变训练方案会怎样？</h2>
+<h2 id="how-data-and-schedules-change-loss">把学习率和 batch size 写成对响应的干预</h2>
 
-<p>相图给出一次误差能留下多久，要预测一整条轨迹，还需要知道每一步注入多少误差。普通 SGD 中，一步更新让内在时间前进 \(\eta_t\)，同时注入尺度为 \(\eta_t^2/B_t\) 的方差。两者相除，就得到每单位内在时间的注入尺度：</p>
+<p>知道一次噪声能持续多久，还缺少一个量才能预测整条 loss：每一步注入了多少噪声？在普通 SGD 中，独立 minibatch 采样让梯度噪声的协方差随 \(1/B_t\) 缩放。参数更新再乘以学习率 \(\eta_t\)，于是一步的注入方差随 \(\eta_t^2/B_t\) 缩放。同一步推进的内在时间是 \(\eta_t\)，所以每单位内在时间的注入尺度是</p>
 
 \[T_t=\sum_{s&lt;t}\eta_s,\qquad r_t=\frac{B_t}{\eta_t},\qquad \frac{\eta_t^2/B_t}{\eta_t}=\frac{1}{r_t}.\]
 
-<p>\(T\) 记录确定性学习累计推进了多少，\(r\) 的倒数控制这段推进伴随多少采样噪声。固定 batch size 降低学习率，或者固定学习率增大 batch size，都会降低每单位内在时间的噪声。这一联系也与 <a href="https://arxiv.org/abs/1711.00489">batch-size scaling</a> 和 <a href="https://arxiv.org/abs/2509.19189">functional scaling law</a> 的研究结果一致。</p>
+<p>这样，简化模型和语言模型就可以用同一组量描述一次干预。\(T\) 衡量学习推进了多少，\(1/r\) 衡量每单位推进伴随多少噪声。固定 batch 降低学习率，或者固定学习率增大 batch，都可以降低注入强度。<a href="https://arxiv.org/abs/1711.00489">Smith et al. (2018)</a> 和 <a href="https://arxiv.org/abs/2509.19189">Li et al. (2025)</a> 也讨论了这两种操作的联系。</p>
 
-<p>这里必须匹配的是整条 \(r(T)\) 路径，而不只是最终的比值。两个训练方案即使最终的学习率和 batch size 相同，前期注入的噪声不同，也可能有不同的后续 loss。</p>
-
-<p>用 \(k(v)\) 表示一次注入经过内在时间 \(v\) 后还剩多少影响，历史累积就有一个直观结构：</p>
+<p>用 \(k(v)\) 表示一次注入经过内在时间 \(v\) 后留下的影响。把之前每一步按年龄加权，得到</p>
 
 \[\text{累积影响}\ \approx\ \int_0^T\frac{\text{时刻 }u\text{ 的噪声源}}{r(u)}\,k(T-u)\,\mathrm du.\]
 
-<p>这不是给任意神经网络套上的精确公式。在可解析模型中，它来自相应稳定性与传播条件下的理论；在 LLM 中，我们用它构造一个待验证的近似响应模型。</p>
+<p>在论文的稳定性与传播条件下，这个结构来自随机特征模型的递推。它给 LLM 提出了可检验的预期：同一条 \(r(T)\) 路径应产生相近的 loss。即使最终的 \(r\) 相同，不同的注入历史仍能产生不同的 loss。</p>
 
-<h3 id="how-training-schedules-transform-the-response">退火可以减少新噪声，但不能立即清除旧噪声</h3>
+<h3 id="how-training-schedules-transform-the-response">一次退火，还能改变多少已经注入的噪声？</h3>
 
-<p>若后期让 \(r(T)\) 增长得更快，新噪声会减少。但早期已经注入的误差仍需按 \(k(T)\) 消退。在论文的幂律窗口及相应条件下，相对于同 schedule 的 clean-label SGD，标签噪声额外响应的衰减指数受 \(q_{\mathcal K}\) 限制。这就是 memory ceiling。</p>
+<p>后期让 \(r(T)\) 增长得更快，可以减少新噪声。早先的噪声仍须按 \(k\) 的尾部消退。在论文的幂律窗口和相应假设下，相对于同方案的 clean-label SGD，额外标签噪声的响应受到这个衰减速度的限制。论文称之为 memory ceiling。</p>
 
-<p>因此，schedule 可能保持 clean-label SGD 的下降指数，也可能让更慢的噪声响应主导，改变指数；如果额外响应不再以正幂次衰减，原来的下降幂律就被破坏。这里 clean-label SGD 仍有 minibatch noise，它的指数一般不等于 forcing 指数。</p>
-
-<p><a href="#schedule-explorer" data-figure-ref>图7</a>比较了 clean-label SGD 的 excess-loss 指数 \(q_0\)（描述 loss 高于其 floor 的部分按 \(T^{-q_0}\) 衰减）与比值增长指数 \(\vartheta\)（由 \(r(T)\sim T^\vartheta\) 定义）。clean-label SGD 仍包含 minibatch noise，因此 \(q_0\) 一般不等于 forcing 指数 \(q_{\mathcal F}\)。</p>
+<p><a href="#schedule-explorer" data-figure-ref>图7</a>从这一限制读出三类结果。横纵坐标比较 clean-label SGD 超出 loss floor 的部分按多快衰减（指数 \(q_0\)），以及 \(r(T)\) 增长多快（\(r(T)\sim T^\vartheta\)）。随两者的相对大小变化，注入噪声可以保持原下降指数、产生更慢的下降指数，或使额外误差不再以正幂次衰减。clean-label SGD 仍含 minibatch noise，\(q_0\) 因此一般也就不同于 forcing 的指数。</p>
 
 <figure class="schedule-explorer research-interactive-figure" id="schedule-explorer" data-schedule-explorer="" data-map-source="./assets/images/schedule-map-paper.svg" data-lang="zh">
   <div class="schedule-explorer__fallback"><img src="./assets/images/main-fig4-schedule-map.png" alt="相图展示了 schedule 何时保持、改变或破坏 clean-label SGD 的幂律。" style="display:block;width:min(100%,570px);height:auto;margin-inline:auto;" /></div>
@@ -654,35 +565,114 @@ aT^{-q_{\mathcal K}}\!\left[1+q_{\mathcal K}\displaystyle\int_1^T u^{-\vartheta}
 
 </details>
 
-<p>在语言模型上可以直接改变比值路径，检验这个理论预期的方向。论文把一个 30M OpenWebText 模型从同一 checkpoint 分出 11 条普通 SGD 轨迹，固定 batch size 为 8，改变 \(B/\eta\) 的增长指数 \(\vartheta\)。在相同的内在时间终点，\(\vartheta\) 越大，验证 loss 越低，继续增大 \(\vartheta\) 的收益逐渐减小。各分支消耗的 token 数不同，测到的是单个 seed 的总验证交叉熵。这组实验支持比值路径会改变 loss 的预测；定理中的 noisy–clean gap 与渐近指数仍需另行测量。</p>
+<p>在语言模型上，我们先验证一个能直接观察的后果。在 30M OpenWebText 模型的同一 checkpoint 上，我们固定 batch size 为 8，用 11 个普通 SGD 分支改变 \(B/\eta\) 的增长指数 \(\vartheta\)。比较同一内在时间终点，\(\vartheta\) 越大，验证 loss 越低，继续增大 \(\vartheta\) 带来的收益逐渐减小。这里各分支的 token 预算不同，测量的是单个 seed 的总验证交叉熵。它检验了干预的方向。要预测具体一条曲线，还得先从一次 LLM 训练估计响应。</p>
 
-<h2 id="from-theory-to-llm-pretraining">回到大模型，检验对训练干预的预测</h2>
+<h2 id="from-theory-to-llm-pretraining">从一条 LLM 轨迹估计响应，再预测另一条</h2>
 
-<p>现在回到<a href="#training-clock-animation" data-figure-ref>图1</a>。动画把两次检验放在了一起：我们先固定理论中的比值路径，改变它的实现方式；再改变路径本身，看已拟合的响应能否预测另一条轨迹。</p>
+<h3 id="estimate-response-from-one-run">只用 8-1-1 估计七个参数</h3>
 
-<h3 id="two-implementations-of-the-same-ratio-path">同一条路径，换一种实现</h3>
-
-<p>我们在 6.5B 个 OpenWebText token 上用普通 SGD 训练 300M nanoGPT。各运行共享前 80% 的 token 预算所对应的训练，再从相同 checkpoint 分支。一种实现固定 batch size、改变学习率；另一种固定学习率、改变 batch size。通过成组更新，匹配每组处理的数据量、内在时间增量和 \(B/\eta\)。</p>
-
-<p>WSD 与 8-1-1 提供两条不同路径：前者在尾段逐渐降低学习率，后者分成两个较低学习率的阶段。对每条路径，我们各比较上述两种实现。</p>
-
-<p><a href="#training-clock-animation" data-figure-ref>图1</a>可以在更新步数和内在时间两种横轴之间切换。以更新步数为横轴时，配对曲线相互分离；换成内在时间后，同一条比值路径的两种实现近乎重合。但 WSD 与 8-1-1 之间仍然存在差异。也就是说，在这些运行中，改变路径会改变 loss，而只改变路径的学习率与 batch-size 实现方式，影响小得多。</p>
-
-<h3 id="fit-one-schedule-and-predict-another">改变路径，参数不动还能预测吗？</h3>
-
-<p>第二项检验更进一步。我们沿用 <a href="https://arxiv.org/abs/2509.19189">Li 等人</a>的“拟合一种 schedule，再预测另一种”流程，但将噪声注入直接写成联合比值 \(r(T)\) 的函数，使模型也能描述固定学习率、改变 batch size 的训练。</p>
-
-<p>预测 loss 由三项组成，分别是 loss floor、随内在时间衰减的 baseline，以及历次噪声注入在时刻 \(T\) 留下的影响。</p>
+<p>回到开篇的 300M 实验。把简化模型的两个时间响应写成幂律，再把噪声注入写成 \(r(T)\) 的函数，就得到论文重新参数化的 functional scaling law（FSL）。我们沿用 <a href="https://arxiv.org/abs/2509.19189">Li 等人</a>从一个训练方案拟合、向另一方案迁移的思路。这个写法也能直接输入随时间变化的 batch size。预测的验证 loss 为</p>
 
 \[\widehat L(T) = L_\infty + A_{\mathcal F}(1+T)^{-q_{\mathcal F}} + \int_0^T \frac{A_0+A_1(1+u)^{-q_{\mathcal F}}}{r(u)\bigl(1+c_{\mathcal K}(T-u)\bigr)^{q_{\mathcal K}}}\,\mathrm du.\]
 
-<p>积分分子中的 \(A_0\) 是噪声源的恒定部分，\(A_1(1+u)^{-q_{\mathcal F}}\) 是随训练减弱的部分。时刻 \(u\) 的注入强度还取决于当时的比值 \(r(u)\)，这次注入对当前 loss 的影响随经过的内在时间 \(T-u\) 衰减。幂律项中的偏移量 1 使各项在时间原点取有限值。模型的七个参数都由有限训练窗口内的 loss 拟合得到，baseline 也由这次拟合推断。噪声源和 baseline 的幅度可以不同。</p>
+<p>第一项是 loss floor，第二项是随训练消退的 baseline。积分项把历史注入逐次相加：分子中的 \(A_0\) 和 \(A_1(1+u)^{-q_{\mathcal F}}\) 描述内在时间 \(u\) 处仍有多强的噪声源，\(1/r(u)\) 控制注入强度，余下的核决定这次注入能持续多久。我们只用固定 batch 的 8-1-1 验证 loss 估计全部七个参数。此时就得到了<a href="#phase-explorer" data-figure-ref>图2</a>中 300M 点的两个坐标，另外五个参数一起决定<a href="#training-clock-animation" data-figure-ref>图1</a>预测曲线的高度和形状。</p>
 
-<p id="prediction-takeaway"><a href="#training-clock-animation" data-figure-ref>图1</a> 用的是七个参数全部放开、只拟合固定 batch 的 8-1-1 实测 loss 的版本。固定这七个数，换入 WSD 的路径后，预测曲线跟随实测曲线的下弯。<a href="#phase-explorer" data-figure-ref>图2</a> 中的 300M 点也取自这同一次拟合。论文另行做过固定 \(q_{\mathcal K}=1\)、只拟合其余六个参数的对照。这里的 \(0.989\) 是让数据自由选择指数得到的。</p>
+<h3 id="two-implementations-of-the-same-ratio-path">先固定比值路径，换一种实现</h3>
 
-<h3 id="why-loss-drops-when-learning-rate-falls">在不同 checkpoint 降低学习率</h3>
+<p>先单独检验 \(T\) 和 \(r(T)\) 能否对齐训练过程。300M nanoGPT 的 OpenWebText 训练预算是 6.5B tokens，各运行共享前 80% 的训练。从分叉点起，对 8-1-1 和 WSD 各做两种实现：一种固定 batch 调学习率，另一种固定学习率调 batch。我们按组匹配处理的数据量、内在时间增量和 \(B/\eta\)。</p>
 
-<p>前面的检验固定了分叉点。现在换一个实验问题：如果同一种学习率干预发生在训练的不同阶段，loss 会怎样变化？我们在 OpenWebText 上分别用普通 SGD 和 Adam 训练 124M nanoGPT，从四个 checkpoint 分别启动 8-1-1，将分支与对应的恒定 LR 主线对照。</p>
+<p>在<a href="#training-clock-animation" data-figure-ref>图1</a>切换横轴。按更新步数比较时，同色的深浅两条曲线分开；按内在时间比较时，它们近乎重合。橙色的 8-1-1 和蓝色的 WSD 之间仍有差距。这让我们可以把下一步检验集中在真正改变了的量上，也就是噪声注入的历史。</p>
+
+<h3 id="fit-one-schedule-and-predict-another">再改变路径，用冻结的参数预测 WSD</h3>
+
+<p id="prediction-takeaway">保留刚才估计的两个指数、三个幅度、核的时间尺度和 loss floor，把积分中的 \(r(T)\) 换成 WSD 的路径。<a href="#training-clock-animation" data-figure-ref>图1</a>的蓝色虚线跟随实测 loss 在退火阶段下弯。WSD 的验证 loss 只在这最后一次比较时出现。论文另有固定 \(q_{\mathcal K}=1\) 的六参数对照；这里画出的曲线和相图里的 0.989 均来自指数自由拟合的版本。</p>
+
+<h2 id="why-does-the-memory-exponent-keep-landing-near-one">换语料、优化器和 checkpoint，对齐的位置还稳吗？</h2>
+
+<p>跨方案预测检验了一次 300M 拟合。另一个问题是，换一组训练记录重新估计，还会回到相图的同一带吗？<a href="#phase-explorer" data-figure-ref>图2</a>默认展示的 20 个自然文本拟合中，\(q_{\mathcal K}\) 的中位数为 0.953。把峰值学习率提高到 0.1，124M 和 300M 两个点分别为 0.948 和 0.960。Hybrid Muon 的 0.794 离边界更远。这些拟合有些共用训练前缀，各次运行也采用各自的训练时钟。</p>
+
+<details>
+  <summary>20 个主要拟合的实验设置与四个基准点的坐标</summary>
+
+  <table>
+    <thead>
+      <tr>
+        <th>拟合设置</th>
+        <th>\(q_{\mathcal K}\)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>四组基准 SGD（124M / 300M）</td>
+        <td>0.952–1.017</td>
+      </tr>
+      <tr>
+        <td>8-1-1，峰值 LR 提到 0.1（124M / 300M）</td>
+        <td>0.948、0.960</td>
+      </tr>
+      <tr>
+        <td>124M SGD，四个分叉点由早到晚</td>
+        <td>0.942、0.852、1.018、0.953</td>
+      </tr>
+      <tr>
+        <td>124M Adam，同样四个分叉点</td>
+        <td>0.999、0.939、0.959、1.063</td>
+      </tr>
+      <tr>
+        <td>124M SGD，直接拟合五条 WSD（峰值 LR 0.0025–0.1）</td>
+        <td>0.869–0.972</td>
+      </tr>
+      <tr>
+        <td>300M Hybrid Muon，8-1-1</td>
+        <td>0.794</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>SGD 和 Adam 的多 checkpoint 拟合均采用 \(T=\sum_t\eta_t\)。Hybrid Muon 根据短程校准采用归一化平方时钟 \(T=\sum_t(\eta_t/\eta_{\rm base})^2\)，相应的比值与 \(B/\eta^2\) 成正比。后者是该实验采用的经验坐标。下表列出四个基准拟合的两维坐标。</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>训练数据与模型</th>
+        <th style="text-align: right">tokens</th>
+        <th style="text-align: right">\(q_{\mathcal F}\)</th>
+        <th style="text-align: right">\(q_{\mathcal K}\)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>OpenWebText，300M（<a href="#training-clock-animation" data-figure-ref>图1</a>）</td>
+        <td style="text-align: right">6.5B</td>
+        <td style="text-align: right">0.291</td>
+        <td style="text-align: right">0.989</td>
+      </tr>
+      <tr>
+        <td>OpenWebText，124M</td>
+        <td style="text-align: right">2.5B</td>
+        <td style="text-align: right">0.374</td>
+        <td style="text-align: right">1.017</td>
+      </tr>
+      <tr>
+        <td>FineWeb，124M</td>
+        <td style="text-align: right">2.5B</td>
+        <td style="text-align: right">0.405</td>
+        <td style="text-align: right">0.952</td>
+      </tr>
+      <tr>
+        <td>peS2o V2，124M</td>
+        <td style="text-align: right">2.5B</td>
+        <td style="text-align: right">0.365</td>
+        <td style="text-align: right">0.995</td>
+      </tr>
+    </tbody>
+  </table>
+
+</details>
+
+<h3 id="why-loss-drops-when-learning-rate-falls">在四个 checkpoint 重复同一种干预</h3>
+
+<p>不同训练阶段的对齐可以在同一条训练主线上检验。我们分别用 SGD 和 Adam 在 OpenWebText 上训练 124M nanoGPT，在 0.65B、1.30B、2.60B 和 5.20B tokens 处各启动一个 8-1-1 分支，与各自的恒定学习率主线对照。逐个分支自由拟合七个参数，SGD 的 \(q_{\mathcal K}\) 为 0.852–1.018，Adam 为 0.939–1.063。每个点都对应下面一条实测曲线。</p>
 
 <figure class="checkpoint-decay research-interactive-figure" id="checkpoint-decay" data-checkpoint-decay="" data-source="./assets/data/checkpoint-decay.json?v=20261126" data-adam-source="./assets/data/checkpoint-decay-adam.json?v=20261201" data-lang="zh">
   <div class="checkpoint-decay__fallback"><img src="./assets/images/checkpoint-decay-static.svg" width="780" height="480" alt="SGD 在 OpenWebText 上训练 124M nanoGPT 时，四条 8-1-1 分支的 validation loss 和学习率。" /></div>
@@ -699,16 +689,16 @@ aT^{-q_{\mathcal K}}\!\left[1+q_{\mathcal K}\displaystyle\int_1^T u^{-\vartheta}
 
 </details>
 
-<p>这些是干预后实测的轨迹。再选其中最长的 Adam 分支拟合响应模型，就能单独查看总 loss 里各分量对参数的敏感性。下图把同一组参数用于不同的理想学习率方案，展示模型算出的轨迹。</p>
+<p>总 loss 相近时，它分解成的 forcing 和 memory 仍有多大余地？取最长的 Adam 分支，在 \(A_0=0\) 下重拟合，再分别调整一个参数。<a href="#surrogate-parameter-explorer" data-figure-ref>图9</a>可以切换总 loss 和两个分量，观察它们怎样相互补偿。图中的其他学习率方案是这组参数给出的预测。</p>
 
 <figure class="surrogate-parameters research-interactive-figure" id="surrogate-parameter-explorer" data-surrogate-parameters="" data-lang="zh" data-src="./assets/data/surrogate-parameters.json?v=adam-h3-20k">
   <div class="surrogate-parameters__mount"></div>
   <figcaption><strong data-figure-number>图9.</strong> <strong>学习率方案与预测 loss。</strong>默认参数取自<a href="#checkpoint-decay" data-figure-ref>图8</a>中 124M OpenWebText 模型的 Adam 实验。8-1-1 轨迹在 5.20B tokens 处分叉，到 6.5B tokens 结束。拟合固定 \(A_0=0\)，得到 \(q_{\mathcal F}=0.370\)、\(q_{\mathcal K}=1.063\)。固定 batch size 为 16，初始峰值学习率为 \(3\times10^{-4}\)。上方面板用这组参数计算各理想学习率方案下的总 loss、forcing（含 floor）或累积 memory，下方面板给出对应的学习率。曲线从第 20,000 步开始显示，memory 从第 0 步起累积。在单个方案中调整参数时，点线标出初始拟合作为对照。</figcaption>
 </figure>
 
-<h2 id="why-does-the-memory-exponent-keep-landing-near-one">LLM 在相图上的位置能定得多准？</h2>
+<h3 id="how-well-are-the-coordinates-identified">有限的训练记录能分辨多近的指数？</h3>
 
-<p>图中的点是有限窗口内拟合得到的。以 300M 基准点为例，\(q_{\mathcal K}=0.989\) 离 1 只有 0.011。换一个很接近的指数，如果重新调整其余参数，曲线会差多少？我们先在三个基准 124M 数据集上逐个固定 \(q_{\mathcal K}\)，重新拟合其余六个参数，再比较 8-1-1 分叉后的误差。</p>
+<p>\(0.989\) 离相界只有 0.011。若把指数移到边界的另一侧，其他参数能否补回这点差别？我们在三个 124M 基准语料上依次固定 \(q_{\mathcal K}\)，重新估计其余六个参数，再看 8-1-1 分叉后的拟合误差增长多少。</p>
 
 <figure class="qk-profile research-interactive-figure" id="qk-profile-explorer" data-qk-profile="" data-lang="zh" data-src="./assets/data/qk-profiles-124m.json?v=near-one-005">
   <div class="qk-profile__mount"></div>
@@ -730,13 +720,9 @@ aT^{-q_{\mathcal K}}\!\left[1+q_{\mathcal K}\displaystyle\int_1^T u^{-\vartheta}
 
 </details>
 
-<p>这很值得关注，因为 \(q_{\mathcal K}=1\) 恰好是长期记忆与可积记忆的边界。但目前只能说，有限训练窗口中的有效拟合坐标接近这个边界，不能据此认定 LLM 的真实渐近记忆指数就是 1，更不能直接反推出唯一的数据谱或目标结构。</p>
+<p>三条曲线的低点都在 1 附近，但位置也会随拟合约束移动。以最早的 Adam 分支为例，自由拟合给出 0.999。固定 \(A_0=0\)，再把 \(A_1\) 的上限依次设为 \(10^5,10^6,10^7\)，便得到 2.557、0.990、0.887。<a href="#phase-explorer" data-figure-ref>图2</a>里可以打开 14 组同轨迹重拟合，逐点核对这种敏感性。另一个 300M WSD 对照中，仅放宽噪声幅度上限就使点估计从 20.473 移到 0.300。有限窗口支持的结论，是主要拟合集中在边界附近；要判定真实的渐近指数及其落在哪一侧，还需要独立的响应测量。</p>
 
-<p>最早的 Adam 分支也能看出幅度约束对拟合的影响。七参自由拟合给出 0.999。固定 \(A_0=0\)，依次把 \(A_1\) 的搜索上限设为 \(10^5,10^6,10^7\)，同一条训练记录给出的 \(q_{\mathcal K}\) 分别为 2.557、0.990、0.887。可以在<a href="#phase-explorer" data-figure-ref>图2</a>打开固定 \(A_0=0\) 的对照，查看全部 14 个同轨迹重拟合。“其他实验设置”还收录了六组 30M 语料干预实验、仅拟合尾段的 124M AdamW 结果和一组 300M WSD 对照。在同一条 WSD 轨迹上，放宽噪声幅度的搜索上限后，记忆指数的点估计从 20.473 变为 0.300。完整视图会扩展坐标轴，保留这些点的实际位置。</p>
-
-<p>改变优化器还会改变用于对齐的训练坐标。Hybrid Muon 实验经短程校准后，使用的是 \(\sum_t\eta_t^2\) 和 \(B/\eta^2\)，而不是普通 SGD 的 \(\sum_t\eta_t\) 和 \(B/\eta\)。这是经验发现，不是本文 SGD 理论已经推导出的普适坐标。</p>
-
-<p>换一个任务也能检验这套方法有没有分辨力。沿用同一拟合流程，ImageNet-32 上的 ResNet-18 给出 \((q_{\mathcal F},q_{\mathcal K})\approx(0.533,1.440)\)，落在 \(\mathrm{IM}_1\) 内部，比这四组 LLM 训练离边界更远。下面分别给出语料统计和图像实验，考察哪些数据特征可能与拟合的位置有关。</p>
+<p>用同一流程换一个任务，位置也确实会变。ImageNet-32 上的 ResNet-18 给出 \((q_{\mathcal F},q_{\mathcal K})=(0.533,1.440)\)（取三位小数），落在 IM₁ 内部。下方补充实验给出图像分类的拟合和谱，也列出了三组文本的 token 统计，可供追问哪些数据特征与相图位置有关。</p>
 
 <details>
   <summary>补充实验：三个训练语料中的 token 频率</summary>
@@ -882,11 +868,11 @@ aT^{-q_{\mathcal K}}\!\left[1+q_{\mathcal K}\displaystyle\int_1^T u^{-\vartheta}
 
 </details>
 
-<h2 id="from-explanation-to-prediction">从预测一条轨迹，到理解它的位置</h2>
+<h2 id="from-explanation-to-prediction">简化模型对齐了大语言模型的什么？</h2>
 
-<p>同一次 300M 拟合做了两件可以分别核对的事。把训练方案从 8-1-1 换成 WSD，它给出的 loss 预测可以与新轨迹逐点比较。把拟合出的两个指数放到随机特征模型的相图上，它又给出了这次训练与其他模型可比较的位置。把已有的响应规律用于一次新的训练干预，就是这里所说的简化模型与大模型的对齐。</p>
+<p>随机特征模型里可以逐方向计算的东西，到了 LLM 上变成了两种可以用训练记录估计的时间响应。在 300M nanoGPT 上，同一次拟合经受了跨方案预测的检验：冻结参数后，它预测了改用 WSD 的验证 loss。取出其中两个指数，还能把这次训练定位在长期记忆与可积记忆的边界附近。前者检验响应能否迁移，后者让不同训练的响应有了共同的坐标。</p>
 
-<p>简化模型解释了为什么 \(q_{\mathcal K}=1\) 是一条特殊的边界。多种语料、两种峰值学习率以及多个训练阶段得到的基准和 checkpoint 拟合在它附近聚集。Hybrid Muon 的结果与早期 Adam 分支对幅度约束的敏感性，说明拟合位置也会随这些条件变化。直接在不同训练阶段注入一次可控扰动，测量它对后续 loss 的影响，能独立检验这些拟合指数究竟捕捉到了怎样的记忆。</p>
+<p>这个位置还给出了一个可以独立检验的预测。如果在不同 checkpoint 各注入一次可控扰动，其对未来 loss 的影响是否真的近似按 \(1/v\) 随扰动年龄 \(v\) 消退？这项测量会直接检验相图赋予 \(q_{\mathcal K}\approx1\) 的动力学含义。</p>
 
 <h2 id="further-reading">论文、代码与延伸阅读</h2>
 

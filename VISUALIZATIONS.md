@@ -101,7 +101,7 @@ adjusted to make them coincide.
   `iclr2027/experiments/experiments/nanogpt_local/plot_e2e_sgd_b16_free_q_figure1_panels_300m_v001.py`
   in the enclosing research repository.
 
-The SVG interaction starts paused at the intrinsic-time comparison. Stage
+The SVG interaction opens on the held-out WSD prediction, with all seven parameters frozen. Stage
 selection changes the view and pauses playback. Replay starts from optimizer
 step and ends after the categorical layers unfold; depth encodes curve type,
 not another measured variable. Reduced-motion preference replaces animated
