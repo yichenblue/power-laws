@@ -2,45 +2,30 @@
 
 ## Seven-parameter surrogate explorer
 
-The explorer starts from the saved 2026-12-01 fit to the longest h3 8-1-1
-trajectory of the 124M OpenWebText multi-checkpoint plain-SGD experiment.
-The original fit and its seven-parameter comparison are bundled in
-`source/data/surrogate-defaults/`, with source paths, hashes, and physical
-settings in `provenance.json`. The exporter verifies both snapshots and copies
-the selected parameters exactly; it performs no fitting or amplitude rescaling.
-This is an independent fit to h3, not a joint fit to all four checkpoints.
+Figure 12 uses the saved fit to the longest Adam 8-1-1 trajectory shown in Figure 2.
+This 124M OpenWebText run branches at update 1,269,504 (5.20B tokens) and ends
+at update 1,586,880 (6.5B tokens). Its seven displayed parameter values are
+copied from the fitted h3 trajectory. The fit fixes A_0 at zero and estimates
+the other six values using 9,919 validation measurements. It uses cumulative
+learning rate from update zero, with no reset at the fork.
 
 The initial vector `(L_inf, A_F, q_F, A_0, A_1, c_K, q_K)` is
-`(2.820647008200927, 23.65243710875225, 0.34106322871900285,
-0, 349.6690027367619, 9.252953305557229, 0.9215687532924511)`.
-A_0 was fixed to zero while the other six parameters were fitted to 9,919 raw
-validation measurements over intrinsic time 13,292.4–133,555.6; memory retains
-the complete history from zero. The CE RMSE is 0.0010551207139116413, versus
-0.0010432486323576774 for the seven-parameter free fit (about 1.14% higher).
-The free fit has A_0=3.097853984322347: it did not estimate A_0 near zero.
-The article therefore states that setting A_0=0 preserves nearly the same fit
-quality, rather than claiming that free fitting found a negligible coefficient.
-A_0 remains adjustable in the explorer. A_1 is a direct source amplitude and
-is not multiplied by A_F.
-
-Slider ranges are exploratory, not fit constraints or confidence intervals.
-Every exact fitted value is included in the slider grid. The loss floor spans
-2.65–2.95 and the forcing exponent 0.15–0.6 on linear scales. Forcing amplitude
-spans 21–26 and kernel scale 0.75–75 on log scales. The source amplitudes use
-log1p mappings, with (upper bound, knee) pairs (30, 1) and (1,500, 50) for A_0
-and A_1. The tail exponent spans 0.4–1.6, with half the track assigned to
-0.9–1.1; its mark at 1 sets the exponent exactly.
+`(2.957940286346187, 1.484773428862599, 0.36995027352646653,
+0, 319925.96490208723, 37.902451871630674, 1.0628759699646617)`.
+The training-window RMSE is 0.0007632876553 nats/token. The sliders include
+the exact fitted values and allow exploration of a nonzero A_0. Their ranges
+are set in the data exporter.
 
 The independent exploration uses four ideal schedules with fixed batch size 16
 and 1,586,880 updates (6,499,860,480 tokens at sequence length 256).
-Base LR starts at the experiment's 0.1 and is adjustable over 0.01–0.1.
+The default base learning rate is 0.0003.
 Scaling it changes both intrinsic time and eta/B injection; the decay endpoint
 remains 10% of base LR. There is no warmup.
 
-- Constant: LR remains 0.1.
+- Constant: LR remains at its selected base value.
 - 8-1-1: relative LR is 1 for 80%, 1/sqrt(10) for 10%, and 0.1 for 10%.
-- WSD: LR is constant for 80%, then decreases linearly to 0.01.
-- Cosine: LR is `0.01 + 0.09*(1+cos(pi*t/H))/2`, with `H=1586880`.
+- WSD: LR is constant for 80%, then decreases linearly to 10% of its base value.
+- Cosine: Relative LR is `0.1 + 0.9*(1+cos(pi*t/H))/2`, with `H=1586880`.
 
 These are surrogate calculations under ideal schedules, not replays of the
 recorded balanced-integer experimental path or new experimental measurements.
@@ -50,7 +35,7 @@ The default comparison overlays 8-1-1 (solid), WSD (dashed) and cosine (dotted) 
 The complete pre-decay history is retained. Switching schedules preserves all
 seven current parameters and base LR. In the individual schedule views, after a fitted-parameter change, a dotted
 reference uses the initial seven parameters under the current base LR and selected
-schedule. Reset restores both the exact fit and base LR 0.1, while keeping the
+schedule. Reset restores both the exact fit and base LR 0.0003, while keeping the
 selected schedule.
 
 `surrogate-parameter-model.js` integrates over geometric source/memory-age
@@ -59,12 +44,9 @@ produce default reference curves. Three views show total loss (the default), for
 `F = L_inf + A_F*(1+T)^(-q_F)`, and accumulated memory `M`, with `L = F + M`.
 The model returns forcing above the floor. The figure adds the floor to both
 current and reference forcing. Switching views preserves the parameters, base LR,
-schedule and pinned step. Each view fits its logarithmic axis to its visible samples
-and, in individual schedule views, the same component from the initial h3 fit. The total and forcing axes reserve
-space for both extremes of the loss-floor and forcing-amplitude sliders, so
-adjusting either or both preserves their ticks at any setting of the other controls. A pinned readout gives
+schedule and pinned step. The logarithmic loss axis fits the curves drawn from step 20,000 onward, including the reference whenever it is visible. A pinned readout gives
 the current value and its difference from that reference. The learning-rate trace
-shares the linear optimizer-step axis (1,000–1,586,880) and uses a fixed 0–0.1 range. Both schedule and integral caches include base LR. All calculations are
+shares the linear optimizer-step axis (20,000–1,586,880) and extends from zero to the larger of the fitted peak LR and the selected peak LR. Both schedule and integral caches include base LR. All calculations are
 shared by the bilingual blog and independent preview pages.
 
 Re-export or verify from the enclosing research repository root:

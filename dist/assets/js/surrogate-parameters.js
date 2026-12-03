@@ -4,8 +4,20 @@
   'use strict';
   const NS='http://www.w3.org/2000/svg';
   const COPY={
-    en:{pairNotes:{baseline:'A larger amplitude can offset faster decay in late-stage forcing.',source:'A larger decaying source can offset a smaller constant source in late-stage memory.'},compare:'Compare',context:(batch,steps)=>`Fixed batch ${inlineMath('B = '+batch)} · ${steps} updates`,reset:'Reset all',baseLR:'Base LR',baseHint:'Scales the entire schedule; batch size and update count stay fixed.',current:'Total loss',forcing:'Forcing F',memoryCurve:'Memory M',reference:'Initial fit',initial:'Initial value',axis:'Log scale',viewGroup:'Loss component',setOne:'Set the tail exponent to 1',zeroMemory:'Memory is zero at every step.',stepAxis:'Step',schedule:'Learning-rate schedule',step:'Step',baseline:'Baseline',source:'Noise source',memory:'Memory',clear:'Clear selection',hint:'Hover or tap to compare values.',chart:'Use the arrow keys to inspect a step and its learning rate. Escape clears the selection.',error:'The parameter explorer could not be loaded. Reload the page to try again.',names:{L_inf:'Loss floor',A_F:'Amplitude',q_F:'Baseline/source decay',A_0:'Constant source',A_1:'Decaying source',c_K:'Memory decay scale',q_K:'Tail exponent'},changed:'6.5B-token fitted parameters and initial base LR restored.',definitions:{compare:'8-1-1 and WSD share the first 80% of training. Cosine decays from the start.',constant:'LR stays at its initial value.',811:'Relative LR: 1 → 0.316 → 0.1, changing at 80% and 90%.',wsd:'LR stays constant until 80%, then falls linearly to 10% of its initial value.',cosine:'LR follows a cosine decay to 10% of its initial value.'}},
-    zh:{pairNotes:{baseline:'幅度和衰减指数同增，可使中后段 forcing 曲线近似重合。',source:'增大衰减源项、减小恒定源项，可使中后段 memory 曲线近似重合。'},compare:'对比',context:(batch,steps)=>`固定 batch ${inlineMath('B = '+batch)} · ${steps} 步`,reset:'全部重置',baseLR:'基准 LR',baseHint:'等比例缩放整条 schedule；batch size 和步数保持不变。',current:'总 loss',forcing:'Forcing F',memoryCurve:'Memory M',reference:'初始拟合',initial:'初始值',axis:'对数坐标',viewGroup:'选择 loss 分量',setOne:'将尾指数设为 1',zeroMemory:'所有训练步的 Memory 均为 0。',stepAxis:'训练步数 Step',schedule:'Learning-rate schedule',step:'步数',baseline:'基线',source:'噪声源',memory:'Memory',clear:'清除选点',hint:'悬停或点选，比较数值。',chart:'左右方向键读取当前步数的曲线值和学习率，Escape 清除选点。',error:'暂时无法加载参数探索图，请刷新页面重试。',names:{L_inf:'Loss floor',A_F:'幅度',q_F:'基线与源项衰减',A_0:'恒定源项',A_1:'衰减源项',c_K:'Memory 衰减尺度',q_K:'尾部指数'},changed:'已恢复 6.5B-token 拟合参数与初始基准 LR。',definitions:{compare:'8-1-1 与 WSD 在前 80% 的训练步重合，Cosine 从起点开始衰减。',constant:'LR 保持初始值。',811:'相对 LR 在 80% 和 90% 处，从 1 降至 0.316，再降至 0.1。',wsd:'前 80% 的 LR 保持不变，之后线性降至初始值的 10%。',cosine:'LR 按 cosine 曲线降至初始值的 10%。'}}
+    en:{pairNotes:{baseline:'A larger amplitude can offset faster decay in late-stage forcing.',source:'A larger decaying source can offset a smaller constant source in late-stage memory.'},compare:'Compare',context:(optimizer,batch,steps)=>`${optimizer} · Fixed batch ${inlineMath('B = '+batch)} · ${steps} updates`,reset:'Reset all',baseLR:'Base LR',baseHint:'Scales the entire schedule; batch size and update count stay fixed.',current:'Total loss',forcing:'Forcing F',memoryCurve:'Memory M',reference:'Initial fit',initial:'Initial value',axis:'Log scale',viewGroup:'Loss component',setOne:'Set the tail exponent to 1',zeroMemory:'Memory is zero at every step.',stepAxis:'Step',schedule:'Learning-rate schedule',step:'Step',baseline:'Baseline',source:'Noise source',memory:'Memory',clear:'Clear selection',hint:'Hover or tap to compare values.',chart:'Use the arrow keys to inspect a step and its learning rate. Escape clears the selection.',error:'The parameter explorer could not be loaded. Reload the page to try again.',names:{L_inf:'Loss floor',A_F:'Amplitude',q_F:'Baseline/source decay',A_0:'Constant source',A_1:'Decaying source',c_K:'Memory decay scale',q_K:'Tail exponent'},changed:'6.5B-token fitted parameters and initial base LR restored.',definitions:{
+      compare:()=>'8-1-1 and WSD share the first 80% of training. Cosine decays from the start.',
+      constant:({peak})=>`LR stays at ${peak}.`,
+      811:({peak,middle,end})=>`LR starts at ${peak}, drops to ${middle} at 80% of training, and drops to ${end} at 90%.`,
+      wsd:({peak,end})=>`LR stays at ${peak} for the first 80% of training, then falls linearly to ${end}.`,
+      cosine:({peak,end})=>`LR follows a cosine decay from ${peak} to ${end}.`
+    }},
+    zh:{pairNotes:{baseline:'幅度和衰减指数同增，可使中后段 forcing 曲线近似重合。',source:'增大衰减源项、减小恒定源项，可使中后段 memory 曲线近似重合。'},compare:'对比',context:(optimizer,batch,steps)=>`${optimizer} · 固定 batch ${inlineMath('B = '+batch)} · ${steps} 步`,reset:'全部重置',baseLR:'基准 LR',baseHint:'等比例缩放整条 schedule；batch size 和步数保持不变。',current:'总 loss',forcing:'Forcing F',memoryCurve:'Memory M',reference:'初始拟合',initial:'初始值',axis:'对数坐标',viewGroup:'选择 loss 分量',setOne:'将尾指数设为 1',zeroMemory:'所有训练步的 Memory 均为 0。',stepAxis:'训练步数 Step',schedule:'Learning-rate schedule',step:'步数',baseline:'基线',source:'噪声源',memory:'Memory',clear:'清除选点',hint:'悬停或点选，比较数值。',chart:'左右方向键读取当前步数的曲线值和学习率，Escape 清除选点。',error:'暂时无法加载参数探索图，请刷新页面重试。',names:{L_inf:'Loss floor',A_F:'幅度',q_F:'基线与源项衰减',A_0:'恒定源项',A_1:'衰减源项',c_K:'Memory 衰减尺度',q_K:'尾部指数'},changed:'已恢复 6.5B-token 拟合参数与初始基准 LR。',definitions:{
+      compare:()=>'8-1-1 与 WSD 在前 80% 的训练步重合，Cosine 从起点开始衰减。',
+      constant:({peak})=>`学习率保持在 ${peak}。`,
+      811:({peak,middle,end})=>`学习率从 ${peak} 起步，在训练的 80% 处降至 ${middle}，在 90% 处降至 ${end}。`,
+      wsd:({peak,end})=>`前 80% 的训练步使用学习率 ${peak}，之后线性降至 ${end}。`,
+      cosine:({peak,end})=>`学习率按余弦曲线从 ${peak} 降至 ${end}。`
+    }}
   };
   const DECAYS=[['811','8-1-1'],['wsd','WSD'],['cosine','Cosine']];
   const SCHEDULES=[['constant','Constant'],...DECAYS];
@@ -26,8 +38,13 @@
   ];
   const svgNode=(tag,attrs={},text)=>{const el=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs))el.setAttribute(k,v);if(text!==undefined)el.textContent=text;return el;};
   const superscript=n=>String(n).split('').map(c=>({'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'}[c]??c)).join('');
-  const number=v=>{if(v===0)return'0';const a=Math.abs(v),e=Math.floor(Math.log10(a));if(a<.001||a>=10000)return Number((v/10**e).toPrecision(3))+'×10'+superscript(e);return a<10?v.toFixed(3):a<100?v.toFixed(2):a<1000?v.toFixed(1):v.toFixed(0);};
-  const tickNumber=v=>{if(v>=10000||v<.001){const e=Math.floor(Math.log10(v)),m=Number((v/10**e).toPrecision(3));return(m===1?'':m+'×')+'10'+superscript(e);}return String(Number(v.toPrecision(4)));};
+  function scientific(value,digits){
+    const [mantissa,exponent]=value.toExponential(digits-1).split('e').map(Number);
+    return (mantissa===1?'':mantissa+'×')+'10'+superscript(exponent);
+  }
+  const number=v=>{if(v===0)return'0';const a=Math.abs(v);if(a<.001||a>=10000)return scientific(v,3);return a<10?v.toFixed(3):a<100?v.toFixed(2):a<1000?v.toFixed(1):v.toFixed(0);};
+  const tickNumber=v=>v!==0&&(Math.abs(v)>=10000||Math.abs(v)<.001)?scientific(v,4):String(Number(v.toPrecision(4)));
+  const lossTick=v=>v>=.001&&v<10000?String(Number(v.toPrecision(8))):tickNumber(v);
   const stepTick=v=>v>=1e6?String(Number((v/1e6).toPrecision(4)))+'M':v>=1e3?String(Number((v/1e3).toPrecision(4)))+'k':String(v);
   const nearest=(a,value)=>{let l=0,r=a.length-1;while(l<r){const m=(l+r)>>1;if(a[m]<value)l=m+1;else r=m;}return l>0&&Math.abs(a[l-1]-value)<Math.abs(a[l]-value)?l-1:l;};
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -51,9 +68,13 @@
     }
     return values;
   }
-  const paramText=(key,v)=>key==='q_K'||key==='q_F'?String(Number(v.toFixed(5))):number(v);
-  // Work in decades so both headroom and resize thresholds are proportional on the log axis.
-  function lossDomain(curves, first, previous){
+  function paramText(key,value){
+    if(key==='q_K'||key==='q_F')return String(Number(value.toFixed(5)));
+    if(Math.abs(value)>=10000)return scientific(value,6);
+    return number(value);
+  }
+  // Fit the log axis to the curves actually drawn in this step window.
+  function lossDomain(curves, first){
     let min=Infinity,max=0;
     for(const curve of curves){
       for(let i=first;i<curve.length;i++){
@@ -64,26 +85,32 @@
         }
       }
     }
-    if(max===0)throw new Error('No positive loss samples in the displayed steps');
+    if(max===0)return {min:0.1,max:1,ticks:[]}; // Zero memory has no log coordinate.
     const low=Math.log10(min),high=Math.log10(max);
-    const pad=Math.max(.05,(high-low)*.06);
-    let lower=Math.floor((low-pad)*4)/4,upper=Math.ceil((high+pad)*4)/4;
-    if(previous){
-      // Expand immediately. A small move back across a boundary keeps the old scale.
-      if(lower>previous.lower&&lower-previous.lower<.5)lower=previous.lower;
-      if(upper<previous.upper&&previous.upper-upper<.5)upper=previous.upper;
-      if(lower===previous.lower&&upper===previous.upper)return previous;
-    }
-    const ticks=[],span=upper-lower;
-    const factors=span<=1?[1,1.5,2,3,5,7]:span<=3?[1,2,5]:[1];
-    const stride=Math.max(1,Math.ceil(span/6));
-    for(let exponent=Math.floor(lower/stride)*stride;exponent<=upper;exponent+=stride){
-      for(const factor of factors){
-        const position=exponent+Math.log10(factor);
-        if(position>=lower&&position<=upper)ticks.push(factor*10**exponent);
+    const pad=Math.max(0.0001,(high-low)*0.03);
+    const lower=10**(low-pad),upper=10**(high+pad);
+    const ticks=[];
+    if(upper/lower<=5){
+      // Closely spaced losses need intermediate labels within the same decade.
+      const target=(upper-lower)/5;
+      const power=10**Math.floor(Math.log10(target));
+      const spacing=target/power;
+      const factor=spacing<1.5?1:spacing<2.25?2:spacing<3.75?2.5:spacing<7.5?5:10;
+      const step=factor*power;
+      for(let i=Math.ceil(lower/step);i<=Math.floor(upper/step);i++){
+        ticks.push(i*step);
+      }
+    }else{
+      const decades=Math.log10(upper/lower),stride=Math.max(1,Math.ceil(decades/6));
+      const factors=decades<=2?[1,2,5]:[1];
+      for(let e=Math.floor(Math.log10(lower)/stride)*stride;e<=Math.log10(upper);e+=stride){
+        for(const factor of factors){
+          const value=factor*10**e;
+          if(value>=lower&&value<=upper)ticks.push(value);
+        }
       }
     }
-    return {lower,upper,min:10**lower,max:10**upper,ticks};
+    return {min:lower,max:upper,ticks};
   }
   let serial=0;
   async function mount(root){
@@ -91,7 +118,6 @@
     const response=await fetch(root.dataset.src);if(!response.ok)throw new Error('Parameter data unavailable');
     const d=await response.json(),model=window.SurrogateParameterModel.create(d),defaults={...model.defaults},params={...defaults};
     const defaultLR=d.example.peak_learning_rate,lrSpec=d.base_learning_rate_control;
-    const lrMax=lrSpec.max;
     let view=VIEWS[0],yDomain=null,runs=[],reference=null,showReference=false;
     const first=d.step.indexOf(d.example.display_start_step);
     if(first<0)throw new Error('Missing display start in the step grid');
@@ -146,7 +172,7 @@
       </div>
       <div class="sp-settings">
         <div>
-          <div class="sp-context">${c.context(d.example.batch_size,Number(d.example.total_steps).toLocaleString('en-US'))}</div>
+          <div class="sp-context">${c.context(d.initial_fit.optimizer,d.example.batch_size,Number(d.example.total_steps).toLocaleString('en-US'))}</div>
           <div class="sp-definition"></div>
         </div>
         <div class="sp-base-lr">
@@ -186,6 +212,7 @@
       return {el,key,input:el.querySelector('input'),output:el.querySelector('output'),values:sliderValues(specs.get(key))};
     });
     const lrValues=sliderValues(lrSpec);
+    lrInput.title=tickNumber(lrSpec.min)+' – '+tickNumber(lrSpec.max);
     const scheduleButtons=[...host.querySelectorAll('[data-schedule]')];
     function updateControls(){
       changed=false;
@@ -200,7 +227,6 @@
       lrInput.value=String(nearest(lrValues,baseLR));lrInput.setAttribute('aria-valuetext',tickNumber(baseLR));lrOutput.textContent=tickNumber(baseLR);lrControl.classList.toggle('is-changed',baseLR!==defaultLR);
       resetButton.disabled=!changed&&baseLR===defaultLR;svg.dataset.parameters=JSON.stringify(params);svg.dataset.baseLearningRate=baseLR;
       for(const button of scheduleButtons)button.setAttribute('aria-pressed',String(button.dataset.schedule===schedule));
-      definition.textContent=c.definitions[schedule];
     }
     function path(ys,y=axes.y,stepped=false){
       let line='',connected=false;
@@ -216,11 +242,12 @@
       if(!runs.length)return;
       const w=svg.clientWidth,h=svg.clientHeight;if(w<100)return;
       const xmin=xValues[first],xmax=xValues.at(-1),l=w<420?45:52,r=w-17,t=27,lb=h-43,lt=lb-51,b=lt-39;
+      const lrMax=Math.max(defaultLR,baseLR);
       const yd=yDomain,x=v=>l+(v-xmin)/(xmax-xmin)*(r-l),y=v=>b-Math.log(v/yd.min)/Math.log(yd.max/yd.min)*(b-t),lrY=v=>lb-v/lrMax*(lb-lt);
       axes={w,h,l,r,t,b,lt,lb,x,y,lrY,xmin,xmax,ymin:yd.min,ymax:yd.max};svg.replaceChildren();svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
       const defs=svgNode('defs'),clip=svgNode('clipPath',{id:id+'-clip'}),lrClip=svgNode('clipPath',{id:id+'-lr-clip'});clip.append(svgNode('rect',{x:l,y:t,width:r-l,height:b-t}));lrClip.append(svgNode('rect',{x:l-3,y:lt-3,width:r-l+6,height:lb-lt+6}));defs.append(clip,lrClip);svg.append(defs);
       svg.append(svgNode('text',{x:l,y:13,class:'sp-axis-title'},c.axis));
-      for(const v of yd.ticks)svg.append(svgNode('line',{x1:l,x2:r,y1:y(v),y2:y(v),class:'sp-grid'}),svgNode('text',{x:l-8,y:y(v)+4,'text-anchor':'end'},tickNumber(v)));
+      for(const v of yd.ticks)svg.append(svgNode('line',{x1:l,x2:r,y1:y(v),y2:y(v),class:'sp-grid'}),svgNode('text',{x:l-8,y:y(v)+4,'text-anchor':'end'},lossTick(v)));
       svg.append(svgNode('path',{d:`M${l},${t}V${b}H${r}`,class:'sp-axis'}));
       const plot=svgNode('g',{'clip-path':`url(#${id}-clip)`});svg.append(plot);
       if(showReference)plot.append(svgNode('path',{d:path(reference[view.key]),class:'sp-line sp-reference'}));
@@ -310,24 +337,9 @@
       for(const label of metricLabels)label.hidden=label.dataset.metric!==view.key;
       readings.metric.className='sp-value-'+view.style;
       svg.setAttribute('aria-label',c[view.label]+'. '+runs.map(run=>run.label).join(', ')+'. '+c.chart);
-      const domainCurves=[];
-      for(const run of runs){
-        if(metric==='memory'){
-          domainCurves.push(run.values.memory);
-        }else{
-          // The floor and amplitude increase F pointwise and leave M unchanged.
-          for(const edge of ['min','max']){
-            const corner={...params,L_inf:specs.get('L_inf')[edge],A_F:specs.get('A_F')[edge]};
-            domainCurves.push(evaluate(corner,run.key)[metric]);
-          }
-        }
-      }
-      if(reference)domainCurves.push(reference[metric]);
-      // Zero memory has no log coordinate. Use the fitted scale for its empty panel.
-      if(comparing&&metric==='memory'&&params.A_0===0&&params.A_1===0){
-        for(const run of runs)domainCurves.push(fitted(run.key).memory);
-      }
-      yDomain=lossDomain(domainCurves,first,yDomain);
+      const domainCurves=runs.map(run=>run.values[metric]);
+      if(showReference)domainCurves.push(reference[metric]);
+      yDomain=lossDomain(domainCurves,first);
       draw();
     }
     function fitted(key){
@@ -348,13 +360,18 @@
         if(!values.loss.every(v=>Number.isFinite(v)&&v>0))throw new Error('Invalid computed trajectory');
         return {key,label,values};
       });
+      const rates=runs[0].values.learning_rate;
+      definition.textContent=c.definitions[schedule]({
+        peak:tickNumber(rates[0]),
+        middle:tickNumber(rates[nearest(xValues,0.85*d.example.total_steps)]),
+        end:tickNumber(rates[last])
+      });
       renderView();
     }
     for(const input of host.querySelectorAll('.sp-view input')){
       input.addEventListener('change',()=>{
         if(!input.checked)return;
         view=VIEWS.find(v=>v.key===input.value);
-        yDomain=null;
         if(pending){cancelAnimationFrame(frame);compute();}
         else renderView();
       });
@@ -380,8 +397,8 @@
         one.addEventListener('click',()=>setValue(1));
       }
     }
-    for(const button of scheduleButtons)button.addEventListener('click',()=>{if(schedule===button.dataset.schedule)return;cancelAnimationFrame(frame);pending=false;yDomain=null;schedule=button.dataset.schedule;hover=null;pinned=null;updateControls();compute();announcement.textContent=button.textContent+'. '+c.definitions[schedule];});
-    resetButton.addEventListener('click',()=>{cancelAnimationFrame(frame);pending=false;yDomain=null;Object.assign(params,defaults);baseLR=defaultLR;updateControls();compute();announcement.textContent=c.changed;});
+    for(const button of scheduleButtons)button.addEventListener('click',()=>{if(schedule===button.dataset.schedule)return;cancelAnimationFrame(frame);pending=false;schedule=button.dataset.schedule;hover=null;pinned=null;updateControls();compute();announcement.textContent=button.textContent+'. '+definition.textContent;});
+    resetButton.addEventListener('click',()=>{cancelAnimationFrame(frame);pending=false;Object.assign(params,defaults);baseLR=defaultLR;updateControls();compute();announcement.textContent=c.changed;});
     clearButton.addEventListener('click',clear);
     svg.addEventListener('pointermove',event=>{if(event.pointerType==='touch')return;hover=select(event);inspectUpdate();});
     svg.addEventListener('pointerleave',()=>{hover=null;inspectUpdate();});

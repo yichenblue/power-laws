@@ -1,0 +1,73 @@
+{
+  "source": "h3",
+  "selected": {
+    "source": "h3",
+    "start": 3,
+    "vector": [
+      2.957940286346187,
+      1.484773428862599,
+      0.0,
+      319925.96490208723,
+      3.6350158031787343,
+      0.36995027352646653,
+      0.06097841330923086
+    ],
+    "parameters": {
+      "L_inf": 2.957940286346187,
+      "A_F": 1.484773428862599,
+      "A_0": 0.0,
+      "A_1": 319925.96490208723,
+      "c_K": 37.902451871630674,
+      "q_F": 0.36995027352646653,
+      "q_K": 1.0628759699646617
+    },
+    "free_coordinates": [
+      2.957940286346187,
+      0.9101814798838443,
+      12.675848014045433,
+      3.6350158031787343,
+      -0.9943866782502164,
+      0.06097841330923086
+    ],
+    "active_mask_six": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "huber_cost": 0.0002661813555782897,
+    "fit_metrics": {
+      "count": 9919,
+      "rmse_ce": 0.0007632876552884711,
+      "mae_ce": 0.0005730260417280898,
+      "bias_ce": -5.948624776413788e-08,
+      "maximum_absolute_error_ce": 0.00393754200592733
+    },
+    "success": true,
+    "message": "`gtol` termination condition is satisfied.",
+    "nfev": 70,
+    "optimality": 3.7045485329381024e-10,
+    "elapsed_seconds": 18.865407666016836
+  },
+  "parameters": {
+    "L_inf": 2.957940286346187,
+    "A_F": 1.484773428862599,
+    "A_0": 0.0,
+    "A_1": 319925.96490208723,
+    "c_K": 37.902451871630674,
+    "q_F": 0.36995027352646653,
+    "q_K": 1.0628759699646617
+  },
+  "free_parameter_count": 6,
+  "fixed_A0": 0.0,
+  "starts": 10,
+  "converged": 10,
+  "source_Huber_only": true,
+  "quadrature_bound": 4.993805799377573e-09,
+  "plan_sha256": "53f39ac9a4df5dd11116ded35fa00ed0717c8f69a82bc0387e9e299d8ffd583c",
+  "prediction_sha256": "46d6bc0ea8799ca6298f72443ba795f50f5cdfd2534511fa30a53db947e3c1de",
+  "source_Huber_ratio_to_seven": 0.9999999999999966,
+  "six_better_than_seven_optimization_flag": false
+}

@@ -39,7 +39,7 @@
   <script src="./assets/js/imagenet-evidence.js?v=20261202-disclosure-math" defer></script>
   <link rel="stylesheet" href="./assets/css/surrogate-parameters.css?v=20261202-figure-layout">
   <script src="./assets/js/surrogate-parameter-model.js?v=20261130-fixed-axes" defer></script>
-  <script src="./assets/js/surrogate-parameters.js?v=20261202-disclosure-math" defer></script>
+  <script src="./assets/js/surrogate-parameters.js?v=adam-h3-visible-scale" defer></script>
   <script src="./assets/js/rapid-target.js?v=20261202-disclosure-math" defer></script>
   <script src="./assets/js/spectral-examples.js?v=20261202-disclosure-math" defer></script>
   <script src="./assets/js/checkpoint-decay.js?v=20261202-compact" defer></script>
@@ -793,9 +793,9 @@ aT^{-q_{\mathcal K}}\!\left[1+q_{\mathcal K}\displaystyle\int_1^T u^{-\vartheta}
 
 <p>In <a href="#surrogate-parameter-explorer" data-figure-ref>Figure 12</a>, change one parameter at a time to see how it affects the predicted loss under each schedule.</p>
 
-<figure class="surrogate-parameters research-interactive-figure" id="surrogate-parameter-explorer" data-surrogate-parameters="" data-lang="en" data-src="./assets/data/surrogate-parameters.json?v=h3-a0-zero-20k">
+<figure class="surrogate-parameters research-interactive-figure" id="surrogate-parameter-explorer" data-surrogate-parameters="" data-lang="en" data-src="./assets/data/surrogate-parameters.json?v=adam-h3-20k">
   <div class="surrogate-parameters__mount"></div>
-  <figcaption><strong data-figure-number>Figure 12.</strong> <strong>How parameters and LR schedules shape the surrogate.</strong> Defaults come from the 6.5B-token 8-1-1 trajectory in our 124M OpenWebText multi-checkpoint SGD experiment, with \(A_0\) fixed to zero. Its fit error is nearly unchanged from the seven-parameter free fit: a constant source is not needed to fit this trajectory well. The curves evaluate these parameters under ideal schedules. Switch between total loss, forcing (including the floor), and accumulated memory; the lower panel shows LR at the same step. Batch size is 16, and base LR starts at 0.1. The curves are shown from step 20,000 onward, with memory accumulated from step 0. In a single-schedule view, a dotted reference shows the initial fit when it differs from the selected curve. Slider marks indicate initial values.</figcaption>
+  <figcaption><strong data-figure-number>Figure 12.</strong> <strong>Predicted loss under different learning-rate schedules.</strong> The default parameters come from the 124M OpenWebText Adam run in <a href="#checkpoint-decay" data-figure-ref>Figure 2</a>. Its 8-1-1 trajectory branches at 5.20B tokens and ends at 6.5B tokens. Fitting with \(A_0=0\) gives \(q_{\mathcal F}=0.370\) and \(q_{\mathcal K}=1.063\). The batch size is 16 and the default peak learning rate is \(3\times10^{-4}\). The upper panel shows the predicted total loss, forcing (including the floor), or accumulated memory under each ideal schedule. The lower panel shows the corresponding learning rate. Curves start at step 20,000, with memory accumulated from step 0. When parameters change in a single-schedule view, a dotted line shows the initial fit for comparison.</figcaption>
 </figure>
 
 <h2 id="why-does-the-memory-exponent-keep-landing-near-one">Why is the fitted memory exponent so close to one?</h2>

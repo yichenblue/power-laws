@@ -1,0 +1,43 @@
+{
+  "run_id": "nanogpt124m-e2e-adam-horizon-transfer-6p5b-v001/a001",
+  "source_horizon": "h3",
+  "model": "124M",
+  "parameter_count": 123783936,
+  "dataset": "OpenWebText",
+  "optimizer": "Adam",
+  "batch_size": 16,
+  "sequence_length": 256,
+  "peak_learning_rate": 0.0003,
+  "warmup_updates": 0,
+  "fork_update": 1269504,
+  "second_drop_update": 1428204,
+  "updates": 1586880,
+  "tokens": 6499860480,
+  "clock": "sum_eta",
+  "scope": "Independent fit to the shared prefix and longest 8-1-1 branch in the four-horizon experiment. The branch forks at 5.20B tokens and ends at 6.50B. Full convolution history from update zero is retained.",
+  "A_0_fixed": 0.0,
+  "fit_points": 9919,
+  "fit_time_range": [
+    39.8772,
+    400.66679999999997
+  ],
+  "fit_update_range": [
+    132924,
+    1586880
+  ],
+  "fit_rmse_ce": 0.0007632876552884711,
+  "free_fit_rmse_ce": 0.0007632876551712175,
+  "note": "The six-parameter Adam fit fixes A_0=0 and estimates q_K on the measured trajectory using the actual cumulative learning rate. References in the explorer evaluate the fit under ideal schedules with switches at exactly 80% and 90% for 8-1-1.",
+  "files": [
+    {
+      "snapshot": "adam-h3-a0-zero-fit.json",
+      "source": "output/plots/124m-adam-six-parameter-A0-zero-transfer-20261201/h3/frozen_fit.json",
+      "sha256": "664efced1b4b1e998433988464fe933b2f4cdd86f741309a3364e70beb66aa28"
+    },
+    {
+      "snapshot": "adam-h3-free-fit.json",
+      "source": "output/plots/124m-adam-integral-surrogate-reverse-A1-relaxed-20261201/cap_1e+06/h3/frozen_fit.json",
+      "sha256": "7bbee0da3db891985554e74dba4b4b894b74afef2c9352cb936813eeca606d53"
+    }
+  ]
+}
