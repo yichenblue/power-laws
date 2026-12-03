@@ -24,7 +24,13 @@
        !grid.every((q,i)=>Number.isFinite(q)&&(i===0||q>grid[i-1])))throw new Error('Invalid exponent grid');
     for(const ds of d.datasets)for(const key of SERIES){const values=ds.curves[key].normalized;if(values.length!==d.qgrid.length||values.some(v=>!Number.isFinite(v)||v<=0))throw new Error('Invalid error curve');}
     const id='qk-profile-'+(++serial);
-    let view='full',hover=null,pinned=null,frame=0,lastWidth=0;
+    let view='full',hover=null,pinned=null,resizeFrame=0,lastWidth=0;
+    let zoom=0,zoomFrame=0;
+    const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+    const full=[grid[0],grid.at(-1)],near=[.85,1.15];
+    const ymin=.85,logmin=Math.log10(ymin);
+    const peaks=[full,near].map(([a,b])=>1.15*Math.max(...d.datasets.flatMap(ds=>
+      SERIES.flatMap(key=>ds.curves[key].normalized.filter((_,i)=>grid[i]>=a&&grid[i]<=b)))));
     host.innerHTML=`
       <div class="qp-toolbar">
         <span class="qp-control-label" id="${id}-range">${c.view}</span>
@@ -55,30 +61,69 @@
     const hints=host.querySelector('[data-hints]'),selection=host.querySelector('[data-selection]');
     const qValue=selection.querySelector('[data-value]');
     const clear=host.querySelector('.qp-clear'),announcement=host.querySelector('[data-announcement]');
-    function domain(){return view==='full'?[d.qgrid[0],d.qgrid.at(-1)]:[.85,1.15];}
+    function domain(){
+      if(zoom===0)return full;
+      if(zoom===1)return near;
+      const halfWidth=(full[1]-1)*Math.pow((near[1]-1)/(full[1]-1),zoom);
+      return [1-halfWidth,1+halfWidth];
+    }
     function visibleIndices(){const[a,b]=domain();return d.qgrid.map((q,i)=>q>=a-1e-8&&q<=b+1e-8?i:-1).filter(i=>i>=0);}
+    function makeTicks(svg,fullTicks,nearTicks,horizontal){
+      return [...new Set([...fullTicks,...nearTicks])].map(value=>{
+        const group=svgEl('g'),line=svgEl('line',horizontal?{y2:4,class:'qp-axis'}:{class:'qp-grid'});
+        const label=svgEl('text',horizontal?{y:20,'text-anchor':'middle'}:{x:-8,y:4,'text-anchor':'end'},String(value));
+        group.append(line,label);svg.append(group);
+        return {value,group,line,full:fullTicks.includes(value),near:nearTicks.includes(value)};
+      });
+    }
+    function placeTicks(ticks,scale,min,max,horizontal,l,b,r){
+      for(const tick of ticks){
+        const pos=scale(tick.value);
+        const opacity=tick.full&&tick.near?1:tick.full?Math.max(0,1-2*zoom):Math.max(0,2*zoom-1);
+        const visible=tick.value>=min-1e-8&&tick.value<=max+1e-8&&opacity>0;
+        tick.group.setAttribute('display',visible?'inline':'none');
+        if(!visible)continue;
+        tick.group.setAttribute('opacity',opacity);
+        tick.group.setAttribute('transform',horizontal?`translate(${pos} ${b})`:`translate(${l} ${pos})`);
+        if(!horizontal)tick.line.setAttribute('x2',r-l);
+      }
+    }
+    for(const [i,p] of panels.entries()){
+      const svg=p.svg,clipID=`${id}-${i}-clip`,defs=svgEl('defs'),clip=svgEl('clipPath',{id:clipID});
+      p.rect=svgEl('rect');clip.append(p.rect);defs.append(clip);svg.append(defs);
+      p.yticks=makeTicks(svg,[1,10,100],[1,2,5,10],false);
+      p.axis=svgEl('path',{class:'qp-axis'});p.reference=svgEl('line',{class:'qp-reference'});
+      svg.append(p.axis,p.reference);
+      p.xticks=makeTicks(svg,[.4,.8,1,1.2,1.6],[.85,1,1.15],true);
+      p.xlabel=svgEl('text',{'text-anchor':'middle',class:'qp-q-label'},'q');
+      p.xlabel.append(svgEl('tspan',{'baseline-shift':'sub','font-size':'11'},'𝓚'));svg.append(p.xlabel);
+      const plot=svgEl('g',{'clip-path':`url(#${clipID})`});
+      p.curves=svgEl('g');
+      for(const key of SERIES){
+        const path=grid.map((q,j)=>(j?'L':'M')+q+','+Math.log10(p.data.curves[key].normalized[j])).join(' ');
+        p.curves.append(svgEl('path',{d:path,class:'qp-line','data-curve':key,'vector-effect':'non-scaling-stroke',style:`--qp-color:${COLORS[key]}`}));
+      }
+      plot.append(p.curves);p.overlay=svgEl('g',{class:'qp-overlay','pointer-events':'none','clip-path':`url(#${clipID})`});
+      svg.append(plot,p.overlay);
+    }
     function render(){
-      const [xmin,xmax]=domain(),indices=visibleIndices();
-      const ymax=1.15*Math.max(...d.datasets.flatMap(ds=>SERIES.flatMap(key=>indices.map(i=>ds.curves[key].normalized[i]))));
-      const ymin=.85,logmin=Math.log10(ymin),logmax=Math.log10(ymax);
-      for(const [panelIndex,p] of panels.entries()){
-        const svg=p.svg,w=svg.clientWidth,h=svg.clientHeight;if(w<100)return;
+      const [xmin,xmax]=domain();
+      const ymax=zoom===1?peaks[1]:peaks[0]*Math.pow(peaks[1]/peaks[0],zoom),logmax=Math.log10(ymax);
+      for(const p of panels){
+        const svg=p.svg,w=svg.clientWidth,h=svg.clientHeight;if(w<100)continue;
         const l=38,r=w-18,t=9,b=h-44;
-        const x=q=>l+(q-xmin)/(xmax-xmin)*(r-l),y=v=>b-(Math.log10(v)-logmin)/(logmax-logmin)*(b-t);
-        p.axes={l,r,t,b,x,y,xmin,xmax,w,h};svg.replaceChildren();svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
-        const clipID=`${id}-${panelIndex}-clip`,defs=svgEl('defs'),clip=svgEl('clipPath',{id:clipID});clip.append(svgEl('rect',{x:l,y:t,width:r-l,height:b-t}));defs.append(clip);svg.append(defs);
-        const yticks=(view==='full'?[1,10,100]:[1,2,5,10]).filter(v=>v<=ymax);
-        yticks.forEach(v=>svg.append(svgEl('line',{x1:l,x2:r,y1:y(v),y2:y(v),class:'qp-grid'}),svgEl('text',{x:l-8,y:y(v)+4,'text-anchor':'end'},String(v))));
-        const xticks=view==='full'?[.4,.8,1,1.2,1.6]:[.85,1,1.15];
-        svg.append(svgEl('path',{d:`M${l},${t}V${b}H${r}`,class:'qp-axis'}),svgEl('line',{x1:x(1),x2:x(1),y1:t,y2:b,class:'qp-reference'}));
-        xticks.forEach(v=>svg.append(svgEl('line',{x1:x(v),x2:x(v),y1:b,y2:b+4,class:'qp-axis'}),svgEl('text',{x:x(v),y:b+20,'text-anchor':'middle'},String(v))));
-        const xlabel=svgEl('text',{x:(l+r)/2,y:h-10,'text-anchor':'middle',class:'qp-q-label'},'q');xlabel.append(svgEl('tspan',{'baseline-shift':'sub','font-size':'11'},'𝓚'));svg.append(xlabel);
-        const plot=svgEl('g',{'clip-path':`url(#${clipID})`});svg.append(plot);
-        for(const key of SERIES){
-          const path=d.qgrid.map((q,i)=>(i?'L':'M')+x(q).toFixed(3)+','+y(p.data.curves[key].normalized[i]).toFixed(3)).join(' ');
-          plot.append(svgEl('path',{d:path,class:'qp-line','data-curve':key,style:`--qp-color:${COLORS[key]}`}));
+        const sx=(r-l)/(xmax-xmin),sy=(b-t)/(logmax-logmin);
+        const x=q=>l+(q-xmin)*sx,y=v=>b-(Math.log10(v)-logmin)*sy;
+        if(!p.axes||p.axes.w!==w||p.axes.h!==h){
+          svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+          for(const [k,v] of Object.entries({x:l,y:t,width:r-l,height:b-t}))p.rect.setAttribute(k,v);
+          for(const [k,v] of Object.entries({x1:(l+r)/2,x2:(l+r)/2,y1:t,y2:b}))p.reference.setAttribute(k,v);
+          p.axis.setAttribute('d',`M${l},${t}V${b}H${r}`);
+          p.xlabel.setAttribute('x',(l+r)/2);p.xlabel.setAttribute('y',h-10);
         }
-        const overlay=svgEl('g',{class:'qp-overlay','pointer-events':'none'});svg.append(overlay);p.overlay=overlay;
+        p.axes={l,r,t,b,x,y,xmin,xmax,w,h};
+        placeTicks(p.yticks,y,ymin,ymax,false,l,b,r);placeTicks(p.xticks,x,xmin,xmax,true,l,b,r);
+        p.curves.setAttribute('transform',`matrix(${sx} 0 0 ${-sy} ${x(0)} ${y(1)})`);
         svg.dataset.xMin=xmin;svg.dataset.xMax=xmax;svg.dataset.yMin=ymin;svg.dataset.yMax=ymax;
       }
       root.dataset.range=view;updateCursor();
@@ -126,12 +171,28 @@
         pinned=Math.max(visible[0],Math.min(visible.at(-1),i));hover=null;updateCursor(true);
       });
     });
+    function zoomToView(){
+      cancelAnimationFrame(zoomFrame);
+      const start=zoom,target=view==='near'?1:0;
+      if(motion.matches||start===target){zoom=target;render();return;}
+      const duration=540*Math.abs(target-start),started=performance.now();
+      function step(now){
+        const t=Math.min(1,Math.max(0,(now-started)/duration));
+        zoom=t===1?target:start+(target-start)*t*t*(3-2*t);
+        render();
+        if(t<1)zoomFrame=requestAnimationFrame(step);
+      }
+      zoomFrame=requestAnimationFrame(step);
+    }
     host.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{
-      view=b.dataset.view;hover=null;const [a,z]=domain();if(pinned!==null&&(d.qgrid[pinned]<a||d.qgrid[pinned]>z))pinned=null;
-      host.querySelectorAll('[data-view]').forEach(n=>n.setAttribute('aria-pressed',String(n===b)));render();
+      if(view===b.dataset.view)return;
+      view=b.dataset.view;root.dataset.range=view;hover=null;
+      const [a,z]=view==='near'?near:full;if(pinned!==null&&(grid[pinned]<a||grid[pinned]>z))pinned=null;
+      host.querySelectorAll('[data-view]').forEach(n=>n.setAttribute('aria-pressed',String(n===b)));updateCursor();zoomToView();
     }));
+    motion.addEventListener('change',()=>{if(motion.matches)zoomToView();});
     clear.addEventListener('click',reset);
-    new ResizeObserver(()=>{const w=host.clientWidth;if(Math.abs(w-lastWidth)<1)return;lastWidth=w;cancelAnimationFrame(frame);frame=requestAnimationFrame(render);}).observe(host);
+    new ResizeObserver(()=>{const w=host.clientWidth;if(Math.abs(w-lastWidth)<1)return;lastWidth=w;cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(render);}).observe(host);
     root.classList.add('is-ready');render();document.dispatchEvent(new Event('research-figure-ready'));
   }
   document.querySelectorAll('[data-qk-profile]').forEach(root=>mount(root).catch(error=>{
