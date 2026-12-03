@@ -14,10 +14,10 @@
     en: {
       stages:['Step','Intrinsic time','8-1-1 fit','WSD prediction','Three layers'],
       facts:[
-        'WSD (blue) and 8-1-1 (orange) each have two runs. The darker curve lowers the learning rate at fixed batch size. The lighter curve holds the learning rate fixed and increases the batch size by the matching factor. The larger batches process the same tokens in fewer updates, so the two loss curves of each color separate on the optimizer-step axis.',
-        'Each WSD pair and each 8-1-1 pair nearly coincide in intrinsic time; blue and orange remain distinct.',
-        'The orange dashed curve shows the surrogate fitted to the darker orange 8-1-1 LR run.',
-        'Freeze every fitted parameter and change only the schedule: the blue dashed curve predicts WSD.',
+        'Blue shows loss under WSD and orange shows loss under 8-1-1. The darker curve in each pair lowers the learning rate at fixed batch size. The lighter curve holds the learning rate fixed and increases the batch size by the matching factor.',
+        'When plotted against intrinsic time, the two WSD curves (blue) nearly coincide, as do the two 8-1-1 curves (orange).',
+        'The long orange dashes show the reparameterized FSL fitted to the 8-1-1 learning-rate run.',
+        'With all seven fitted parameters frozen and only the schedule changed, the long blue dashes show the predicted WSD loss.',
         'Depth separates curve types; the intrinsic-time and loss values remain unchanged.'
       ], frozen:'Parameters frozen', play:'Play', pause:'Pause', replay:'Replay', next:'Next stage',
       step:'Optimizer step', time:'Intrinsic time T', loss:'Validation loss', fork:'Shared checkpoint',
