@@ -60,6 +60,14 @@
     "where-power-law-decay-comes-from.qn4gzl.1": {
       "source": "的方向仍有误差留下。Lei Wu 与合作者的 FSL 论文也用这一指数衰减因子刻画了不同特征方向的学习速度（",
       "text": "的方向仍有误差留下。这种直觉在 FSL 论文中也出现过（"
+    },
+    "why-does-the-memory-exponent-keep-landing-near-one.1lsuz48.1": {
+      "source": "，而只用 8-1-1 让七个参数自由拟合，会得到什么？当前实验中，124M 模型在 OpenWebText、FineWeb 和 peS2o 上分别给出 1.017、0.952 和 0.995；300M OpenWebText 实验给出 0.989。这些指数都接近 1。每个数据集分别训练和拟合；跨 schedule 预测时，同一数据集内沿用同一组参数。",
+      "text": "，只用 8-1-1 让七个参数自由拟合，会得到什么？当前实验中，124M 模型在 OpenWebText、FineWeb 和 peS2o 上分别给出 1.017、0.952 和 0.995；300M OpenWebText 实验给出 0.989。这些指数都接近 1。每个数据集分别训练和拟合；跨 schedule 预测时，同一数据集内沿用同一组参数。"
+    },
+    "why-does-the-memory-exponent-keep-landing-near-one.idinjy.1": {
+      "source": "恰好是长期记忆与可积记忆的边界。但目前只能说，有限训练窗口中的有效拟合坐标接近这个边界，不能据此认定 LLM 的真实渐近记忆指数就是 1，更不能直接反推出唯一的数据谱或目标结构。",
+      "text": "恰好是长期记忆与可积记忆的边界。但目前只能说有效拟合坐标接近这个边界，不能据此认定 LLM 的真实渐近记忆指数就是 1，更不能直接反推出唯一的数据谱或目标结构。"
     }
   }
 }
