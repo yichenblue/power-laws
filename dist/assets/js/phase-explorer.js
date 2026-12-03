@@ -39,12 +39,10 @@
   const FIT_GROUPS = {
     baseline:{en:'Baseline SGD',zh:'基准 SGD',glyph:'circle'},
     'high-lr':{en:'High-LR SGD',zh:'大 LR SGD',glyph:'square'},
-    batch:{en:'SGD batch sweep',zh:'SGD batch 扫描',glyph:'pentagon'},
     muon:{en:'Muon',zh:'Muon',glyph:'diamond'},
     'sgd-checkpoints':{en:'SGD checkpoints',zh:'SGD 多 checkpoint',glyph:'up'},
     'adam-checkpoints':{en:'Adam checkpoints',zh:'Adam 多 checkpoint',glyph:'plus'},
     wsd:{en:'WSD',zh:'WSD',glyph:'down'},
-    cosine:{en:'Cosine',zh:'Cosine',glyph:'star'},
     corpus:{en:'Corpus interventions',zh:'语料干预',glyph:'hexagon'},
     alternate:{en:'Diagnostic fits',zh:'诊断拟合',glyph:'x'}
   };
@@ -53,10 +51,8 @@
     square:'M-3.7,-3.7h7.4v7.4h-7.4z', diamond:'M0,-5 5,0 0,5 -5,0z',
     up:'M0,-4.8 4.8,3.8 -4.8,3.8z', down:'M0,4.8 4.8,-3.8 -4.8,-3.8z',
     plus:'M-1.65,-4.7h3.3v3.05h3.05v3.3H1.65V4.7h-3.3V1.65H-4.7v-3.3h3.05z',
-    pentagon:'M0,-5 4.76,-1.54 2.94,4.05 -2.94,4.05 -4.76,-1.54z',
     x:'M-2.2,-4.5 0,-2.3 2.2,-4.5 4.5,-2.2 2.3,0 4.5,2.2 2.2,4.5 0,2.3 -2.2,4.5 -4.5,2.2 -2.3,0 -4.5,-2.2z',
     hexagon:'M4.8,0 2.4,4.2 -2.4,4.2 -4.8,0 -2.4,-4.2 2.4,-4.2z',
-    star:'M0,-5.2 1.3,-2.2 4.5,-2.6 2.5,0 4.5,2.6 1.3,2.2 0,5.2 -1.3,2.2 -4.5,2.6 -2.5,0 -4.5,-2.6 -1.3,-2.2z'
   };
   const superscript = n => String(n).replace(/[0-9-]/g, c => ({'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'})[c]);
   const power = n => n === 0 ? '1' : `10${superscript(n)}`;

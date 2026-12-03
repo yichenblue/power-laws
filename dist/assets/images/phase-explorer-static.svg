@@ -26,10 +26,6 @@
 <g transform="translate(38.15341 57.67338) scale(0.23)" fill="#647b27" stroke="white" stroke-width=".85"><title>124M · WSD · LR 0.01, qF=0.354, qK=0.972</title><path d="M-5 -3 5 -3 0 5Z"/></g>
 <g transform="translate(37.64692 60.65046) scale(0.23)" fill="#647b27" stroke="white" stroke-width=".85"><title>124M · WSD · LR 0.02, qF=0.346, qK=0.888</title><path d="M-5 -3 5 -3 0 5Z"/></g>
 <g transform="translate(37.98666 61.29655) scale(0.23)" fill="#647b27" stroke="white" stroke-width=".85"><title>124M · WSD · LR 0.1, qF=0.352, qK=0.869</title><path d="M-5 -3 5 -3 0 5Z"/></g>
-<g transform="translate(32.93567 76.07721) scale(0.23)" fill="#496c83" stroke="white" stroke-width=".85"><title>300M · full cosine, qF=0.262, qK=0.452</title><path d="M-4.7 0H4.7M-2.35 -4.07 2.35 4.07M2.35 -4.07 -2.35 4.07" fill="none" stroke="#496c83" stroke-width="2.1"/></g>
-<g transform="translate(24.59270 48.54891) scale(0.23)" fill="#5c5eab" stroke="white" stroke-width=".85"><title>300M · batch 256→128, qF=0.115, qK=1.229</title><path d="M0 -5 4.8 -1.5 3 4 -3 4 -4.8 -1.5Z"/></g>
-<g transform="translate(24.59203 48.45083) scale(0.23)" fill="#5c5eab" stroke="white" stroke-width=".85"><title>300M · batch 256→256, qF=0.115, qK=1.232</title><path d="M0 -5 4.8 -1.5 3 4 -3 4 -4.8 -1.5Z"/></g>
-<g transform="translate(24.79215 52.56899) scale(0.23)" fill="#5c5eab" stroke="white" stroke-width=".85"><title>300M · batch 128→128, qF=0.119, qK=1.116</title><path d="M0 -5 4.8 -1.5 3 4 -3 4 -4.8 -1.5Z"/></g>
 <g transform="translate(34.54984 57.05890) scale(0.23)" fill="#166a73" stroke="white" stroke-width=".85"><title>300M · OpenWebText, qF=0.291, qK=0.989</title><circle r="7.3" fill="none" stroke="#17343b" stroke-width="1.5"/><circle r="4"/></g>
 </svg>
 <path class="grid" d="M410 52V269"/>
@@ -73,10 +69,6 @@
 <g transform="translate(530.52415 163.57012) scale(0.95)" fill="#647b27" stroke="white" stroke-width=".85"><title>124M · WSD · LR 0.01, qF=0.354, qK=0.972</title><path d="M-5 -3 5 -3 0 5Z"/></g>
 <g transform="translate(527.48667 172.68617) scale(0.95)" fill="#647b27" stroke="white" stroke-width=".85"><title>124M · WSD · LR 0.02, qF=0.346, qK=0.888</title><path d="M-5 -3 5 -3 0 5Z"/></g>
 <g transform="translate(529.52413 174.66454) scale(0.95)" fill="#647b27" stroke="white" stroke-width=".85"><title>124M · WSD · LR 0.1, qF=0.352, qK=0.869</title><path d="M-5 -3 5 -3 0 5Z"/></g>
-<g transform="translate(499.23261 219.92401) scale(0.95)" fill="#496c83" stroke="white" stroke-width=".85"><title>300M · full cosine, qF=0.262, qK=0.452</title><path d="M-4.7 0H4.7M-2.35 -4.07 2.35 4.07M2.35 -4.07 -2.35 4.07" fill="none" stroke="#496c83" stroke-width="2.1"/></g>
-<g transform="translate(449.19862 135.63032) scale(0.95)" fill="#5c5eab" stroke="white" stroke-width=".85"><title>300M · batch 256→128, qF=0.115, qK=1.229</title><path d="M0 -5 4.8 -1.5 3 4 -3 4 -4.8 -1.5Z"/></g>
-<g transform="translate(449.19457 135.33001) scale(0.95)" fill="#5c5eab" stroke="white" stroke-width=".85"><title>300M · batch 256→256, qF=0.115, qK=1.232</title><path d="M0 -5 4.8 -1.5 3 4 -3 4 -4.8 -1.5Z"/></g>
-<g transform="translate(450.39470 147.94010) scale(0.95)" fill="#5c5eab" stroke="white" stroke-width=".85"><title>300M · batch 128→128, qF=0.119, qK=1.116</title><path d="M0 -5 4.8 -1.5 3 4 -3 4 -4.8 -1.5Z"/></g>
 <g transform="translate(508.91303 161.68854) scale(0.95)" fill="#166a73" stroke="white" stroke-width=".85"><title>300M · OpenWebText, qF=0.291, qK=0.989</title><circle r="7.3" fill="none" stroke="#17343b" stroke-width="1.5"/><circle r="4"/></g>
 <g transform="translate(23 332)" fill="#166a73"><circle r="4"/></g>
 <text x="35" y="337">Baseline SGD</text>
@@ -88,10 +80,6 @@
 <text x="605" y="337">SGD checkpoints</text>
 <g transform="translate(23 357)" fill="#b13b55"><path d="M-1.8 -5 h3.6 v3.2 H5 v3.6 H1.8 V5 h-3.6 V1.8 H-5 v-3.6 h3.2Z"/></g>
 <text x="35" y="362">Adam checkpoints</text>
-<g transform="translate(213 357)" fill="#5c5eab"><path d="M0 -5 4.8 -1.5 3 4 -3 4 -4.8 -1.5Z"/></g>
-<text x="225" y="362">SGD batch sweep</text>
-<g transform="translate(403 357)" fill="#647b27"><path d="M-5 -3 5 -3 0 5Z"/></g>
-<text x="415" y="362">WSD fits</text>
-<g transform="translate(593 357)" fill="#496c83"><path d="M-4.7 0H4.7M-2.35 -4.07 2.35 4.07M2.35 -4.07 -2.35 4.07" fill="none" stroke="#496c83" stroke-width="2.1"/></g>
-<text x="605" y="362">Cosine fits</text>
+<g transform="translate(213 357)" fill="#647b27"><path d="M-5 -3 5 -3 0 5Z"/></g>
+<text x="225" y="362">WSD fits</text>
 </svg>

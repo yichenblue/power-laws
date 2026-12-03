@@ -448,7 +448,7 @@ and print fallback. Reproduce data from the enclosing research repository:
 
 ## Phase explorer
 
-The default view shows 24 finite-window fits from natural-text LLM runs, with
+The default view shows 20 finite-window fits from natural-text LLM runs, with
 qK spanning 0 to 2 and a reference at one. The selected 300M OpenWebText
 point uses the same seven parameters as the opening WSD prediction. The
 near-one zoom spans 0.8 to 1.2 and reports how many points fall outside it.

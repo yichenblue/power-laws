@@ -114,22 +114,18 @@
 .phase-explorer [data-group="baseline"] {--fit-color:#166a73;}
 .phase-explorer [data-group="high-lr"] {--fit-color:#a75b12;}
 .phase-explorer [data-group="muon"] {--fit-color:#8954a3;}
-.phase-explorer [data-group="batch"] {--fit-color:#5c5eab;}
 .phase-explorer [data-group="alternate"] {--fit-color:#6f7075;}
 .phase-explorer [data-group="sgd-checkpoints"] {--fit-color:#2c5fa6;}
 .phase-explorer [data-group="adam-checkpoints"] {--fit-color:#b13b55;}
 .phase-explorer [data-group="wsd"] {--fit-color:#647b27;}
-.phase-explorer [data-group="cosine"] {--fit-color:#496c83;}
 .phase-explorer [data-group="corpus"] {--fit-color:#856035;}
 [data-theme="dark"] .phase-explorer [data-group="baseline"] {--fit-color:#76cdc9;}
 [data-theme="dark"] .phase-explorer [data-group="high-lr"] {--fit-color:#f4ac69;}
 [data-theme="dark"] .phase-explorer [data-group="muon"] {--fit-color:#d5a1e6;}
-[data-theme="dark"] .phase-explorer [data-group="batch"] {--fit-color:#b5aafa;}
 [data-theme="dark"] .phase-explorer [data-group="alternate"] {--fit-color:#c6c7c9;}
 [data-theme="dark"] .phase-explorer [data-group="sgd-checkpoints"] {--fit-color:#92baff;}
 [data-theme="dark"] .phase-explorer [data-group="adam-checkpoints"] {--fit-color:#ff92ad;}
 [data-theme="dark"] .phase-explorer [data-group="wsd"] {--fit-color:#b3ce79;}
-[data-theme="dark"] .phase-explorer [data-group="cosine"] {--fit-color:#a4cadf;}
 [data-theme="dark"] .phase-explorer [data-group="corpus"] {--fit-color:#d7b391;}
 .phase-fit-dot {fill:var(--fit-color);stroke:var(--research-paper);stroke-width:.85;}
 .phase-explorer [data-refit="true"] .phase-fit-dot {fill:var(--research-paper);stroke:var(--fit-color);stroke-width:1.4;}

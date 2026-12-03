@@ -257,9 +257,7 @@ def render_poster(data):
         'muon': ('Muon', '#8954a3', '<path d="M0 -5 5 0 0 5 -5 0Z"/>'),
         'sgd-checkpoints': ('SGD checkpoints', '#2c5fa6', '<path d="M0 -5 5 4 -5 4Z"/>'),
         'adam-checkpoints': ('Adam checkpoints', '#b13b55', '<path d="M-1.8 -5 h3.6 v3.2 H5 v3.6 H1.8 V5 h-3.6 V1.8 H-5 v-3.6 h3.2Z"/>'),
-        'batch': ('SGD batch sweep', '#5c5eab', '<path d="M0 -5 4.8 -1.5 3 4 -3 4 -4.8 -1.5Z"/>'),
         'wsd': ('WSD fits', '#647b27', '<path d="M-5 -3 5 -3 0 5Z"/>'),
-        'cosine': ('Cosine fits', '#496c83', '<path d="M-4.7 0H4.7M-2.35 -4.07 2.35 4.07M2.35 -4.07 -2.35 4.07" fill="none" stroke="#496c83" stroke-width="2.1"/>'),
     }
     groups = [group for group in styles if any(fit.get('group', 'baseline') == group for fit in fits)]
     paper = SITE / 'dist/assets/images/phase-map-paper.svg'

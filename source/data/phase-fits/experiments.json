@@ -526,37 +526,6 @@
       "batchSize": 4
     },
     {
-      "id": "owt300-cosine-lr01",
-      "group": "cosine",
-      "optimizer": "SGD",
-      "model": "300M",
-      "corpus": "OpenWebText",
-      "peakLR": 0.1,
-      "tokens": "6.5B",
-      "qF": 0.26244884858387024,
-      "qK": 0.45231325927175187,
-      "clock": "sum(eta)",
-      "ratio": "B/eta",
-      "schedule": "cosine",
-      "fit": "7 free parameters including qF and qK",
-      "source": "iclr2027/experiments/experiments/results/nanogpt300m-e2e-sgd-lr01-cosine-full-v001/independent_fit_v001/fit_summary.json",
-      "sha256": "ea242622a7733f6138c38fce1d853136c3e6768073acbb4cfa9df136f1f0f48b",
-      "points": 13542,
-      "transfer": "post-hoc calibration only; full cosine from same initialization, no shared constant-LR prefix",
-      "warning": "best of multistart reached evaluation cap; numerical quadrature passed, no optimum certificate",
-      "fitRMSE": 0.0006461885418607698,
-      "kernelFixedComparison": "qK=1 companion excluded",
-      "label": {
-        "en": "300M · full cosine",
-        "zh": "300M · 全程 cosine"
-      },
-      "note": {
-        "en": "OpenWebText · SGD · LR 0.1 · T = Ση. Cosine from initialization. The best free fit reached the evaluation limit. RMSE 0.000646; fixing qK = 1 gives 0.000662.",
-        "zh": "OpenWebText · SGD · LR 0.1 · T = Ση。从初始化起采用 cosine。最优候选达到评估次数上限。自由拟合 RMSE 为 0.000646，固定 qK = 1 后为 0.000662。"
-      },
-      "batchSize": 16
-    },
-    {
       "id": "fineweb30-z0p8",
       "group": "corpus",
       "optimizer": "SGD",
@@ -1249,84 +1218,6 @@
         "zh": "同一条 124M checkpoint 轨迹。T = Ση，固定 A₀=0，其余六参自由拟合。A₁ 低于搜索上限。"
       },
       "sensitivity": true
-    },
-    {
-      "id": "sgd300-batch-b256-prefix-b128-tail",
-      "group": "batch",
-      "model": "300M",
-      "corpus": "OpenWebText",
-      "optimizer": "SGD",
-      "peakLR": "0.005→0.0025",
-      "tokens": "6.5B",
-      "qF": 0.11529006376022878,
-      "qK": 1.229213672018483,
-      "clock": "sum(eta)",
-      "ratio": "B/eta",
-      "schedule": "8-1-1",
-      "fit": "7 free, raw, 9919 pts terminal decade",
-      "note": {
-        "en": "Plain SGD · OpenWebText · peak LR 0.005→0.0025 · T = Ση. Seven free parameters on 8-1-1. The two runs starting at batch 256 share their prefix.",
-        "zh": "普通 SGD · OpenWebText · 峰值 LR 0.005→0.0025 · T = Ση。用 8-1-1 自由拟合七参。前缀 batch 为 256 的两组共用训练主线。"
-      },
-      "source": ".worktrees/nanogpt30m-e2e-sgd-rpath-factorization-v001/experiments/results/nanogpt300m-e2e-sgd-unified-phase-surrogate-b256-prefix-b128-tail-v001/summary.json",
-      "sha256": "9ebff653c328ba981c157776c4274b13213b6532c123a454a378c2284ce8c0a6",
-      "batchSetup": "256→128",
-      "label": {
-        "en": "300M · batch 256→128",
-        "zh": "300M · batch 256→128"
-      }
-    },
-    {
-      "id": "sgd300-batch-b256-tail-apples",
-      "group": "batch",
-      "model": "300M",
-      "corpus": "OpenWebText",
-      "optimizer": "SGD",
-      "peakLR": "0.005",
-      "tokens": "6.5B",
-      "qF": 0.11527814530324698,
-      "qK": 1.2319815068511097,
-      "clock": "sum(eta)",
-      "ratio": "B/eta",
-      "schedule": "8-1-1",
-      "fit": "7 free, raw, 9919 pts terminal decade",
-      "note": {
-        "en": "Plain SGD · OpenWebText · peak LR 0.005 · T = Ση. Seven free parameters on 8-1-1. The two runs starting at batch 256 share their prefix.",
-        "zh": "普通 SGD · OpenWebText · 峰值 LR 0.005 · T = Ση。用 8-1-1 自由拟合七参。前缀 batch 为 256 的两组共用训练主线。"
-      },
-      "source": ".worktrees/nanogpt30m-e2e-sgd-rpath-factorization-v001/experiments/results/nanogpt300m-e2e-sgd-unified-phase-surrogate-b256-tail-apples-v001/summary.json",
-      "sha256": "8e03d19d34c28c6f81467056dabceaffee7cb2b120a0eb8f96c9a719d48372b8",
-      "batchSetup": "256→256",
-      "label": {
-        "en": "300M · batch 256→256",
-        "zh": "300M · batch 256→256"
-      }
-    },
-    {
-      "id": "sgd300-batch-refined",
-      "group": "batch",
-      "model": "300M",
-      "corpus": "OpenWebText",
-      "optimizer": "SGD",
-      "peakLR": "0.0025",
-      "tokens": "6.5B",
-      "qF": 0.1188079491917388,
-      "qK": 1.1157594417486032,
-      "clock": "sum(eta)",
-      "ratio": "B/eta",
-      "schedule": "8-1-1",
-      "fit": "7 free, raw, 9919 pts terminal decade",
-      "note": {
-        "en": "Plain SGD · OpenWebText · peak LR 0.0025 · T = Ση. Seven free parameters on 8-1-1. The two runs starting at batch 256 share their prefix.",
-        "zh": "普通 SGD · OpenWebText · 峰值 LR 0.0025 · T = Ση。用 8-1-1 自由拟合七参。前缀 batch 为 256 的两组共用训练主线。"
-      },
-      "source": ".worktrees/nanogpt30m-e2e-sgd-rpath-factorization-v001/experiments/results/nanogpt300m-e2e-sgd-unified-phase-surrogate-refined-v001/summary.json",
-      "sha256": "0356128359260a9d3c3e74f9fdbe22f1f1300991e4115cb9c17fb4115fe5d260",
-      "batchSetup": "128→128",
-      "label": {
-        "en": "300M · batch 128→128",
-        "zh": "300M · batch 128→128"
-      }
     },
     {
       "id": "legacy-wsd-fit",
