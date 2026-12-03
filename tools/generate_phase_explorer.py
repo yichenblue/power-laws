@@ -4,8 +4,8 @@ Run from the enclosing research repository with:
   ./.venv/bin/python output/sites/power-laws-standalone/tools/generate_phase_explorer.py
 Use --verify to check regeneration against the shipped JSON without replacing it.
 
-Self-contained idealized positive Volterra calculation: no measured data,
-external preview files, fitted loss curves, or phase-specific normalization.
+The paper map carries empirical coordinates from the four free 8-1-1 fits.
+Its independently selectable example curves use an idealized Volterra calculation.
 """
 from __future__ import annotations
 import argparse
@@ -180,11 +180,34 @@ def packed(a):
     return [float(f"{x:.10g}") for x in a]
 
 
+def fitted_coordinates():
+    # The 300M coordinates come from the same saved fit as the opening figure.
+    folder = SITE / 'source/data/qk-profiles'
+    metadata = json.loads((folder / 'provenance.json').read_text())['datasets']
+    clock = json.loads((SITE / 'dist/assets/data/training-clock.json').read_text())
+    fitted = clock['surrogate']['fit']['parameters']
+    points = [dict(id='owt300', corpus='OpenWebText', model='300M',
+                   qF=fitted['q_F'], qK=fitted['q_K'],
+                   source='dist/assets/data/training-clock.json#surrogate.fit.parameters')]
+    # qF is copied from fit.parameters in the same SHA-identified public
+    # summaries used for the three qK profiles. Do not use grid-search minima.
+    datasets = [('owt', 'OpenWebText', 0.37415173978518584),
+                ('fineweb', 'FineWeb', 0.4047566146398214),
+                ('pes2o', 'peS2o', 0.36486580431322785)]
+    for key, corpus, qf in datasets:
+        row = metadata[key]
+        points.append(dict(id=key+'124', corpus=corpus, model='124M',
+                           qF=qf, qK=row['freefitq'],
+                           source=row['free_fit_summary_source'],
+                           sha256=row['free_fit_summary_sha256']))
+    return points
+
+
 def generate():
     validate_phase_choices()
     time,result,diagnostics=solve(2800)
     indices=np.searchsorted(time,DISPLAY)
-    payload={"schema":"phase-loss-explorer-v1","time":packed(DISPLAY),"meta":dict(META),"phases":{}}
+    payload={"schema":"phase-loss-explorer-v1","time":packed(DISPLAY),"meta":dict(META),"fits":fitted_coordinates(),"phases":{}}
     for name,phase in PHASES.items():
         item=dict(phase)
         for quantity in ("forcing","memory","loss"):
@@ -204,59 +227,35 @@ def generate():
 
 
 def render_poster(data):
-    """Native-text SVG; every curve is drawn from the shipped numerical arrays."""
-    from html import escape
-    W,H=780,376
-    parts=[f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-labelledby="title desc">',
-           '<title id="title">Forcing and memory across propagation phases</title>',
-           '<desc id="desc">The phase map has three long-memory regions, three integrable-memory regions, and two finite-bulk regions. The selected LM1 example has forcing exponent 0.35 and memory-kernel exponent 0.65. The chart shows the computed loss as the sum of forcing and accumulated memory.</desc>',
-           '<style>svg{--ink:#243746;--muted:#637583;--paper:#fff;--grid:#e3e9ed;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:14px;color:var(--ink)}text{fill:var(--ink)}.muted{fill:var(--muted)}.grid{stroke:var(--grid);stroke-width:1}.axis{stroke:var(--muted);stroke-width:1}.boundary{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 4;stroke-opacity:.65}@media(prefers-color-scheme:dark){svg{--ink:#e3eaf0;--muted:#aebfcc;--paper:#202b35;--grid:#405565}}</style>',
-           '<rect width="780" height="376" fill="var(--paper)"/>',
-           '<defs><pattern id="llm" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6L6 0" stroke="#d66a00" stroke-opacity=".35" stroke-width="1"/></pattern><clipPath id="plot"><rect x="449" y="50" width="303" height="252"/></clipPath></defs>']
-    def text(x,y,value,anchor='start',extra=''):
-        parts.append(f'<text x="{x:.2f}" y="{y:.2f}" text-anchor="{anchor}" {extra}>{escape(value)}</text>')
-    def line(x1,y1,x2,y2,cls='axis',extra=''):
-        parts.append(f'<line x1="{x1:.2f}" y1="{y1:.2f}" x2="{x2:.2f}" y2="{y2:.2f}" class="{cls}" {extra}/>')
-    # Embed the original PDF-derived vector verbatim; a nested image isolates
-    # its paper colors and glyph paths from the blog's dark-mode stylesheet.
+    """Paper coordinates plus a numeric key that remains legible in print."""
     import base64
-    paper=SITE/'dist/assets/images/phase-map-paper.svg'
-    paper_bytes=paper.read_bytes()
-    paper_image=base64.b64encode(paper_bytes).decode('ascii')
-    map_width=400.
-    map_height=map_width*120.88/160.48
-    text(42,25,'3 + 3 (+2) phases',extra='font-weight="600"')
-    parts.append(f'<image x="8" y="44" width="{map_width:.6f}" height="{map_height:.6f}" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,{paper_image}"/>')
-    # Loss plot: preserve the full numerical values; use a legible LM1 range.
-    phase=data['phases']['LM1']
-    times=data['time']
-    left,right,top,bottom=449,752,50,302
-    low,high=1e-3,1.25
-    def tx(t):return left+(math.log10(t)+1)/5*(right-left)
-    def ty(value):return bottom-(math.log10(value)-math.log10(low))/(math.log10(high)-math.log10(low))*(bottom-top)
-    text(left,25,'LM₁',extra='font-weight="600"')
-    text(left+43,25,'qF = 0.35 · qK = 0.65',extra='class="muted"')
-    for value,label in ((1,'1'),(.1,'10⁻¹'),(.01,'10⁻²'),(.001,'10⁻³')):
-        line(left,ty(value),right,ty(value),'grid')
-        text(left-10,ty(value)+5,label,'end',extra='class="muted"')
-    for exponent,label in ((-1,'10⁻¹'),(0,'1'),(1,'10¹'),(2,'10²'),(3,'10³'),(4,'10⁴')):
-        xx=tx(10**exponent)
-        line(xx,top,xx,bottom,'grid',extra='stroke-opacity=".5"')
-        text(xx,bottom+23,label,'middle',extra='class="muted"')
-    line(left,top,left,bottom)
-    line(left,bottom,right,bottom)
-    parts.append('<g clip-path="url(#plot)" fill="none" stroke-linecap="round" stroke-linejoin="round">')
-    for quantity,color,width,dash in (('loss','var(--ink)',2.7,''),('forcing','#d66a00',2.1,'stroke-dasharray="6 4"'),('memory','#2166ac',2.5,'')):
-        path=' '.join(f'{"M" if i==0 else "L"}{tx(t):.3f},{ty(value):.3f}' for i,(t,value) in enumerate(zip(times,phase[quantity])))
-        parts.append(f'<path d="{path}" stroke="{color}" stroke-width="{width}" {dash}/>')
-    parts.append('</g>')
-    text(right,350,'Intrinsic time T','end',extra='class="muted"')
-    for xx,label,color,dash in ((449,'Loss','var(--ink)',''),(523,'Forcing','#d66a00','stroke-dasharray="6 4"'),(632,'Memory','#2166ac','')):
-        parts.append(f'<path d="M{xx} 365h22" fill="none" stroke="{color}" stroke-width="2.5" {dash}/>')
-        text(xx+29,370,label)
+    paper = SITE / 'dist/assets/images/phase-map-paper.svg'
+    encoded = base64.b64encode(paper.read_bytes()).decode('ascii')
+    parts = [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="780" height="376" viewBox="0 0 780 376" role="img" aria-labelledby="title desc">',
+        '<title id="title">LLM fits on the 3+3(+2) propagation map</title>',
+        '<desc id="desc">Four independent 8-1-1 fits cluster near the LM1/IM1 boundary. The highlighted 300M OpenWebText point is the fit used to predict WSD in Figure 1.</desc>',
+        '<style>text{font:16px Arial,sans-serif;fill:#243746}.heading{font-weight:bold}.quiet{fill:#586674}.selected{font-weight:bold;fill:#075f64}</style>',
+        '<rect width="780" height="376" fill="white"/>',
+        '<text x="20" y="32" class="heading">3+3(+2)</text>',
+        f'<svg x="5" y="45" width="400" height="{400*120.88/160.48:.6f}" viewBox="0 0 160.48 120.88"><image width="160.48" height="120.88" href="data:image/svg+xml;base64,{encoded}"/>'
+    ]
+    for fit in reversed(data['fits']):
+        x, y = 18.056492+56.69363*fit['qF'], 92.10426-35.43351*fit['qK']
+        fill = '#075f64' if fit['model']=='300M' else '#526981'
+        parts.append(f'<circle cx="{x:.5f}" cy="{y:.5f}" r="1.05" fill="{fill}" stroke="white" stroke-width=".4"/>')
+    parts.extend(['</svg>', '<text x="420" y="60" class="heading">8-1-1 · SGD</text>',
+                  '<text x="620" y="111" class="quiet">qF</text><text x="703" y="111" class="quiet">qK</text>'])
+    for i, fit in enumerate(data['fits']):
+        yy = 151 + 44*i
+        css = 'selected' if i==0 else ''
+        label = f"{fit['model']} · {fit['corpus']}"
+        parts.extend([f'<text x="420" y="{yy}" class="{css}">{label}</text>',
+                      f'<text x="620" y="{yy}" class="{css}">{fit["qF"]:.3f}</text>',
+                      f'<text x="703" y="{yy}" class="{css}">{fit["qK"]:.3f}</text>'])
     parts.append('</svg>')
-    POSTER.parent.mkdir(parents=True,exist_ok=True)
     POSTER.write_text('\n'.join(parts)+'\n')
+
 
 
 def compare_numeric(a,b,path='root'):

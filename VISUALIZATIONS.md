@@ -448,9 +448,15 @@ and print fallback. Reproduce data from the enclosing research repository:
 
 ## Phase explorer
 
-The clickable 3+3(+2) map illustrates an idealized positive Volterra surrogate,
-not measured LLM curves or the full finite-width random-feature dynamics.
-Its default view displays the full feedback solution and its two contributions:
+The clickable 3+3(+2) map opens on the four baseline LLM fits. Its default
+selection uses the same seven-parameter 300M OpenWebText fit as the opening
+WSD prediction. Read the full-precision response exponents from the selected
+fit in the opening dataset and the three independent 124M fit summaries.
+The four points appear on the full map and in an enlarged view around qK=1.
+
+Selecting a theoretical region shows an idealized positive Volterra response
+for representative coordinates. Its loss view displays the feedback solution
+and its two contributions:
 
 ```
 F(T) = (1+T)^(-q_F)
@@ -511,8 +517,7 @@ The component is native HTML/SVG with local JS/CSS/JSON and no additional
 runtime dependency. It follows the article's fonts, 780px measure and system
 theme. Keyboard and touch controls have the same selections as pointer input.
 A static SVG remains available without JavaScript, on data-load failure, and
-in print. The original paper maps and model definition remain in an adjacent
-optional disclosure.
+in print. The figure caption links back to the 300M prediction.
 
 Reproduce or verify from the enclosing research repository:
 

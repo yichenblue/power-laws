@@ -1,6 +1,6 @@
 ---
 layout: single
-title: "幂律不是终点：从解释学习曲线到预测大模型训练"
+title: "简化模型能告诉我们哪些大模型训练规律？"
 date: 2026-09-28
 permalink: /posts/power-laws/zh/
 redirect_from:
@@ -8,7 +8,7 @@ redirect_from:
 lang: zh-CN
 locale: zh-CN
 date_format: "%Y年%m月%d日"
-excerpt: "从同一个 checkpoint 出发，换一种训练方案，能否预测新的 loss 曲线？从 SGD 的误差传播和噪声记忆，到 300M nanoGPT 的跨 schedule 检验。"
+excerpt: "同一次 300M 语言模型拟合预测了另一种学习率方案下的 loss，也在随机特征模型的相图上标出了这次训练的位置。两个响应指数怎样把简化模型和大模型联系起来？"
 tags:
   - scaling laws
   - stochastic optimization
@@ -28,29 +28,29 @@ reading_guide:
   title: 本文目录
   overview_label: 概览
   sections:
-    - title: "为什么学习率变小，loss 反而下降得更快？"
-      id: why-loss-drops-when-learning-rate-falls
-    - title: "一次扰动不会在下一步自动消失"
+    - title: "这次语言模型训练落在相图的哪里？"
+      id: where-do-llms-land
+    - title: "在简化模型里，究竟能算出什么？"
       id: why-sgd-has-memory
-    - title: "每个方向都指数衰减，为什么总和会出现幂律？"
+    - title: "相图的两根轴从哪里来？"
       id: where-power-law-decay-comes-from
-    - title: "控制学习进展和噪声注入，需要两个量"
+    - title: "给定响应，改变训练方案会怎样？"
       id: how-data-and-schedules-change-loss
       subsections:
-        - title: "记忆消退的速度决定 schedule 能做到什么"
-          id: three-kinds-of-memory
         - title: "退火可以减少新噪声，但不能立即清除旧噪声"
           id: how-training-schedules-transform-the-response
-    - title: "回到大模型：用改变训练方案来检验机制"
+    - title: "回到大模型，检验对训练干预的预测"
       id: from-theory-to-llm-pretraining
       subsections:
         - title: "同一条路径，换一种实现"
           id: two-implementations-of-the-same-ratio-path
         - title: "改变路径，参数不动还能预测吗？"
           id: fit-one-schedule-and-predict-another
-    - title: "一个尚未解释的现象：记忆指数接近一"
+        - title: "在不同 checkpoint 降低学习率"
+          id: why-loss-drops-when-learning-rate-falls
+    - title: "LLM 在相图上的位置能定得多准？"
       id: why-does-the-memory-exponent-keep-landing-near-one
-    - title: "从解释曲线到检验预测"
+    - title: "从预测一条轨迹，到理解它的位置"
       id: from-explanation-to-prediction
     - title: "论文、代码与延伸阅读"
       id: further-reading
@@ -66,148 +66,54 @@ header:
 
 Yichen Wang · Fanghui Liu · Yudong Chen
 
-假设一个语言模型已经训练到某个 checkpoint。接下来，你准备改变学习率，或者增大 batch size。能否不先把所有方案都跑一遍，就预测它们后续的 loss？
+只看一个语言模型在一种学习率方案下的训练记录，能预测它换一种方案后的 loss 吗？我们从一个只训练输出权重的随机特征模型出发，用它描述误差如何消退。在一个 300M 语言模型上，只用 8-1-1 轨迹拟合参数，就预测到了同一 checkpoint 出发、改用 warmup–stable–decay（WSD）后的验证 loss。
 {: .research-lead #introduction}
 
-在已有曲线上拟合一条幂律，并不能直接回答这个问题。拟合告诉我们过去的 loss 如何下降；训练方案改变后，下降速度和曲线形状都可能改变。我们希望找到一种描述：它既解释学习曲线从哪里来，也能把已观测的训练响应用于预测新的训练方案。
+在下面的动画中选择「WSD 预测」。深橙色实线是用来拟合的 8-1-1 训练记录。固定全部七个参数，只把输入换成 WSD 的训练方案，就得到蓝色长虚线。蓝色实线是实际跑完 WSD 后测得的结果，可以直接检验预测。
 
 <figure id="training-clock-animation" class="research-interactive-figure">
   <div data-training-clock data-clock-src="./assets/data/training-clock.json" data-lang="zh">
     <img class="training-clock__fallback" src="./assets/images/training-clock-static.svg" alt="Intrinsic time 下的 WSD 与 8-1-1 配对曲线；选择阶段可以对比时钟、拟合和冻结参数后的预测。" width="800" height="460" loading="eager" fetchpriority="high" decoding="async">
   </div>
-  <figcaption id="training-clock-setup"><strong>只拟合一种训练方案，再预测另一种。</strong> 灰线是 300M nanoGPT 以固定学习率和 batch size 进行 SGD 训练的最后一段。从同一检查点出发，8-1-1 分两次降学习率（橙色），WSD 逐渐降学习率（蓝色）。每组的深色曲线固定 batch、降低学习率，浅色曲线固定学习率、按对应倍数增大 batch，使两条轨迹的 \(B/\eta\) 匹配。把横轴从更新步数换成累计学习率（intrinsic time），同色的两条验证 loss 曲线就接近重合。沿用 <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a> 的方法，我们只用 8-1-1 的深橙色曲线拟合 FSL。固定这组参数，只把输入的 schedule 换成 WSD，模型也能预测 WSD 的验证 loss 轨迹（蓝色长虚线）。</figcaption>
+  <figcaption id="training-clock-setup"><strong>从 8-1-1 预测 WSD。</strong>300M nanoGPT 在 OpenWebText 上用普通 SGD 训练。灰线是固定学习率和 batch size 的共享前缀。分叉后，8-1-1 分两次降学习率（橙色），WSD 逐渐降学习率（蓝色）。每种颜色的深线固定 batch、调学习率，浅线固定学习率、调 batch，两种实现匹配整条 \(B/\eta\) 路径。沿用 <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a> 的拟合与迁移方法，我们用论文中重新参数化的 functional scaling law（FSL）拟合深橙色轨迹。WSD 的 loss 仅用于检验预测。</figcaption>
 </figure>
 
-[图](#training-clock-animation)展示了这样的尝试，它背后的出发点并不复杂：训练一边消除已有误差，一边通过随机梯度引入新的扰动。当前 loss 同时包含尚未学会的信号和过去扰动留下的影响。学习率与 batch size 会改变两者之间的平衡。
+## 这次语言模型训练落在相图的哪里？
+{: #where-do-llms-land}
 
-我们先在可解析的随机特征模型中研究这套机制，再把得到的响应结构用于 LLM。本文围绕两个问题展开：什么条件会产生幂律？如果改变训练方式，哪些量能帮助我们预测新的 loss 曲线？
+刚才预测 WSD 的那次拟合，还给出了两个数：\\(q_{\mathcal F}=0.291\\) 和 \\(q_{\mathcal K}=0.989\\)。在随机特征模型中，前者描述可学习的初始误差怎样消退，后者描述一次随机更新对未来误差的影响怎样消退。论文按这两种响应的行为划分了 \\(3+3(+2)\\) 个传播区域。既然从 LLM 的训练记录也能估计这两个指数，我们就能在同一张图上标出这次训练的位置。
 
-## 为什么学习率变小，loss 反而下降得更快？
-{: #why-loss-drops-when-learning-rate-falls}
+在下面的相图中，先找到刚才预测 WSD 的 300M 点。它落在 \\(q_{\mathcal K}=1\\) 线的下方，紧贴长期记忆区 LM₁ 与可积记忆区 IM₁ 的交界。这个位置有动力学含义。若一次扰动的长时影响按 \\(v^{-q_{\mathcal K}}\\) 消退，持续等强度注入时，过去扰动留下的总权重在边界下方会一直增长，在上方则趋于有限值。
 
-在 warmup–stable–decay（WSD）训练中，学习率在预热后保持稳定，再在最后一段下降。一个常见现象是：学习率开始减小时，原本缓慢下降的 loss 反而出现明显下弯。[MiniCPM 的实验](https://arxiv.org/abs/2404.06395)就展示了这一现象。如果只把学习率理解成“每一步学多少”，这看起来有些反直觉。
-
-关键在于，SGD 的一步更新不只带来学习进展，也带来采样扰动。用一个 minibatch 估计总体梯度时，估计误差会把参数推离全梯度更新的位置。减小学习率既减慢确定性更新，也减小这种随机扰动。如果后者带来的收益更大，loss 就可能更快地下降。
-
-因此，一条学习曲线变陡，并不一定说明模型更快地学会了信号，也可能是训练新制造的误差减少了。只看一个拟合指数，很难区分这两种情况。
-
-我们也在 124M nanoGPT 的四个训练阶段做了类似的干预（见[图](#checkpoint-decay)）。从任一 checkpoint 出发，将两次降低学习率的 8-1-1 分支与恒定学习率的轨迹对照，可以看到拐点出现在什么时候。
-
-<figure class="checkpoint-decay research-interactive-figure" id="checkpoint-decay" data-checkpoint-decay data-source="./assets/data/checkpoint-decay.json?v=20261126" data-adam-source="./assets/data/checkpoint-decay-adam.json?v=20261201" data-lang="zh">
-  <div class="checkpoint-decay__fallback"><img src="./assets/images/checkpoint-decay-static.svg" width="780" height="480" alt="SGD 在 OpenWebText 上训练 124M nanoGPT 时，四条 8-1-1 分支的 validation loss 和学习率。"></div>
-  <div class="checkpoint-decay__interactive" hidden></div>
-  <figcaption><strong>不同训练阶段，learning-rate decay 都会改变 loss 曲线。</strong> 我们分别用 SGD 和 Adam 在 OpenWebText 上训练 124M nanoGPT。两种优化器在相同的四个 token 位置从各自的恒定 LR 主线分叉。选择 checkpoint，可以比较学习率下降后两组实验的 loss。</figcaption>
-</figure>
-
-<details markdown="1">
-<summary>实验设置</summary>
-
-两组实验使用相同的初始化、训练 tokens、大小为 16 的 batch 和含 1,024 个 contexts 的验证集。SGD 和 Adam 的峰值学习率分别为 0.1 和 0.0003。四条分支分别从 0.65B、1.30B、2.60B 和 5.20B tokens 开始。8-1-1 将完整训练时长按 80%、10%、10% 分为三段，各段目标学习率为峰值的 1、1/√10 和 1/10。[图](#checkpoint-decay)的下方面板显示实际执行的分段平均学习率。同时选择两种优化器时，纵轴显示该段学习率与各自峰值之比。
-
-总览从 0.4B tokens 开始。实心点标出分支的实测 loss，空心点标在恒定 LR 主线上距游标最近的实际评估位置。两条恒定 LR 主线均在 5.20B tokens 处结束。分叉后降幅等于分叉点的 loss 减去分支当前的 loss。[SGD 数据与 token 网格](./assets/data/checkpoint-decay.json) · [相同网格上的 Adam 数据](./assets/data/checkpoint-decay-adam.json)。
-
-</details>
-
-这也解释了为什么我们不能把 scaling law 的指数只当作模型或数据的固定属性。[Kaplan et al. (2020)](https://arxiv.org/abs/2001.08361) 和 [Chinchilla](https://arxiv.org/abs/2203.15556) 用经验幂律帮助分配模型规模与训练数据；这里我们关注组成这些计算最优结果的单条训练轨迹：在模型与数据来源固定后，schedule 怎样改变 loss？
-
-<details id="scaling-law-background" markdown="1">
-<summary><strong>背景：跨模型、数据与训练方案的 scaling law</strong></summary>
-
-[Kaplan et al. (2020)](https://arxiv.org/html/2001.08361v1#S1.F1) 的实验展示了计算量、数据量与模型规模上的幂律关系（见[图](#scaling-law-overview)）。
-
-<figure id="scaling-law-overview" style="display:block;max-width:680px;margin:1.4em auto;">
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;background:#fff;padding:6px;border-radius:4px;">
-    <!-- Preserve the original unequal panel boundaries and a shared scale when stacking. -->
-    <div style="overflow:hidden;min-width:0;width:100%;max-width:260px;margin:0 auto;">
-      <img src="./assets/images/kaplan-2020-scaling-laws.svg" alt="Kaplan 等人的计算量缩放图：浅色训练轨迹及其高效前沿呈现幂律趋势。" style="display:block;width:283.201761%;max-width:none;height:auto;margin:0;clip-path:inset(0 64.689485% 0 0);">
-    </div>
-    <div style="overflow:hidden;min-width:0;width:100%;max-width:260px;margin:0 auto;">
-      <img src="./assets/images/kaplan-2020-scaling-laws.svg" alt="Kaplan 等人的数据量缩放图：test loss 随数据集增大而有规律地下降。" style="display:block;width:283.201761%;max-width:none;height:auto;margin:0;clip-path:inset(0 31.599757% 0 35.310515%);transform:translateX(-34.200121%);">
-    </div>
-    <div style="overflow:hidden;min-width:0;width:100%;max-width:260px;margin:0 auto;">
-      <img src="./assets/images/kaplan-2020-scaling-laws.svg" alt="Kaplan 等人的参数量缩放图：test loss 与非 embedding 参数量之间近似遵循幂律。" style="display:block;width:283.201761%;max-width:none;height:auto;margin:0;clip-path:inset(0 0 0 68.400243%);transform:translateX(-66.544864%);">
-    </div>
+<figure class="phase-explorer research-interactive-figure" id="phase-explorer" data-phase-explorer data-map-source="./assets/images/phase-map-paper.svg" data-source="./assets/data/phase-explorer.json?v=20261203-llm-fits" data-lang="zh">
+  <div class="phase-explorer__fallback">
+    <img src="./assets/images/phase-explorer-static.svg?v=20261203-llm-fits" width="780" height="376" alt="完整传播相图和四组 LLM 拟合坐标，突出显示预测 WSD 的 300M OpenWebText 训练。" loading="lazy">
   </div>
-  <figcaption><strong>计算量、数据量与模型规模上的 scaling law。</strong><a href="https://arxiv.org/html/2001.08361v1#S1.F1">Kaplan et al. (2020), Figure 1</a>。</figcaption>
+  <div class="phase-explorer__interactive" hidden></div>
+  <figcaption><strong>四组语言模型训练在理论相图上的位置。</strong>默认选中<a href="#training-clock-animation">图</a>的 300M OpenWebText 模型。放大图中每个点都来自该次训练自己的 8-1-1 拟合。选择另外三个点，可以比较语料与规模改变后的位置；选择理论相区，可以比较相同注入路径下的误差响应。</figcaption>
 </figure>
 
-计算预算固定时，模型越大，能用于训练的 token 就越少。Chinchilla（[Hoffmann et al. (2022)](https://arxiv.org/html/2203.15556v1#S3.SS3)） 用**幂律形式的 scaling law** 拟合这种权衡：一个具有 \\(N\\) 个参数、训练了 \\(D\\) 个 token 的模型，其最终 loss 近似为
+我们用同一流程在三个 124M 模型上分别估计响应。四组基准实验的 \\(q_{\mathcal F}\\) 都小于 1，\\(q_{\mathcal K}\\) 分布在 1 两侧。相图的边界来自简化模型的推导。图中标出的 LLM 区域，则由这四组训练在有限窗口中的拟合结果确定。
 
-$$
-L(N,D)\approx L_\infty+\frac{A_N}{N^\alpha}+\frac{A_D}{D^\beta}.
-$$
+| 训练数据与模型 | tokens | \\(q_{\mathcal F}\\) | \\(q_{\mathcal K}\\) |
+|---|---:|---:|---:|
+| OpenWebText，300M（[图](#training-clock-animation)） | 6.5B | 0.291 | 0.989 |
+| OpenWebText，124M | 2.5B | 0.374 | 1.017 |
+| FineWeb，124M | 2.5B | 0.405 | 0.952 |
+| peS2o V2，124M | 2.5B | 0.365 | 0.995 |
 
-其中，\\(L_\infty\\) 是拟合得到的 loss floor。两个额外 loss 项都按幂律下降：模型规模项按 \\(N^{-\alpha}\\) 下降，训练 token 数项按 \\(D^{-\beta}\\) 下降，其中 \\(A_N,A_D\\) 是拟合幅度，\\(\alpha,\beta\\) 是拟合指数。
+要理解为什么可以这样对齐，先倒回到能够精确计算这两个响应的模型。
 
-把拟合曲线延伸到已有观测范围之外很容易，难的是判断什么时候可以相信它。模型、数据和训练方案都可能改变这些规律，如[图](#scaling-frontier-triptych)所示。
-
-在 [Qiu et al. (2024)](https://www.opt-ml.org/papers/2024/paper78.pdf#page=6) 的合成回归实验中，MLP 学习一个频率分布呈指数衰减的目标时，得到的 compute–loss frontier 无法用幂律很好地描述。训练方案同样重要。在 [Porian et al. (2024)](https://arxiv.org/html/2406.19146v4#A9) 的语言模型实验中，幂律在调优后的训练方案下能够较好地外推，但在其他方案下，外推效果明显变差。
-
-<figure id="scaling-frontier-triptych" class="research-frontier-triptych">
-  <div class="research-frontier-triptych__scroll" role="region" aria-label="三幅 compute-optimal frontier 图；窄屏下可横向滚动" tabindex="0">
-    <div class="research-frontier-triptych__panels">
-      <a id="task-dependent-scaling-frontier" class="research-frontier-triptych__panel" href="./assets/images/qiu-2024-no-power-law.png" aria-label="查看 Qiu 图 3(c) 裁剪图的原始尺寸">
-        <span class="research-frontier-triptych__title">(a) 合成回归</span>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 26 636 479" role="img" aria-label="Qiu 图 3(c)：合成 MLP 的 compute–loss frontier 偏离了虚线所示的最佳幂律拟合。">
-          <image href="./assets/images/qiu-2024-no-power-law.png" width="636" height="615" />
-        </svg>
-      </a>
-      <a id="training-dependent-scaling-frontier" class="research-frontier-triptych__panel" href="./assets/images/porian-2024-training-recipes.png" aria-label="查看 Porian 图 19 裁剪图的原始尺寸">
-        <span class="research-frontier-triptych__title">(b) optimizer 调优（无衰减）</span>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 44 580 544" role="img" aria-label="Porian 图 19：optimizer 调优且 learning rate 不衰减时，更高计算量下的最优 loss 接近幂律外推结果。">
-          <image href="./assets/images/porian-2024-training-recipes.png" width="1160" height="598" />
-        </svg>
-      </a>
-      <a class="research-frontier-triptych__panel" href="./assets/images/porian-2024-training-recipes.png" aria-label="查看 Porian 图 19 裁剪图的原始尺寸">
-        <span class="research-frontier-triptych__title">(c) cosine decay</span>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="580 44 580 544" role="img" aria-label="Porian 图 19：采用 cosine decay 时，更高计算量下的最优 loss 偏离了幂律外推结果。">
-          <image href="./assets/images/porian-2024-training-recipes.png" width="1160" height="598" />
-        </svg>
-      </a>
-    </div>
-  </div>
-  <div class="research-frontier-triptych__hint">横向滚动可查看全部三幅图；点击面板可放大。</div>
-  <figcaption><strong>不同任务与训练方案下的幂律拟合。</strong>(a) 合成 MLP 回归；虚线为最佳幂律拟合。裁剪自 <a href="https://www.opt-ml.org/papers/2024/paper78.pdf#page=6">Qiu et al. (2024), Figure 3(c)</a>。(b–c) 语言模型的估计最优 loss 与计算量的关系；空心标记为最优 loss 估计，虚线为外推结果。裁剪自 <a href="https://arxiv.org/pdf/2406.19146v4#page=28">Porian et al. (2024), Figure 19</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）。</figcaption>
-</figure>
-
-对于单个模型，在某个训练阶段，loss 可以拟合为
-
-$$
-L(t)\approx a\,t^{-p},
-$$
-
-其中，\\(t\\) 是训练步数，\\(a\\) 是拟合幅度，\\(p\\) 是这一阶段的下降指数。比较不同 learning-rate schedule 下的训练，就能看到训练方式如何影响 \\(p\\)。
-
-[Mircea et al. (2025)](https://arxiv.org/html/2506.05447v1#A3.SS3) 比较了架构、数据和其他设置相同的两组独立训练：一组在 warmup 后使用 constant learning rate，另一组在 warmup 后使用 cosine decay。
-
-<figure id="learning-rate-scaling-exponents" style="display:block;max-width:620px;margin:1.4em auto;">
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;background:#fff;padding:8px;border-radius:4px;">
-    <div style="min-width:0;text-align:center;">
-      <p style="margin:0 0 8px;font-size:0.85em;font-weight:600;">warmup + constant learning rate</p>
-      <a href="https://arxiv.org/html/2506.05447v1#S2.F2" aria-label="查看 Mircea 等人的图 2">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 456" role="img" aria-label="Mircea 等人论文的图 2：14M–472M 模型在 warmup 后采用 constant learning rate 的 log–log loss 曲线及分段幂律拟合。" style="display:block;width:100%;height:330px;margin:0;">
-          <image href="./assets/images/mircea-2025-constant-lr.svg" width="278.56315" height="411.96699" transform="translate(13.973956 16.79999)" />
-        </svg>
-      </a>
-    </div>
-    <div style="min-width:0;text-align:center;">
-      <p style="margin:0 0 8px;font-size:0.85em;font-weight:600;">warmup + cosine decay</p>
-      <a href="https://arxiv.org/html/2506.05447v1#A3.SS3" aria-label="查看 Mircea 等人的图 29 及 learning rate 对比">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 456" role="img" aria-label="Mircea 等人论文的图 29：采用余弦 learning rate 衰减的 log–log loss 曲线及分段幂律拟合；14M–472M 模型在训练后期的拟合斜率更陡。" style="display:block;width:100%;height:330px;margin:0;">
-          <image href="./assets/images/mircea-2025-cosine-lr.svg" width="216" height="360" transform="matrix(1.3333333333333333 0 0 1.25 2.4 1.5)" />
-        </svg>
-      </a>
-    </div>
-  </div>
-  <figcaption><strong>schedule 改变，拟合指数也会改变。</strong><a href="https://arxiv.org/html/2506.05447v1#A3.SS3">Mircea et al. (2025), Figures 2 and 29</a>。</figcaption>
-</figure>
-
-比较[图](#learning-rate-scaling-exponents)两个面板中的 144M 模型：cosine decay 将训练后期的拟合指数从 **0.023 提高到 0.036**。拟合斜率不仅取决于模型和数据，也取决于训练 schedule。
-
-</details>
-
-## 一次扰动不会在下一步自动消失
+## 在简化模型里，究竟能算出什么？
 {: #why-sgd-has-memory}
+
+我们从固定表示的线性随机特征模型出发：输入经过一个固定随机映射，只有输出权重参与训练。对于 Gaussian 输入、平方损失和在线 SGD，在给定随机表示后，期望平方预测误差 \\(R_t\\) 满足精确递推
+
+$$
+R_t=F_t+\sum_{s<t}K_{t,s}\bigl(R_s+\sigma^2\bigr).
+$$
+
+\\(F_t\\) 是 forcing：初始目标误差在没有反馈时如何传播。\\(K_{t,s}\\) 是 memory kernel：第 \\(s\\) 步注入的误差如何影响第 \\(t\\) 步。噪声源包含剩余预测误差 \\(R_s\\)，也包含标签噪声方差 \\(\sigma^2\\)。所以即使标签完全干净，minibatch 采样仍然可能产生 memory。
 
 设学习率为 \\(\eta_t\\)，batch size 为 \\(B_t\\)，minibatch 梯度误差为 \\(\xi_t\\)。普通 SGD 可以写成
 
@@ -219,15 +125,7 @@ $$
 
 但扰动有多大，只是问题的一半。下一步更新从已经被扰动的参数出发，再下一步也是如此。过去的扰动可能很快被消除，也可能持续影响很久。我们把这种历史影响称为 memory；在这里，它指一次随机扰动对后来 loss 的影响能持续多久。
 
-为了把它算清楚，我们使用固定表示的线性随机特征模型：输入经过一个固定随机映射，只有输出权重参与训练。对于 Gaussian 输入、平方损失和在线 SGD，在给定随机表示后，期望平方预测误差 \\(R_t\\) 满足精确递推
-
-$$
-R_t=F_t+\sum_{s<t}K_{t,s}\bigl(R_s+\sigma^2\bigr).
-$$
-
-\\(F_t\\) 是 forcing：初始目标误差在没有反馈时如何传播。\\(K_{t,s}\\) 是 memory kernel：第 \\(s\\) 步注入的误差如何影响第 \\(t\\) 步。噪声源包含剩余预测误差 \\(R_s\\)，也包含标签噪声方差 \\(\sigma^2\\)。所以即使标签完全干净，minibatch 采样仍然可能产生 memory。
-
-这条方程还不是幂律假设。它先把问题拆开：已有误差怎样消退，新误差怎样产生，过去的误差又怎样留下来。对 LLM，我们不声称这条精确方程依然成立；需要接受实验检验的是它所提示的响应结构。
+递推揭示了两种可以分别考察的时间响应：即使两次训练今天的误差一样，尚未学会的信号和过去采样留下的误差也可以占不同比重。给定随机表示时，我们可以算出它们各自怎样传播。在 LLM 上，能够观测的是总的验证 loss；能否从中估计这些响应，还需要用另一次训练干预来检验。
 
 <details markdown="1">
 <summary><strong>推导：SGD 噪声如何影响后续 loss</strong></summary>
@@ -381,7 +279,7 @@ $$
 M_{n,s}\eta_s^3\mathbb E\|\xi_s\|^3.
 $$
 
-忽略 \\(\mathcal E_n\\)，就得到正文中的响应近似。在固定更新步数下，若将采样噪声乘以 \\(\epsilon\\)，则在导数和三阶矩具有一致界的条件下，保留项的主导贡献是 \\(\epsilon\\) 的二次项，而余项为 \\(O(\epsilon^3)\\)。
+忽略 \\(\mathcal E_n\\)，就得到上式的二阶响应近似。在固定更新步数下，若将采样噪声乘以 \\(\epsilon\\)，则在导数和三阶矩具有一致界的条件下，保留项的主导贡献是 \\(\epsilon\\) 的二次项，而余项为 \\(O(\epsilon^3)\\)。
 
 这个计算说明了 \\(K(n,s)\\) 衡量的是什么：第 \\(s\\) 次更新加入的噪声如何影响第 \\(n\\) 次更新的 loss，其中也包括训练过程中所处状态的影响。要用带正衰减指数的幂律描述这一响应随时间的变化，还需要进一步的建模。接下来的几节将解释谱模型如何产生这样的规律，以及 LLM 实验如何检验它能否预测新 schedule 下的 loss。
 
@@ -421,7 +319,7 @@ $$
 
 </details>
 
-## 每个方向都指数衰减，为什么总和会出现幂律？
+## 相图的两根轴从哪里来？
 {: #where-power-law-decay-comes-from}
 
 先暂时忽略新注入的噪声。在[图](#fast-slow-landscape)的二次损失中，不同方向有不同曲率。较陡的方向梯度较大，同样的参数偏差通常消除得更快；较平的方向则需要更长时间。
@@ -553,7 +451,7 @@ $$
 这组例子说明了一个容易被忽略的问题：观测到 loss 呈幂律，并不足以反推出它的来源。未学会的信号可以形成幂律，训练噪声的历史影响也可以形成幂律。不同机制可能给出相近的斜率，这就是仅凭总 loss 指数无法识别机制的原因。
 {: #loss-slope-takeaway}
 
-无法识别机制，会给预测后续 loss 带来更严重的问题。当学习率和 batch size 都固定时，只要训练仍处于同一幂律区间，就可以用拟合出的指数，从已有的 loss 曲线预测后续的 loss。但如果学习率或 batch size 随训练变化，就必须识别是哪种机制在主导 loss。比如，降低学习率对累积 memory 的影响远大于对 forcing 的影响。以内在时间衡量，只要 forcing 仍主导 loss，改变 schedule 就不会改变 loss 的幂律指数。而当累积 memory 主导 loss 时，不同的 schedule 可以产生截然不同的幂律指数。我们会在后文具体讨论这种影响。
+固定学习率和 batch size 时，同一幂律窗口内的 loss 斜率可以用来外推这条曲线。要预测换方案后的 loss，还得知道斜率来自哪个分量：在内在时间上，若 forcing 仍主导，指数可以保持；若累积 memory 主导，改变噪声注入路径就可能改变指数。这正是开篇用两个响应坐标给语言模型定位的理由。
 
 反过来，幂律也不是必然的。如果只有有限个正特征值，最慢的正模态最终也会被学会，相应瞬态会转为指数衰减。若谱只在有限范围内具有尺度结构，幂律通常也只存在于相应的时间窗口。
 
@@ -618,10 +516,23 @@ $$
 
 </details>
 
-## 控制学习进展和噪声注入，需要两个量
+在论文的幂律随机特征模型（PLRF）中，这个谱判据可以算得更具体。取 \\(\lambda_j=j^{-2\alpha}\\)、\\(\theta_j^\star=j^{-\beta}\\)，且 \\(2\alpha+2\beta>1\\)。当 \\(\alpha>1/4\\) 时，在相应标度窗口中，慢方向的目标权重与平方谱权重分别给出
+
+$$
+q_{\mathcal F}=\frac{2\alpha+2\beta-1}{2\alpha},\qquad
+q_{\mathcal K}=2-\frac{1}{2\alpha}.
+$$
+
+\\(\alpha,\beta\\) 描述**不同特征方向之间**的差异：特征值和目标系数怎样随方向编号衰减。\\(q_{\mathcal F},q_{\mathcal K}\\) 描述**训练过程中**的变化：初始误差消退多快，一次噪声注入的影响能持续多久。比较不同训练方案时，直接用到的正是这两种时间响应。即使底层谱和目标系数没有规则的幂律，只要响应有幂律尾部，这两个指数仍然有意义。
+{: #why-response-exponents}
+
+回看[图](#phase-explorer)。\\(q_{\mathcal K}=1\\) 决定单次扰动响应是否可积；\\(q_{\mathcal F}=1\\) 对初始误差响应提出同一个问题；\\(q_{\mathcal F}=q_{\mathcal K}\\) 则标出二者衰减一样快的位置。这三条线划出三个长期记忆区和三个可积记忆区。当 \\(0<\alpha<1/4\\) 时，平方谱权重随宽度增长，还要单独区分两个有限宽度区（finite bulk，FB）。这两个区域保留了显式的宽度依赖。\\(3+3(+2)\\) 数的就是这些传播情形。
+{: #three-kinds-of-memory}
+
+## 给定响应，改变训练方案会怎样？
 {: #how-data-and-schedules-change-loss}
 
-现在把 schedule 放回来。普通 SGD 中，一步更新让内在时间前进 \\(\eta_t\\)，同时注入尺度为 \\(\eta_t^2/B_t\\) 的方差。两者相除，就得到每单位内在时间的注入尺度：
+相图给出一次误差能留下多久，要预测一整条轨迹，还需要知道每一步注入多少误差。普通 SGD 中，一步更新让内在时间前进 \\(\eta_t\\)，同时注入尺度为 \\(\eta_t^2/B_t\\) 的方差。两者相除，就得到每单位内在时间的注入尺度：
 
 $$
 T_t=\sum_{s<t}\eta_s,\qquad r_t=\frac{B_t}{\eta_t},\qquad \frac{\eta_t^2/B_t}{\eta_t}=\frac{1}{r_t}.
@@ -638,24 +549,6 @@ $$
 $$
 
 这不是给任意神经网络套上的精确公式。在可解析模型中，它来自相应稳定性与传播条件下的理论；在 LLM 中，我们用它构造一个待验证的近似响应模型。
-
-### 记忆消退的速度决定 schedule 能做到什么
-{: #three-kinds-of-memory}
-
-假设 \\(k(v)\\) 在长时间按 \\(v^{-q_{\mathcal K}}\\) 衰减。若 \\(0<q_{\mathcal K}<1\\)，持续等强度注入的累积影响会随时间增长，称为 long memory（LM，长期记忆）；若 \\(q_{\mathcal K}>1\\)，kernel 可积，等强度注入的累积响应可以保持有限，称为 integrable memory（IM，可积记忆）。\\(q_{\mathcal K}=1\\) 是边界，对应对数累积。
-
-对于衰减更慢的某些数据谱，memory 的总体权重还显式依赖有限宽度，不能只用一个与宽度无关的正衰减指数概括。这是 finite bulk（FB）区域。进一步比较 forcing 的衰减、其可积性与 memory 的衰减，就得到论文中的三类 LM、三类 IM 和两类 FB，也就是 \\(3+3(+2)\\) 相图（见[图](#phase-explorer)）。
-
-<figure class="phase-explorer research-interactive-figure" id="phase-explorer" data-phase-explorer data-map-source="./assets/images/phase-map-paper.svg" data-source="./assets/data/phase-explorer.json?v=20261126-paired" data-lang="zh">
-  <div class="phase-explorer__fallback">
-    <img src="./assets/images/phase-explorer-static.svg" width="780" height="376" alt="相图与 LM1 示例：loss 由 forcing 和累积的 memory 相加而成。" loading="lazy">
-  </div>
-  <div class="phase-explorer__interactive" hidden></div>
-  <figcaption>用响应来比较各训练区域。切换区域，可以看到同一条注入路径下，forcing 和单次扰动消退得快慢如何改变总 loss。图中的 \(q_{\mathcal F}\) 和 \(q_{\mathcal K}\) 分别描述这两种衰减。</figcaption>
-</figure>
-
-\\(\alpha,\beta\\) 描述**不同特征方向之间**的差异：特征值和目标系数怎样随方向编号衰减。\\(q_{\mathcal F},q_{\mathcal K}\\) 描述**训练过程中**的变化：初始误差消退多快，一次噪声注入的影响能持续多久。比较不同训练方案时，直接用到的正是这两种时间响应。即使底层谱和目标系数没有规则的幂律，只要响应有幂律尾部，这两个指数仍然有意义。
-{: #why-response-exponents}
 
 ### 退火可以减少新噪声，但不能立即清除旧噪声
 {: #how-training-schedules-transform-the-response}
@@ -700,12 +593,12 @@ LM 示例保留了 \\(\vartheta=1\\) 时的对数因子。两个预设分别取 
 
 </details>
 
-这并不意味着只要不断减小学习率就能得到最优训练。固定 token 预算时，更小的学习率也意味着积累更少的内在时间：新噪声变小了，信号学习和旧误差消退却可能一起变慢。真正的 schedule 设计必须同时考虑这两件事。
+在语言模型上可以直接改变比值路径，检验这个理论预期的方向。论文把一个 30M OpenWebText 模型从同一 checkpoint 分出 11 条普通 SGD 轨迹，固定 batch size 为 8，改变 \\(B/\eta\\) 的增长指数 \\(\vartheta\\)。在相同的内在时间终点，\\(\vartheta\\) 越大，验证 loss 越低，继续增大 \\(\vartheta\\) 的收益逐渐减小。各分支消耗的 token 数不同，测到的是单个 seed 的总验证交叉熵。这组实验支持比值路径会改变 loss 的预测；定理中的 noisy–clean gap 与渐近指数仍需另行测量。
 
-## 回到大模型：用改变训练方案来检验机制
+## 回到大模型，检验对训练干预的预测
 {: #from-theory-to-llm-pretraining}
 
-如果上述描述抓住了真实训练中的有效结构，它应当对训练干预给出可检验的判断。我们先问，相同 \\(r(T)\\) 路径能否通过不同方式实现；再问，当路径改变时，能否预测新的曲线。
+现在回到[图](#training-clock-animation)。动画把两次检验放在了一起：我们先固定理论中的比值路径，改变它的实现方式；再改变路径本身，看已拟合的响应能否预测另一条轨迹。
 
 ### 同一条路径，换一种实现
 {: #two-implementations-of-the-same-ratio-path}
@@ -729,24 +622,40 @@ $$
 
 积分分子中的 \\(A_0\\) 是噪声源的恒定部分，\\(A_1(1+u)^{-q_{\mathcal F}}\\) 是随训练减弱的部分。时刻 \\(u\\) 的注入强度还取决于当时的比值 \\(r(u)\\)，这次注入对当前 loss 的影响随经过的内在时间 \\(T-u\\) 衰减。幂律项中的偏移量 1 使各项在时间原点取有限值。模型的七个参数都由有限训练窗口内的 loss 拟合得到，baseline 也由这次拟合推断。噪声源和 baseline 的幅度可以不同。
 
-[图](#training-clock-animation)展示了用这个公式得到的 300M 模型拟合曲线和预测曲线。
-
-这些结果支持 forcing–memory 作为有效预测结构，但没有证明 LLM 的表示被冻结，或其真实谱满足随机特征模型的假设。这里转移的是可检验的响应描述，而不是把简单模型与 LLM 直接等同。
+[图](#training-clock-animation) 用的是七个参数全部放开、只拟合固定 batch 的 8-1-1 实测 loss 的版本。固定这七个数，换入 WSD 的路径后，预测曲线跟随实测曲线的下弯。[图](#phase-explorer) 中的 300M 点也取自这同一次拟合。论文另行做过固定 \\(q_{\mathcal K}=1\\)、只拟合其余六个参数的对照。这里的 \\(0.989\\) 是让数据自由选择指数得到的。
 {: #prediction-takeaway}
 
-在[图](#surrogate-parameter-explorer)中，选择一条学习率方案，可以分别查看总 loss、forcing 和累积 memory 的预测曲线。
+### 在不同 checkpoint 降低学习率
+{: #why-loss-drops-when-learning-rate-falls}
+
+前面的检验固定了分叉点。现在换一个实验问题：如果同一种学习率干预发生在训练的不同阶段，loss 会怎样变化？我们在 OpenWebText 上分别用普通 SGD 和 Adam 训练 124M nanoGPT，从四个 checkpoint 分别启动 8-1-1，将分支与对应的恒定 LR 主线对照。
+
+<figure class="checkpoint-decay research-interactive-figure" id="checkpoint-decay" data-checkpoint-decay data-source="./assets/data/checkpoint-decay.json?v=20261126" data-adam-source="./assets/data/checkpoint-decay-adam.json?v=20261201" data-lang="zh">
+  <div class="checkpoint-decay__fallback"><img src="./assets/images/checkpoint-decay-static.svg" width="780" height="480" alt="SGD 在 OpenWebText 上训练 124M nanoGPT 时，四条 8-1-1 分支的 validation loss 和学习率。"></div>
+  <div class="checkpoint-decay__interactive" hidden></div>
+  <figcaption><strong>不同训练阶段，learning-rate decay 都会改变 loss 曲线。</strong> 我们分别用 SGD 和 Adam 在 OpenWebText 上训练 124M nanoGPT。两种优化器在相同的四个 token 位置从各自的恒定 LR 主线分叉。选择 checkpoint，可以比较学习率下降后两组实验的 loss。</figcaption>
+</figure>
+
+<details markdown="1">
+<summary>实验设置</summary>
+
+两组实验使用相同的初始化、训练 tokens、大小为 16 的 batch 和含 1,024 个 contexts 的验证集。SGD 和 Adam 的峰值学习率分别为 0.1 和 0.0003。四条分支分别从 0.65B、1.30B、2.60B 和 5.20B tokens 开始。8-1-1 将完整训练时长按 80%、10%、10% 分为三段，各段目标学习率为峰值的 1、1/√10 和 1/10。[图](#checkpoint-decay)的下方面板显示实际执行的分段平均学习率。同时选择两种优化器时，纵轴显示该段学习率与各自峰值之比。
+
+总览从 0.4B tokens 开始。实心点标出分支的实测 loss，空心点标在恒定 LR 主线上距游标最近的实际评估位置。两条恒定 LR 主线均在 5.20B tokens 处结束。分叉后降幅等于分叉点的 loss 减去分支当前的 loss。[SGD 数据与 token 网格](./assets/data/checkpoint-decay.json) · [相同网格上的 Adam 数据](./assets/data/checkpoint-decay-adam.json)。
+
+</details>
+
+这些是干预后实测的轨迹。再选其中最长的 Adam 分支拟合响应模型，就能单独查看总 loss 里各分量对参数的敏感性。下图把同一组参数用于不同的理想学习率方案，展示模型算出的轨迹。
 
 <figure class="surrogate-parameters research-interactive-figure" id="surrogate-parameter-explorer" data-surrogate-parameters data-lang="zh" data-src="./assets/data/surrogate-parameters.json?v=adam-h3-20k">
   <div class="surrogate-parameters__mount"></div>
   <figcaption><strong>学习率方案与预测 loss。</strong>默认参数取自<a href="#checkpoint-decay">图</a>中 124M OpenWebText 模型的 Adam 实验。8-1-1 轨迹在 5.20B tokens 处分叉，到 6.5B tokens 结束。拟合固定 \(A_0=0\)，得到 \(q_{\mathcal F}=0.370\)、\(q_{\mathcal K}=1.063\)。固定 batch size 为 16，初始峰值学习率为 \(3\times10^{-4}\)。上方面板用这组参数计算各理想学习率方案下的总 loss、forcing（含 floor）或累积 memory，下方面板给出对应的学习率。曲线从第 20,000 步开始显示，memory 从第 0 步起累积。在单个方案中调整参数时，点线标出初始拟合作为对照。</figcaption>
 </figure>
 
-## 一个尚未解释的现象：记忆指数接近一
+## LLM 在相图上的位置能定得多准？
 {: #why-does-the-memory-exponent-keep-landing-near-one}
 
-如果不预先固定 \\(q_{\mathcal K}\\)，而只用 8-1-1 让七个参数自由拟合，会得到什么？当前实验中，124M 模型在 OpenWebText、FineWeb 和 peS2o 上分别给出 1.017、0.952 和 0.995；300M OpenWebText 实验给出 0.989。这些指数都接近 1。每个数据集分别训练和拟合；跨 schedule 预测时，同一数据集内沿用同一组参数。
-
-还可以对每个指定的记忆指数重新拟合其余六个参数。[图](#qk-profile-explorer)比较三个 124M 数据集上 8-1-1 分叉后的拟合误差。
+开头四个点都是一次自由拟合的结果。比如，300M 点的 \\(q_{\mathcal K}=0.989\\)，它与 1 的距离只有 0.011。换一个很接近的指数，如果重新调整其余参数，曲线会差多少？为检验定位的精度，我们在三个 124M 数据集上逐个固定 \\(q_{\mathcal K}\\)，重新拟合其余六个参数，然后比较 8-1-1 分叉后的误差。
 
 <figure class="qk-profile research-interactive-figure" id="qk-profile-explorer" data-qk-profile data-lang="zh" data-src="./assets/data/qk-profiles-124m.json?v=near-one-005">
   <div class="qk-profile__mount"></div>
@@ -756,16 +665,7 @@ $$
 OpenWebText、FineWeb 和 peS2o 的 8-1-1 尾部误差分别在 \\(q_{\mathcal K}=1.020,\,0.935,\,0.985\\) 时最低，三个最优点都接近 1。
 
 <details markdown="1">
-<summary><strong>各数据集的自由拟合参数与固定指数扫描</strong></summary>
-
-下表列出各运行在七参数自由拟合下得到的两个响应指数。
-
-| 数据集与设置 | \\(q_{\mathcal K}\\) | \\(q_{\mathcal F}\\) |
-|---|---:|---:|
-| OpenWebText, 124M, 2.5B tokens | 1.017 | 0.374 |
-| FineWeb sample-10BT subset, 124M, 2.5B tokens | 0.952 | 0.405 |
-| peS2o V2 s2orc full text, 124M, 2.5B tokens | 0.995 | 0.365 |
-| OpenWebText, 300M, 6.5B tokens | 0.989 | 0.291 |
+<summary><strong>固定指数扫描的窗口、目标函数与归一化</strong></summary>
 
 扫描将 \\(q_{\mathcal K}\\) 在 0.4 到 1.6 之间取值，其中 0.85 到 1.15 的间隔为 0.005，其余区间为 0.025。对每个值，我们在原来的 8-1-1 拟合窗口内，最小化 log validation CE 残差的 Huber loss，Huber 阈值为 \\(10^{-3}\\)，每个记录的 evaluation 等权。
 
@@ -781,7 +681,9 @@ OpenWebText、FineWeb 和 peS2o 的 8-1-1 尾部误差分别在 \\(q_{\mathcal K
 
 这种接近可能与文本数据或训练动力学的共性有关，也可能受到有限窗口、参数之间的补偿以及 surrogate 形式的影响。当前的单 seed、事后拟合与预测敏感性检查，还不足以排除这些解释。下一步需要更长窗口、多个 seed，以及更直接的扰动响应实验。
 
-优化器也是边界之一。Hybrid Muon 实验经短程校准后，使用的是 \\(\sum_t\eta_t^2\\) 和 \\(B/\eta^2\\)，而不是普通 SGD 的 \\(\sum_t\eta_t\\) 和 \\(B/\eta\\)。这是经验发现，不是本文 SGD 理论已经推导出的普适坐标。
+改变优化器还会改变用于对齐的训练坐标。Hybrid Muon 实验经短程校准后，使用的是 \\(\sum_t\eta_t^2\\) 和 \\(B/\eta^2\\)，而不是普通 SGD 的 \\(\sum_t\eta_t\\) 和 \\(B/\eta\\)。这是经验发现，不是本文 SGD 理论已经推导出的普适坐标。
+
+换一个任务也能检验这套方法有没有分辨力。沿用同一拟合流程，ImageNet-32 上的 ResNet-18 给出 \\((q_{\mathcal F},q_{\mathcal K})\approx(0.533,1.440)\\)，落在 \\(\mathrm{IM}_1\\) 内部，比这四组 LLM 训练离边界更远。下面分别给出语料统计和图像实验，考察哪些数据特征可能与拟合的位置有关。
 
 <details markdown="1">
 <summary>补充实验：三个训练语料中的 token 频率</summary>
@@ -837,16 +739,108 @@ $$
 
 </details>
 
-## 从解释曲线到检验预测
+<details id="scaling-law-background" markdown="1">
+<summary><strong>背景：跨模型、数据与训练方案的 scaling law</strong></summary>
+
+[Kaplan et al. (2020)](https://arxiv.org/html/2001.08361v1#S1.F1) 的实验展示了计算量、数据量与模型规模上的幂律关系（见[图](#scaling-law-overview)）。
+
+<figure id="scaling-law-overview" style="display:block;max-width:680px;margin:1.4em auto;">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;background:#fff;padding:6px;border-radius:4px;">
+    <!-- Preserve the original unequal panel boundaries and a shared scale when stacking. -->
+    <div style="overflow:hidden;min-width:0;width:100%;max-width:260px;margin:0 auto;">
+      <img src="./assets/images/kaplan-2020-scaling-laws.svg" alt="Kaplan 等人的计算量缩放图：浅色训练轨迹及其高效前沿呈现幂律趋势。" style="display:block;width:283.201761%;max-width:none;height:auto;margin:0;clip-path:inset(0 64.689485% 0 0);">
+    </div>
+    <div style="overflow:hidden;min-width:0;width:100%;max-width:260px;margin:0 auto;">
+      <img src="./assets/images/kaplan-2020-scaling-laws.svg" alt="Kaplan 等人的数据量缩放图：test loss 随数据集增大而有规律地下降。" style="display:block;width:283.201761%;max-width:none;height:auto;margin:0;clip-path:inset(0 31.599757% 0 35.310515%);transform:translateX(-34.200121%);">
+    </div>
+    <div style="overflow:hidden;min-width:0;width:100%;max-width:260px;margin:0 auto;">
+      <img src="./assets/images/kaplan-2020-scaling-laws.svg" alt="Kaplan 等人的参数量缩放图：test loss 与非 embedding 参数量之间近似遵循幂律。" style="display:block;width:283.201761%;max-width:none;height:auto;margin:0;clip-path:inset(0 0 0 68.400243%);transform:translateX(-66.544864%);">
+    </div>
+  </div>
+  <figcaption><strong>计算量、数据量与模型规模上的 scaling law。</strong><a href="https://arxiv.org/html/2001.08361v1#S1.F1">Kaplan et al. (2020), Figure 1</a>。</figcaption>
+</figure>
+
+计算预算固定时，模型越大，能用于训练的 token 就越少。Chinchilla（[Hoffmann et al. (2022)](https://arxiv.org/html/2203.15556v1#S3.SS3)） 用**幂律形式的 scaling law** 拟合这种权衡：一个具有 \\(N\\) 个参数、训练了 \\(D\\) 个 token 的模型，其最终 loss 近似为
+
+$$
+L(N,D)\approx L_\infty+\frac{A_N}{N^\alpha}+\frac{A_D}{D^\beta}.
+$$
+
+其中，\\(L_\infty\\) 是拟合得到的 loss floor。两个额外 loss 项都按幂律下降：模型规模项按 \\(N^{-\alpha}\\) 下降，训练 token 数项按 \\(D^{-\beta}\\) 下降，其中 \\(A_N,A_D\\) 是拟合幅度，\\(\alpha,\beta\\) 是拟合指数。
+
+把拟合曲线延伸到已有观测范围之外很容易，难的是判断什么时候可以相信它。模型、数据和训练方案都可能改变这些规律，如[图](#scaling-frontier-triptych)所示。
+
+在 [Qiu et al. (2024)](https://www.opt-ml.org/papers/2024/paper78.pdf#page=6) 的合成回归实验中，MLP 学习一个频率分布呈指数衰减的目标时，得到的 compute–loss frontier 无法用幂律很好地描述。训练方案同样重要。在 [Porian et al. (2024)](https://arxiv.org/html/2406.19146v4#A9) 的语言模型实验中，幂律在调优后的训练方案下能够较好地外推，但在其他方案下，外推效果明显变差。
+
+<figure id="scaling-frontier-triptych" class="research-frontier-triptych">
+  <div class="research-frontier-triptych__scroll" role="region" aria-label="三幅 compute-optimal frontier 图；窄屏下可横向滚动" tabindex="0">
+    <div class="research-frontier-triptych__panels">
+      <a id="task-dependent-scaling-frontier" class="research-frontier-triptych__panel" href="./assets/images/qiu-2024-no-power-law.png" aria-label="查看 Qiu 图 3(c) 裁剪图的原始尺寸">
+        <span class="research-frontier-triptych__title">(a) 合成回归</span>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 26 636 479" role="img" aria-label="Qiu 图 3(c)：合成 MLP 的 compute–loss frontier 偏离了虚线所示的最佳幂律拟合。">
+          <image href="./assets/images/qiu-2024-no-power-law.png" width="636" height="615" />
+        </svg>
+      </a>
+      <a id="training-dependent-scaling-frontier" class="research-frontier-triptych__panel" href="./assets/images/porian-2024-training-recipes.png" aria-label="查看 Porian 图 19 裁剪图的原始尺寸">
+        <span class="research-frontier-triptych__title">(b) optimizer 调优（无衰减）</span>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 44 580 544" role="img" aria-label="Porian 图 19：optimizer 调优且 learning rate 不衰减时，更高计算量下的最优 loss 接近幂律外推结果。">
+          <image href="./assets/images/porian-2024-training-recipes.png" width="1160" height="598" />
+        </svg>
+      </a>
+      <a class="research-frontier-triptych__panel" href="./assets/images/porian-2024-training-recipes.png" aria-label="查看 Porian 图 19 裁剪图的原始尺寸">
+        <span class="research-frontier-triptych__title">(c) cosine decay</span>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="580 44 580 544" role="img" aria-label="Porian 图 19：采用 cosine decay 时，更高计算量下的最优 loss 偏离了幂律外推结果。">
+          <image href="./assets/images/porian-2024-training-recipes.png" width="1160" height="598" />
+        </svg>
+      </a>
+    </div>
+  </div>
+  <div class="research-frontier-triptych__hint">横向滚动可查看全部三幅图；点击面板可放大。</div>
+  <figcaption><strong>不同任务与训练方案下的幂律拟合。</strong>(a) 合成 MLP 回归；虚线为最佳幂律拟合。裁剪自 <a href="https://www.opt-ml.org/papers/2024/paper78.pdf#page=6">Qiu et al. (2024), Figure 3(c)</a>。(b–c) 语言模型的估计最优 loss 与计算量的关系；空心标记为最优 loss 估计，虚线为外推结果。裁剪自 <a href="https://arxiv.org/pdf/2406.19146v4#page=28">Porian et al. (2024), Figure 19</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）。</figcaption>
+</figure>
+
+对于单个模型，在某个训练阶段，loss 可以拟合为
+
+$$
+L(t)\approx a\,t^{-p},
+$$
+
+其中，\\(t\\) 是训练步数，\\(a\\) 是拟合幅度，\\(p\\) 是这一阶段的下降指数。比较不同 learning-rate schedule 下的训练，就能看到训练方式如何影响 \\(p\\)。
+
+[Mircea et al. (2025)](https://arxiv.org/html/2506.05447v1#A3.SS3) 比较了架构、数据和其他设置相同的两组独立训练：一组在 warmup 后使用 constant learning rate，另一组在 warmup 后使用 cosine decay。
+
+<figure id="learning-rate-scaling-exponents" style="display:block;max-width:620px;margin:1.4em auto;">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;background:#fff;padding:8px;border-radius:4px;">
+    <div style="min-width:0;text-align:center;">
+      <p style="margin:0 0 8px;font-size:0.85em;font-weight:600;">warmup + constant learning rate</p>
+      <a href="https://arxiv.org/html/2506.05447v1#S2.F2" aria-label="查看 Mircea 等人的图 2">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 456" role="img" aria-label="Mircea 等人论文的图 2：14M–472M 模型在 warmup 后采用 constant learning rate 的 log–log loss 曲线及分段幂律拟合。" style="display:block;width:100%;height:330px;margin:0;">
+          <image href="./assets/images/mircea-2025-constant-lr.svg" width="278.56315" height="411.96699" transform="translate(13.973956 16.79999)" />
+        </svg>
+      </a>
+    </div>
+    <div style="min-width:0;text-align:center;">
+      <p style="margin:0 0 8px;font-size:0.85em;font-weight:600;">warmup + cosine decay</p>
+      <a href="https://arxiv.org/html/2506.05447v1#A3.SS3" aria-label="查看 Mircea 等人的图 29 及 learning rate 对比">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 456" role="img" aria-label="Mircea 等人论文的图 29：采用余弦 learning rate 衰减的 log–log loss 曲线及分段幂律拟合；14M–472M 模型在训练后期的拟合斜率更陡。" style="display:block;width:100%;height:330px;margin:0;">
+          <image href="./assets/images/mircea-2025-cosine-lr.svg" width="216" height="360" transform="matrix(1.3333333333333333 0 0 1.25 2.4 1.5)" />
+        </svg>
+      </a>
+    </div>
+  </div>
+  <figcaption><strong>schedule 改变，拟合指数也会改变。</strong><a href="https://arxiv.org/html/2506.05447v1#A3.SS3">Mircea et al. (2025), Figures 2 and 29</a>。</figcaption>
+</figure>
+
+比较[图](#learning-rate-scaling-exponents)两个面板中的 144M 模型：cosine decay 将训练后期的拟合指数从 **0.023 提高到 0.036**。拟合斜率不仅取决于模型和数据，也取决于训练 schedule。
+
+</details>
+
+## 从预测一条轨迹，到理解它的位置
 {: #from-explanation-to-prediction}
 
-幂律为训练提供了有用的压缩描述，却不能单独告诉我们误差来自哪里，也不能保证换一种训练方案后仍沿着原来的曲线前进。
+同一次 300M 拟合做了两件可以分别核对的事。把训练方案从 8-1-1 换成 WSD，它给出的 loss 预测可以与新轨迹逐点比较。把拟合出的两个指数放到随机特征模型的相图上，它又给出了这次训练与其他模型可比较的位置。把已有的响应规律用于一次新的训练干预，就是这里所说的简化模型与大模型的对齐。
 
-这项工作的尝试是把问题往前推进一步：在可解析模型中，识别信号衰减和噪声记忆何时形成幂律；再用内在时间与比值路径描述 schedule 的作用；最后让这套描述接受跨 schedule 预测的检验。
-
-开头的问题因此有了一个有限但具体的回答：在我们测试的 LLM 训练中，只用一种 schedule 的 loss 拟合响应模型，确实能够预测另一种 schedule 的后续轨迹。它离任意模型、任意优化器下的可靠训练设计还有距离，但提供了一个可继续检验的方向。
-
-我们希望学习曲线理论最终能帮助回答的，是训练下一步该怎样改变，以及改变之后会发生什么。幂律是理解这件事的起点，而不是终点。
+简化模型解释了为什么 \\(q_{\mathcal K}=1\\) 是一条特殊的边界。四组语言模型各自训练、各自拟合，却都落在它附近。为什么这些训练反复靠近同一条边界？延长观测窗口或直接测量一次扰动留下的响应，会给出一次独立的检验。
 
 ## 论文、代码与延伸阅读
 {: #further-reading}

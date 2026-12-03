@@ -1,4 +1,4 @@
-/* An idealized Volterra surrogate. Plots use the supplied arrays without refitting. */
+/* Empirical fit coordinates on the paper map; selectable theoretical regions have idealized response curves. */
 (() => {
   'use strict';
   const NS = 'http://www.w3.org/2000/svg';
@@ -19,16 +19,16 @@
   const paperPosition = (x,y) => [18.056492+56.69363*x,92.10426-35.43351*y];
   const paperPoints = points => points.map(([x,y]) => paperPosition(x,y).join(',')).join(' ');
   const COPY = {
-    en:{views:['Loss','Single response','Time integrals'],viewLabel:'Choose what to compare',phaseLabel:'Select a phase',phase:'Phase',
-      family:{LM:'Long memory',IM:'Integrable memory',FB:'Finite bulk',boundary:'LLM regime'},
+    en:{modes:['LLM fits','Theoretical phases'],modeLabel:'View',fitLabel:'Selected 8-1-1 fit',closeup:'Near the LM₁ / IM₁ boundary',fitPlot:'Fitted coordinates, enlarged. Select a labeled training run to read its exponents.',first:'Figure 1 fit',example:'Theoretical example',views:['Loss','Single response','Time integrals'],viewLabel:'Choose what to compare',phaseLabel:'Select a phase',phase:'Phase',
+      family:{LM:'Long memory',IM:'Integrable memory',FB:'Finite bulk',boundary:'Boundary example'},
       time:'Intrinsic time T',mapX:'Forcing exponent qF',mapY:'Response exponent qK',flat:'Finite bulk',
       forcing:'Forcing F',memory:'Memory M',loss:'Loss R',kernel:'Single response k',intF:'Integrated F',intK:'Integrated k',
       axis:['Loss','Response','Time integrals'],chart:'Log–log chart. Hover or tap to inspect values, or use the left and right arrow keys. Press Escape to dismiss.',
       singleScope:'F is the forcing; k is the response to one injection, not accumulated memory M.',
       cumulativeScope:'Time integrals of F and k, not accumulated memory M or total loss.',
       lossScope:'Loss R equals forcing F plus accumulated memory M.',selected:'Selected',model:'Idealized surrogate'},
-    zh:{views:['Loss','单次响应','时间积分'],viewLabel:'选择对比内容',phaseLabel:'选择区域',phase:'区域',
-      family:{LM:'Long memory',IM:'Integrable memory',FB:'Finite bulk',boundary:'LLM regime'},
+    zh:{modes:['LLM 拟合','理论相区'],modeLabel:'视图',fitLabel:'选中的 8-1-1 拟合',closeup:'LM₁ / IM₁ 交界附近',fitPlot:'拟合坐标的局部放大图。点选带标签的训练位置可读取两个指数。',first:'图 1 的拟合',example:'理论示例',views:['Loss','单次响应','时间积分'],viewLabel:'选择对比内容',phaseLabel:'选择区域',phase:'区域',
+      family:{LM:'Long memory',IM:'Integrable memory',FB:'Finite bulk',boundary:'边界示例'},
       time:'Intrinsic time T',mapX:'Forcing 指数 qF',mapY:'单次响应指数 qK',flat:'Finite bulk',
       forcing:'Forcing F',memory:'Memory M',loss:'Loss R',kernel:'单次响应 k',intF:'F 的积分',intK:'k 的积分',
       axis:['Loss','响应','时间积分'],chart:'双对数坐标。悬停或点按查看数值，也可用左右方向键选择时刻。按 Escape 收起读数。',
@@ -55,6 +55,8 @@
   function validate(data) {
     if (data.schema !== 'phase-loss-explorer-v1' || !Array.isArray(data.time) || data.time.length < 2) throw new Error('Unsupported phase data.');
     if (!data.time.every((value,i) => Number.isFinite(value) && value > 0 && (!i || value > data.time[i-1]))) throw new Error('Invalid time axis.');
+    if (!Array.isArray(data.fits) || data.fits[0]?.id !== 'owt300' ||
+        !data.fits.every(fit => Number.isFinite(fit.qF) && Number.isFinite(fit.qK))) throw new Error('Missing LLM fits.');
     IDS.forEach(id => {
       if (!data.phases[id]) throw new Error('Missing phase.');
       KEYS.forEach(key => {
@@ -71,6 +73,7 @@
     const uid = `phase-explorer-${++serial}`;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const times = data.time, logs = times.map(Math.log10), last = times.length - 1;
+    let mode = 'fits', selectedFit = data.fits[0];
     let phase = 'LM1', view = 'loss', index = last, animation = 0, generation = 0, inspecting = false;
     let current = {...data.phases[phase]}, chartSize, previousWidth = 0;
     const rows = {
@@ -84,14 +87,24 @@
       IDS.forEach(id => rows[mode].forEach(([key]) => data.phases[id][key].forEach(value => {low = Math.min(low,value);high = Math.max(high,value);} )));
       return [mode,[Math.floor(Math.log10(low)),Math.log10(high) + .12]];
     }));
-    host.innerHTML = `<div class="phase-explorer__body">
+    host.innerHTML = `<div class="figure-options phase-explorer__modes" role="group" aria-label="${c.modeLabel}">
+      <button class="figure-option" type="button" data-mode="fits" aria-pressed="true">${c.modes[0]}</button>
+      <button class="figure-option" type="button" data-mode="theory" aria-pressed="false">${c.modes[1]}</button>
+      </div><div class="phase-explorer__body">
       <div class="phase-explorer__regions">
-        <div class="phase-explorer__panel-head"><span class="phase-explorer__control-label">${c.phaseLabel}</span>
+        <div class="phase-explorer__panel-head"><span class="phase-explorer__control-label" data-selection-label>${c.fitLabel}</span>
           <div class="phase-explorer__heading"><span class="phase-explorer__name" data-name></span><span class="phase-explorer__parameters" data-parameters></span></div>
         </div>
         <div class="phase-explorer__map" role="group" aria-label="${c.phaseLabel}"></div>
       </div>
-      <div class="phase-explorer__main">
+      <div class="phase-explorer__fits">
+        <div class="phase-explorer__panel-head">
+          <span class="phase-explorer__control-label">q<sub>K</sub> ≈ 1</span>
+          <div class="phase-explorer__heading"><span class="phase-explorer__name">${c.closeup}</span></div>
+        </div>
+        <svg class="phase-explorer__closeup" viewBox="0 0 340 252" role="group" aria-label="${c.fitPlot}"></svg>
+      </div>
+      <div class="phase-explorer__main" hidden>
         <div class="phase-explorer__panel-head"><span class="phase-explorer__control-label" id="${uid}-views">${c.viewLabel}</span>
           <div class="figure-options" data-views role="group" aria-labelledby="${uid}-views">${VIEWS.map((key,i) => `<button type="button" class="figure-option" data-view="${key}" aria-pressed="${!i}">${c.views[i]}</button>`).join('')}</div>
         </div>
@@ -125,6 +138,63 @@
     const mapGuides = svg('path',{class:'phase-map-guides'});
     const mapPoint = svg('circle',{r:1.65,class:'phase-map-point'});
     mapMarker.append(mapGuides,mapPoint);mapSvg.append(mapMarker);
+    const closeup = q('.phase-explorer__closeup');
+    const fitPosition = fit => [41 + (fit.qF - .25) / .20 * 281, 215 - (fit.qK - .92) / .13 * 196];
+    const fitLayer = svg('g',{class:'phase-map-fits'});
+    mapSvg.append(fitLayer);
+    const [x0,y0] = fitPosition({qF:.25,qK:.92});
+    const [x1,y1] = fitPosition({qF:.45,qK:1.05});
+    const boundary = fitPosition({qF:.25,qK:1})[1];
+    closeup.append(svg('rect',{x:x0,y:y1,width:x1-x0,height:boundary-y1,class:'phase-fit-im'}),
+      svg('rect',{x:x0,y:boundary,width:x1-x0,height:y0-boundary,class:'phase-fit-lm'}));
+    [.25,.30,.35,.40,.45].forEach(value => {
+      const x = fitPosition({qF:value,qK:1})[0];
+      closeup.append(svg('line',{x1:x,x2:x,y1:y1,y2:y0,class:'phase-fit-grid'}),
+        svg('text',{x,y:y0+16,'text-anchor':'middle'},value.toFixed(2)));
+    });
+    [.925,.95,.975,1,1.025,1.05].forEach(value => {
+      const y = fitPosition({qF:.25,qK:value})[1];
+      closeup.append(svg('line',{x1:x0,x2:x1,y1:y,y2:y,class:value===1?'phase-fit-boundary':'phase-fit-grid'}),
+        svg('text',{x:x0-5,y:y+4,'text-anchor':'end'},String(value)));
+    });
+    closeup.append(svg('text',{x:x0,y:y1-6,class:'phase-fit-axis'},'qK'),
+      svg('text',{x:x1,y:247,'text-anchor':'end',class:'phase-fit-axis'},'qF'),
+      svg('text',{x:x1-5,y:y1+15,'text-anchor':'end',class:'phase-fit-regime'},'IM₁'),
+      svg('text',{x:x0+7,y:y0-6,class:'phase-fit-regime'},'LM₁'));
+    const insetPositions = {
+      owt300: [0, 23, 'middle'], owt124: [0, -12, 'middle'],
+      fineweb124: [-5, 21, 'middle'], pes2o124: [9, 13, 'start']
+    };
+    const fitButtons = data.fits.map(fit => {
+      const label = `${fit.model} · ${fit.corpus}`;
+      const aria = `${label}, qF ${fit.qF.toFixed(3)}, qK ${fit.qK.toFixed(3)}`;
+      const [x,y] = fitPosition(fit);
+      const [dx,dy,anchor] = insetPositions[fit.id];
+      const button = svg('g',{class:'phase-fit-choice',role:'button',tabindex:'0',
+        'aria-label':aria,'data-fit':fit.id,transform:`translate(${x} ${y})`});
+      button.append(svg('title',{},aria),svg('circle',{r:12,class:'phase-fit-hit'}),
+        svg('circle',{r:6.5,class:'phase-fit-ring'}),svg('circle',{r:3.8,class:'phase-fit-dot'}),
+        svg('text',{x:dx,y:dy,'text-anchor':anchor,class:'phase-fit-label'},label));
+      button.addEventListener('click',()=>selectFit(fit));
+      button.addEventListener('keydown',event=>{
+        if(event.key==='Enter'||event.key===' '){event.preventDefault();selectFit(fit);}
+      });
+      closeup.append(button);
+      const [mx,my] = paperPosition(fit.qF,fit.qK);
+      const dot = svg('circle',{cx:mx,cy:my,r:1.25,class:'phase-fit-overview','data-fit-dot':fit.id,'aria-hidden':'true'});
+      dot.append(svg('title',{},aria));dot.addEventListener('click',()=>selectFit(fit));fitLayer.append(dot);
+      return button;
+    });
+    closeup.addEventListener('keydown',event=>{
+      if(!['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
+      const at=fitButtons.indexOf(document.activeElement);if(at<0)return;
+      const delta=['ArrowLeft','ArrowUp'].includes(event.key)?-1:1;
+      const i=event.key==='Home'?0:event.key==='End'?fitButtons.length-1:(at+delta+fitButtons.length)%fitButtons.length;
+      event.preventDefault();fitButtons[i].focus();selectFit(data.fits[i]);
+    });
+    function selectFit(fit) {
+      selectedFit = fit; mode = 'fits'; updateView();
+    }
     function updateMapMarker(item) {
       // FB is a categorical strip: its vertical position is not a qK value.
       const isBulk=item.qK==null;
@@ -147,16 +217,28 @@
     const dots = Array.from({length:3},() => svg('circle',{r:3.7}));dots.forEach(dot => cursor.append(dot));
     curvePaths.forEach(path => curves.append(path));
     function updateHeader() {
-      const selected = data.phases[phase];
+      const isFit = mode==='fits';
+      const selected = isFit ? selectedFit : data.phases[phase];
+      const name = isFit ? `${selected.model} · ${selected.corpus}` : `${shortPhase(phase)} · ${c.family[selected.family]}`;
       updateMapMarker(selected);
-      q('[data-name]').textContent = `${shortPhase(phase)} · ${c.family[selected.family]}`;
-      q('[data-parameters]').innerHTML = `q<sub>F</sub> = ${selected.qF.toFixed(2)}${selected.qK == null ? '' : ` &nbsp; q<sub>K</sub> = ${selected.qK.toFixed(2)}`}`;
+      mapPoint.style.display = isFit ? 'none' : '';
+      fitLayer.style.display = isFit ? '' : 'none';
+      q('[data-selection-label]').textContent = isFit && selectedFit===data.fits[0] ? c.first : isFit ? c.fitLabel : c.example;
+      q('[data-name]').textContent = name;
+      const digits = isFit ? 3 : 2;
+      q('[data-parameters]').innerHTML = `q<sub>F</sub> = ${selected.qF.toFixed(digits)}${selected.qK == null ? '' : ` &nbsp; q<sub>K</sub> = ${selected.qK.toFixed(digits)}`}`;
+      q('.phase-explorer__fits').hidden = !isFit;
+      q('.phase-explorer__main').hidden = isFit;
+      host.querySelectorAll('[data-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mode===mode)));
+      fitButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.fit===selectedFit.id)));
+      fitLayer.querySelectorAll('[data-fit-dot]').forEach(dot=>dot.classList.toggle('is-selected',dot.dataset.fitDot===selectedFit.id));
+      if(isFit)fitLayer.append(fitLayer.querySelector(`[data-fit-dot="${selectedFit.id}"]`));
       phaseButtons.forEach(button => {
         const item = data.phases[button.dataset.phase];
-        button.setAttribute('aria-pressed',String(button.dataset.phase === phase));
+        button.setAttribute('aria-pressed',String(!isFit && button.dataset.phase === phase));
         button.setAttribute('aria-label',`${shortPhase(button.dataset.phase)}, ${c.family[item.family]}, qF ${item.qF}${item.qK == null ? '' : `, qK ${item.qK}`}`);
       });
-      q('[data-status]').textContent = `${c.selected}: ${shortPhase(phase)}, ${c.views[VIEWS.indexOf(view)]}.`;
+      q('[data-status]').textContent = isFit ? `${name}, qF ${selected.qF.toFixed(3)}, qK ${selected.qK.toFixed(3)}` : `${c.selected}: ${shortPhase(phase)}, ${c.views[VIEWS.indexOf(view)]}.`;
       chart.querySelector('title').textContent = `${shortPhase(phase)} — ${c.axis[VIEWS.indexOf(view)]}. ${c.chart}`;
     }
     function drawAxes() {
@@ -210,6 +292,7 @@
       updateHeader();drawAxes();drawCurves();
     }
     function selectPhase(next) {
+      if (mode==='fits') {mode='theory';updateView();}
       if(next===phase)return;
       clearInspection();
       phase=next;generation++;cancelAnimationFrame(animation);
@@ -229,6 +312,11 @@
       };
       animation=requestAnimationFrame(frame);
     }
+    host.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{
+      if(mode===button.dataset.mode)return;
+      mode=button.dataset.mode;
+      updateView();
+    }));
     viewButtons.forEach(button=>button.addEventListener('click',()=>{if(view!==button.dataset.view){view=button.dataset.view;updateView();}}));
     chart.addEventListener('keydown',event=>{
       if(event.key==='Escape'){event.preventDefault();clearInspection();return;}

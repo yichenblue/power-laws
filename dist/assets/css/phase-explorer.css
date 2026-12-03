@@ -101,3 +101,33 @@
   .phase-explorer .phase-explorer__interactive {display:none !important;}
   .phase-explorer.is-ready > .phase-explorer__fallback {display:block;}
 }
+
+.phase-explorer .phase-explorer__modes {margin-bottom:14px;}
+.phase-explorer__fits {min-width:0;}
+.phase-explorer__closeup {display:block;width:100%;height:auto;}
+.phase-explorer__closeup text {fill:var(--research-muted);font:12px var(--research-sans);}
+.phase-fit-im {fill:#edf5f3;}
+.phase-fit-lm {fill:#f7f0e9;}
+.phase-fit-grid {stroke:#b8c1be;stroke-width:.6;stroke-opacity:.6;}
+.phase-fit-boundary {stroke:#576b66;stroke-width:1;stroke-dasharray:4 3;}
+.phase-explorer__closeup .phase-fit-regime {fill:#65756c;font-size:13px;}
+.phase-explorer__closeup .phase-fit-axis {fill:var(--research-ink);font-weight:600;}
+.phase-fit-choice {cursor:pointer;outline:none;}
+.phase-fit-hit {fill:transparent;}
+.phase-fit-choice .phase-fit-label {fill:#344950;stroke:#f5f6f1;stroke-width:3;paint-order:stroke fill;font-size:12px;font-weight:500;}
+.phase-fit-dot,.phase-fit-overview {fill:#536675;stroke:white;stroke-width:1.15;}
+.phase-fit-overview {stroke-width:.35;cursor:pointer;}
+.phase-fit-ring {fill:none;stroke:transparent;stroke-width:1.8;}
+.phase-fit-choice[aria-pressed="true"] .phase-fit-dot,.phase-fit-overview.is-selected {fill:#006f75;}
+.phase-fit-choice[aria-pressed="true"] .phase-fit-ring,.phase-fit-choice:focus-visible .phase-fit-ring {stroke:#006f75;}
+.phase-fit-choice[aria-pressed="true"] .phase-fit-label,.phase-fit-choice:focus-visible .phase-fit-label {fill:#005e62;font-weight:700;}
+.phase-fit-choice:focus-visible .phase-fit-label {text-decoration:underline;}
+[data-theme="dark"] .phase-fit-im {fill:#253630;}
+[data-theme="dark"] .phase-fit-lm {fill:#382f2d;}
+[data-theme="dark"] .phase-fit-boundary {stroke:#a4aea0;}
+[data-theme="dark"] .phase-explorer__closeup .phase-fit-regime {fill:#a5b8b0;}
+[data-theme="dark"] .phase-fit-choice .phase-fit-label {fill:#e1ebe8;stroke:#303430;}
+[data-theme="dark"] .phase-fit-choice .phase-fit-dot {fill:#c1cdd4;stroke:#293138;}
+[data-theme="dark"] .phase-fit-choice[aria-pressed="true"] .phase-fit-dot {fill:#85d7d0;}
+[data-theme="dark"] .phase-fit-choice[aria-pressed="true"] .phase-fit-ring,[data-theme="dark"] .phase-fit-choice:focus-visible .phase-fit-ring {stroke:#85d7d0;}
+[data-theme="dark"] .phase-fit-choice[aria-pressed="true"] .phase-fit-label,[data-theme="dark"] .phase-fit-choice:focus-visible .phase-fit-label {fill:#9ce1dc;}
