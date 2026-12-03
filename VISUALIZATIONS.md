@@ -448,11 +448,19 @@ and print fallback. Reproduce data from the enclosing research repository:
 
 ## Phase explorer
 
-The clickable 3+3(+2) map opens on the four baseline LLM fits. Its default
-selection uses the same seven-parameter 300M OpenWebText fit as the opening
-WSD prediction. Read the full-precision response exponents from the selected
-fit in the opening dataset and the three independent 124M fit summaries.
-The four points appear on the full map and in an enlarged view around qK=1.
+The default view shows 24 finite-window fits from natural-text LLM runs, with
+qK spanning 0 to 2 and a reference at one. The selected 300M OpenWebText
+point uses the same seven parameters as the opening WSD prediction. The
+near-one zoom spans 0.8 to 1.2 and reports how many points fall outside it.
+The selector shows the training clock, fitting conditions and coordinates.
+
+The opening data and the 124M fit summaries give the four baseline
+coordinates. The additional records, source hashes and protocol notes are in
+`source/data/phase-fits/experiments.json`. Separate controls reveal 14
+fixed-A0 fits on the same checkpoint trajectories and nine alternative
+fits from corpus interventions and other calibrations. The full empirical
+axis expands to include all enabled points. Only coordinates within the
+theoretical diagram’s displayed range appear on its overlay.
 
 Selecting a theoretical region shows an idealized positive Volterra response
 for representative coordinates. Its loss view displays the feedback solution

@@ -19,7 +19,7 @@
   const paperPosition = (x,y) => [18.056492+56.69363*x,92.10426-35.43351*y];
   const paperPoints = points => points.map(([x,y]) => paperPosition(x,y).join(',')).join(' ');
   const COPY = {
-    en:{modes:['LLM fits','Theoretical phases'],modeLabel:'View',fitLabel:'Selected 8-1-1 fit',closeup:'Near the LM₁ / IM₁ boundary',fitPlot:'Fitted coordinates, enlarged. Select a labeled training run to read its exponents.',first:'Figure 1 fit',example:'Theoretical example',views:['Loss','Single response','Time integrals'],viewLabel:'Choose what to compare',phaseLabel:'Select a phase',phase:'Phase',
+    en:{modes:['LLM fits','Theoretical phases'],modeLabel:'View',fitLabel:'Selected fit',closeup:'Fitted response exponents',fitPlot:'Fitted coordinates with a reference at qK = 1. Select a point or choose a run from the list.',full:'Full range',near:'Zoom near 1',range:'Axis range',chooseFit:'Training run',refits:'A₀ = 0 refits of the same runs (open symbols)',corpus:'Other protocols',beyondMap:'Outside the range of the theoretical map.',outside:n=>n+' outside the zoom range',selectedOutside:'Selected fit outside this range',first:'Figure 1 fit',example:'Theoretical example',views:['Loss','Single response','Time integrals'],viewLabel:'Choose what to compare',phaseLabel:'Select a phase',phase:'Phase',
       family:{LM:'Long memory',IM:'Integrable memory',FB:'Finite bulk',boundary:'Boundary example'},
       time:'Intrinsic time T',mapX:'Forcing exponent qF',mapY:'Response exponent qK',flat:'Finite bulk',
       forcing:'Forcing F',memory:'Memory M',loss:'Loss R',kernel:'Single response k',intF:'Integrated F',intK:'Integrated k',
@@ -27,7 +27,7 @@
       singleScope:'F is the forcing; k is the response to one injection, not accumulated memory M.',
       cumulativeScope:'Time integrals of F and k, not accumulated memory M or total loss.',
       lossScope:'Loss R equals forcing F plus accumulated memory M.',selected:'Selected',model:'Idealized surrogate'},
-    zh:{modes:['LLM 拟合','理论相区'],modeLabel:'视图',fitLabel:'选中的 8-1-1 拟合',closeup:'LM₁ / IM₁ 交界附近',fitPlot:'拟合坐标的局部放大图。点选带标签的训练位置可读取两个指数。',first:'图 1 的拟合',example:'理论示例',views:['Loss','单次响应','时间积分'],viewLabel:'选择对比内容',phaseLabel:'选择区域',phase:'区域',
+    zh:{modes:['LLM 拟合','理论相区'],modeLabel:'视图',fitLabel:'选中的拟合',closeup:'训练轨迹的响应指数',fitPlot:'拟合坐标与 qK = 1 参照线。点选标记或从列表选择一次训练。',full:'完整范围',near:'放大 1 附近',range:'坐标范围',chooseFit:'选择训练记录',refits:'同一轨迹固定 A₀ = 0 的对照拟合（空心）',corpus:'其他实验设置',beyondMap:'该点超出左侧理论相图范围。',outside:n=>n+' 个点在放大范围外',selectedOutside:'当前选中点在放大范围外',first:'图 1 的拟合',example:'理论示例',views:['Loss','单次响应','时间积分'],viewLabel:'选择对比内容',phaseLabel:'选择区域',phase:'区域',
       family:{LM:'Long memory',IM:'Integrable memory',FB:'Finite bulk',boundary:'边界示例'},
       time:'Intrinsic time T',mapX:'Forcing 指数 qF',mapY:'单次响应指数 qK',flat:'Finite bulk',
       forcing:'Forcing F',memory:'Memory M',loss:'Loss R',kernel:'单次响应 k',intF:'F 的积分',intK:'k 的积分',
@@ -35,6 +35,28 @@
       singleScope:'F 是 forcing，k 是单次注入的响应，不是累积 memory M。',
       cumulativeScope:'这里是 F 与 k 的时间积分，不是累积 memory M 或总 loss。',
       lossScope:'Loss R 等于 forcing F 与累积 memory M 之和。',selected:'已选择',model:'理想化 surrogate'}
+  };
+  const FIT_GROUPS = {
+    baseline:{en:'Baseline SGD',zh:'基准 SGD',glyph:'circle'},
+    'high-lr':{en:'High-LR SGD',zh:'大 LR SGD',glyph:'square'},
+    batch:{en:'SGD batch sweep',zh:'SGD batch 扫描',glyph:'pentagon'},
+    muon:{en:'Muon',zh:'Muon',glyph:'diamond'},
+    'sgd-checkpoints':{en:'SGD checkpoints',zh:'SGD 多 checkpoint',glyph:'up'},
+    'adam-checkpoints':{en:'Adam checkpoints',zh:'Adam 多 checkpoint',glyph:'plus'},
+    wsd:{en:'WSD',zh:'WSD',glyph:'down'},
+    cosine:{en:'Cosine',zh:'Cosine',glyph:'star'},
+    corpus:{en:'Corpus interventions',zh:'语料干预',glyph:'hexagon'},
+    alternate:{en:'Diagnostic fits',zh:'诊断拟合',glyph:'x'}
+  };
+  const FIT_GLYPHS={
+    circle:'M-4.3,0a4.3,4.3 0 1,0 8.6,0a4.3,4.3 0 1,0 -8.6,0',
+    square:'M-3.7,-3.7h7.4v7.4h-7.4z', diamond:'M0,-5 5,0 0,5 -5,0z',
+    up:'M0,-4.8 4.8,3.8 -4.8,3.8z', down:'M0,4.8 4.8,-3.8 -4.8,-3.8z',
+    plus:'M-1.65,-4.7h3.3v3.05h3.05v3.3H1.65V4.7h-3.3V1.65H-4.7v-3.3h3.05z',
+    pentagon:'M0,-5 4.76,-1.54 2.94,4.05 -2.94,4.05 -4.76,-1.54z',
+    x:'M-2.2,-4.5 0,-2.3 2.2,-4.5 4.5,-2.2 2.3,0 4.5,2.2 2.2,4.5 0,2.3 -2.2,4.5 -4.5,2.2 -2.3,0 -4.5,-2.2z',
+    hexagon:'M4.8,0 2.4,4.2 -2.4,4.2 -4.8,0 -2.4,-4.2 2.4,-4.2z',
+    star:'M0,-5.2 1.3,-2.2 4.5,-2.6 2.5,0 4.5,2.6 1.3,2.2 0,5.2 -1.3,2.2 -4.5,2.6 -2.5,0 -4.5,-2.6 -1.3,-2.2z'
   };
   const superscript = n => String(n).replace(/[0-9-]/g, c => ({'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'})[c]);
   const power = n => n === 0 ? '1' : `10${superscript(n)}`;
@@ -69,7 +91,8 @@
     validate(data);
     const host = root.querySelector('.phase-explorer__interactive');
     if (!host) return;
-    const c = COPY[root.dataset.lang === 'zh' ? 'zh' : 'en'];
+    const lang = root.dataset.lang === 'zh' ? 'zh' : 'en';
+    const c = COPY[lang];
     const uid = `phase-explorer-${++serial}`;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const times = data.time, logs = times.map(Math.log10), last = times.length - 1;
@@ -99,10 +122,21 @@
       </div>
       <div class="phase-explorer__fits">
         <div class="phase-explorer__panel-head">
-          <span class="phase-explorer__control-label">q<sub>K</sub> ≈ 1</span>
-          <div class="phase-explorer__heading"><span class="phase-explorer__name">${c.closeup}</span></div>
+          <span class="phase-explorer__control-label">${c.closeup}</span>
+          <div class="figure-options" role="group" aria-label="${c.range}">
+            <button type="button" class="figure-option" data-fit-range="full" aria-pressed="true">${c.full}</button>
+            <button type="button" class="figure-option" data-fit-range="near" aria-pressed="false">${c.near}</button>
+          </div>
         </div>
-        <svg class="phase-explorer__closeup" viewBox="0 0 340 252" role="group" aria-label="${c.fitPlot}"></svg>
+        <svg class="phase-explorer__closeup" viewBox="0 0 360 248" role="group" aria-label="${c.fitPlot}"></svg>
+        <div class="phase-fit-legend"></div>
+        <div class="phase-fit-options">
+          <label><input type="checkbox" data-show-refits> ${c.refits}</label>
+          <label><input type="checkbox" data-show-interventions> ${c.corpus}</label>
+        </div>
+        <div class="phase-fit-range-note" aria-live="polite" hidden></div>
+        <label class="phase-fit-picker"><span>${c.chooseFit}</span><select data-fit-picker></select></label>
+        <div class="phase-fit-detail" data-fit-note hidden></div>
       </div>
       <div class="phase-explorer__main" hidden>
         <div class="phase-explorer__panel-head"><span class="phase-explorer__control-label" id="${uid}-views">${c.viewLabel}</span>
@@ -139,62 +173,177 @@
     const mapPoint = svg('circle',{r:1.65,class:'phase-map-point'});
     mapMarker.append(mapGuides,mapPoint);mapSvg.append(mapMarker);
     const closeup = q('.phase-explorer__closeup');
-    const fitPosition = fit => [41 + (fit.qF - .25) / .20 * 281, 215 - (fit.qK - .92) / .13 * 196];
     const fitLayer = svg('g',{class:'phase-map-fits'});
     mapSvg.append(fitLayer);
-    const [x0,y0] = fitPosition({qF:.25,qK:.92});
-    const [x1,y1] = fitPosition({qF:.45,qK:1.05});
-    const boundary = fitPosition({qF:.25,qK:1})[1];
-    closeup.append(svg('rect',{x:x0,y:y1,width:x1-x0,height:boundary-y1,class:'phase-fit-im'}),
-      svg('rect',{x:x0,y:boundary,width:x1-x0,height:y0-boundary,class:'phase-fit-lm'}));
-    [.25,.30,.35,.40,.45].forEach(value => {
-      const x = fitPosition({qF:value,qK:1})[0];
-      closeup.append(svg('line',{x1:x,x2:x,y1:y1,y2:y0,class:'phase-fit-grid'}),
-        svg('text',{x,y:y0+16,'text-anchor':'middle'},value.toFixed(2)));
+
+    const picker = q('[data-fit-picker]'), showRefits = q('[data-show-refits]');
+    const showCorpus = q('[data-show-interventions]');
+    const legend = q('.phase-fit-legend'), rangeNote = q('.phase-fit-range-note');
+    const labelOf = fit => fit.label?.[lang] || `${fit.model} · ${fit.corpus}`;
+    const groupOf = fit => fit.group || 'baseline';
+    const fitEntries = new Map();
+    const groups = Object.keys(FIT_GROUPS).filter(group=>data.fits.some(fit=>groupOf(fit)===group));
+    const layers = {grid:svg('g'), points:svg('g'), labels:svg('g')};
+    closeup.append(layers.grid,layers.points,layers.labels);
+    const bounds = {left:40, right:344, top:17, bottom:209};
+    const limits = [0,1,0,2];
+    let range = 'full', zoomFrame = 0, eligible = [];
+    const onPaper = fit => fit.qF>=0 && fit.qF<=2.05 && fit.qK>=0 && fit.qK<=2;
+    const inWindow = (fit, domain) => fit.qF>=domain[0]-1e-9 && fit.qF<=domain[1]+1e-9 &&
+      fit.qK>=domain[2]-1e-9 && fit.qK<=domain[3]+1e-9;
+    function makeFitSymbol(fit) {
+      const kind = FIT_GROUPS[groupOf(fit)].glyph;
+      return svg('path',{d:FIT_GLYPHS[kind],class:'phase-fit-dot'});
+    }
+    groups.forEach(group=>{
+      const wrap=document.createElement('span');
+      wrap.className='phase-fit-legend-item'; wrap.dataset.group=group;
+      const icon=svg('svg',{viewBox:'-6 -6 12 12',width:13,height:13,'aria-hidden':'true'});
+      icon.append(svg('path',{d:FIT_GLYPHS[FIT_GROUPS[group].glyph],class:'phase-fit-dot'}));
+      wrap.append(icon,document.createTextNode(FIT_GROUPS[group][lang]));legend.append(wrap);
     });
-    [.925,.95,.975,1,1.025,1.05].forEach(value => {
-      const y = fitPosition({qF:.25,qK:value})[1];
-      closeup.append(svg('line',{x1:x0,x2:x1,y1:y,y2:y,class:value===1?'phase-fit-boundary':'phase-fit-grid'}),
-        svg('text',{x:x0-5,y:y+4,'text-anchor':'end'},String(value)));
-    });
-    closeup.append(svg('text',{x:x0,y:y1-6,class:'phase-fit-axis'},'qK'),
-      svg('text',{x:x1,y:247,'text-anchor':'end',class:'phase-fit-axis'},'qF'),
-      svg('text',{x:x1-5,y:y1+15,'text-anchor':'end',class:'phase-fit-regime'},'IM₁'),
-      svg('text',{x:x0+7,y:y0-6,class:'phase-fit-regime'},'LM₁'));
-    const insetPositions = {
-      owt300: [0, 23, 'middle'], owt124: [0, -12, 'middle'],
-      fineweb124: [-5, 21, 'middle'], pes2o124: [9, 13, 'start']
-    };
-    const fitButtons = data.fits.map(fit => {
-      const label = `${fit.model} · ${fit.corpus}`;
-      const aria = `${label}, qF ${fit.qF.toFixed(3)}, qK ${fit.qK.toFixed(3)}`;
-      const [x,y] = fitPosition(fit);
-      const [dx,dy,anchor] = insetPositions[fit.id];
-      const button = svg('g',{class:'phase-fit-choice',role:'button',tabindex:'0',
-        'aria-label':aria,'data-fit':fit.id,transform:`translate(${x} ${y})`});
-      button.append(svg('title',{},aria),svg('circle',{r:12,class:'phase-fit-hit'}),
-        svg('circle',{r:6.5,class:'phase-fit-ring'}),svg('circle',{r:3.8,class:'phase-fit-dot'}),
-        svg('text',{x:dx,y:dy,'text-anchor':anchor,class:'phase-fit-label'},label));
+    data.fits.forEach(fit=>{
+      const aria=`${labelOf(fit)}, qF ${fit.qF.toFixed(3)}, qK ${fit.qK.toFixed(3)}`;
+      const button=svg('g',{class:'phase-fit-choice',role:'button',tabindex:'0','data-fit':fit.id,
+        'data-group':groupOf(fit),'data-refit':Boolean(fit.sensitivity),'aria-label':aria});
+      button.append(svg('title',{},aria),svg('circle',{r:7,class:'phase-fit-hit'}),
+        svg('circle',{r:7.8,class:'phase-fit-ring'}),makeFitSymbol(fit));
       button.addEventListener('click',()=>selectFit(fit));
       button.addEventListener('keydown',event=>{
         if(event.key==='Enter'||event.key===' '){event.preventDefault();selectFit(fit);}
       });
-      closeup.append(button);
-      const [mx,my] = paperPosition(fit.qF,fit.qK);
-      const dot = svg('circle',{cx:mx,cy:my,r:1.25,class:'phase-fit-overview','data-fit-dot':fit.id,'aria-hidden':'true'});
-      dot.append(svg('title',{},aria));dot.addEventListener('click',()=>selectFit(fit));fitLayer.append(dot);
-      return button;
+      layers.points.append(button);
+      let overview=null;
+      if(onPaper(fit)){
+        const [x,y]=paperPosition(fit.qF,fit.qK);
+        overview=svg('g',{transform:`translate(${x} ${y}) scale(.29)`,
+          class:'phase-fit-overview','data-group':groupOf(fit),'data-refit':Boolean(fit.sensitivity),
+          'data-fit-dot':fit.id,'aria-hidden':'true'});
+        overview.append(svg('title',{},aria),svg('circle',{r:7,class:'phase-fit-ring'}),makeFitSymbol(fit));
+        overview.addEventListener('click',()=>selectFit(fit));fitLayer.append(overview);
+      }
+      fitEntries.set(fit.id,{button,overview});
     });
+    function refreshPicker() {
+      eligible = data.fits.filter(fit=>(showRefits.checked || !fit.sensitivity) &&
+        (showCorpus.checked || !fit.intervention));
+      if(!eligible.includes(selectedFit))selectedFit=data.fits[0];
+      picker.replaceChildren();
+      groups.forEach(group=>{
+        const items=eligible.filter(fit=>groupOf(fit)===group);
+        legend.querySelector(`[data-group="${group}"]`).hidden=!items.length;
+        if(!items.length)return;
+        const options=document.createElement('optgroup');
+        options.label=FIT_GROUPS[group][lang];
+        items.forEach(fit=>{
+          const option=document.createElement('option');
+          option.value=fit.id;option.textContent=labelOf(fit);
+          options.append(option);
+        });
+        picker.append(options);
+      });
+      for(const fit of data.fits){
+        const dot=fitEntries.get(fit.id).overview;
+        if(dot)dot.style.display=eligible.includes(fit)?'':'none';
+      }
+      picker.value=selectedFit.id;
+    }
+    function fitDomain() {
+      const xs=eligible.map(f=>f.qF),ys=eligible.map(f=>f.qK);
+      if(range==='near'){
+        const near=eligible.filter(f=>f.qK>=.8 && f.qK<=1.2).map(f=>f.qF);
+        if(!near.length)return [0,1,.8,1.2];
+        const lo=Math.min(...near), hi=Math.max(...near), pad=Math.max(.04,(hi-lo)*.1);
+        const minX=Math.floor((lo-pad)*20)/20;
+        return [lo>=0?Math.max(0,minX):minX,Math.ceil((hi+pad)*20)/20,.8,1.2];
+      }
+      return [Math.min(0,Math.floor(Math.min(...xs)*2)/2),Math.max(1,Math.ceil(Math.max(...xs)*2)/2),
+        Math.min(0,Math.floor(Math.min(...ys)*2)/2),Math.max(2,Math.ceil(Math.max(...ys)*2)/2)];
+    }
+    function axisTicks(lo,hi) {
+      const ideal=(hi-lo)/5,unit=10**Math.floor(Math.log10(ideal));
+      const step=[1,2,2.5,5,10].reduce((best,multiple)=>
+        Math.abs(multiple*unit-ideal)<Math.abs(best*unit-ideal)?multiple:best,1)*unit;
+      const ticks=[];
+      for(let i=Math.ceil(lo/step-1e-8);i<=Math.floor(hi/step+1e-8);i++)ticks.push(Number((i*step).toFixed(6)));
+      return ticks;
+    }
+    function drawFits() {
+      const [xmin,xmax,ymin,ymax]=limits, {left,right,top,bottom}=bounds;
+      const px=x=>left+(x-xmin)/(xmax-xmin)*(right-left);
+      const py=y=>bottom-(y-ymin)/(ymax-ymin)*(bottom-top);
+      layers.grid.replaceChildren();layers.labels.replaceChildren();
+      axisTicks(xmin,xmax).forEach(tick=>{
+        layers.grid.append(svg('line',{x1:px(tick),x2:px(tick),y1:top,y2:bottom,class:'phase-fit-grid'}));
+        layers.labels.append(svg('text',{x:px(tick),y:bottom+17,'text-anchor':'middle'},tick));
+      });
+      const ticks=axisTicks(ymin,ymax);
+      if(!ticks.includes(1))ticks.push(1);
+      ticks.forEach(tick=>{
+        layers.grid.append(svg('line',{x1:left,x2:right,y1:py(tick),y2:py(tick),
+          class:tick===1?'phase-fit-boundary':'phase-fit-grid'}));
+        if(tick===1 && ticks.some(other=>other!==1 && Math.abs(py(other)-py(tick))<13))return;
+        layers.labels.append(svg('text',{x:left-7,y:py(tick)+4,'text-anchor':'end',class:tick===1?'phase-fit-axis':''},tick));
+      });
+      layers.labels.append(svg('text',{x:right-2,y:py(1)-5,'text-anchor':'end',class:'phase-fit-reference-label'},'qK = 1'),
+        svg('text',{x:left,y:top-4,class:'phase-fit-axis'},'qK'),
+        svg('text',{x:right,y:243,'text-anchor':'end',class:'phase-fit-axis'},'qF'));
+      for(const fit of data.fits){
+        const {button}=fitEntries.get(fit.id);
+        const visible=eligible.includes(fit)&&inWindow(fit,limits);
+        button.style.display=visible?'':'none';
+        if(visible)button.setAttribute('transform',`translate(${px(fit.qF)} ${py(fit.qK)})`);
+      }
+    }
+    function rangeStatus() {
+      const domain=fitDomain();
+      const outside=eligible.filter(fit=>!inWindow(fit,domain)).length;
+      rangeNote.hidden=!outside;
+      rangeNote.textContent=outside?c.outside(outside)+(inWindow(selectedFit,domain)?'':` · ${c.selectedOutside}`):'';
+    }
+    function changeRange(next,animate=true) {
+      range=next;cancelAnimationFrame(zoomFrame);zoomFrame=0;
+      host.querySelectorAll('[data-fit-range]').forEach(button=>
+        button.setAttribute('aria-pressed',String(button.dataset.fitRange===range)));
+      const target=fitDomain(),start=limits.slice();
+      rangeStatus();
+      if(!animate||reduced.matches||target.every((v,i)=>v===start[i])){
+        limits.splice(0,4,...target);drawFits();return;
+      }
+      const began=performance.now();
+      function frame(now){
+        const t=Math.min(1,(now-began)/320),mix=t*t*(3-2*t);
+        target.forEach((v,i)=>{limits[i]=start[i]+(v-start[i])*mix;});
+        drawFits();
+        zoomFrame=t<1?requestAnimationFrame(frame):0;
+      }
+      zoomFrame=requestAnimationFrame(frame);
+    }
+    function selectFit(fit) {
+      selectedFit=fit;mode='fits';
+      if(range==='near'&&!inWindow(fit,fitDomain()))changeRange('full');
+      updateView();
+    }
+    host.querySelectorAll('[data-fit-range]').forEach(button=>
+      button.addEventListener('click',()=>changeRange(button.dataset.fitRange)));
+    picker.addEventListener('change',()=>{
+      const fit=eligible.find(item=>item.id===picker.value);if(fit)selectFit(fit);
+    });
+    showRefits.parentElement.hidden=!data.fits.some(fit=>fit.sensitivity);
+    showCorpus.parentElement.hidden=!data.fits.some(fit=>fit.intervention);
+    [showRefits,showCorpus].forEach(control=>control.addEventListener('change',()=>{
+      refreshPicker();changeRange(range,false);updateView();
+    }));
     closeup.addEventListener('keydown',event=>{
       if(!['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
-      const at=fitButtons.indexOf(document.activeElement);if(at<0)return;
+      const visible=eligible.filter(fit=>inWindow(fit,fitDomain()));
+      const at=visible.findIndex(fit=>fitEntries.get(fit.id).button===document.activeElement);
+      if(at<0)return;
       const delta=['ArrowLeft','ArrowUp'].includes(event.key)?-1:1;
-      const i=event.key==='Home'?0:event.key==='End'?fitButtons.length-1:(at+delta+fitButtons.length)%fitButtons.length;
-      event.preventDefault();fitButtons[i].focus();selectFit(data.fits[i]);
+      const i=event.key==='Home'?0:event.key==='End'?visible.length-1:(at+delta+visible.length)%visible.length;
+      event.preventDefault();fitEntries.get(visible[i].id).button.focus();selectFit(visible[i]);
     });
-    function selectFit(fit) {
-      selectedFit = fit; mode = 'fits'; updateView();
-    }
+    refreshPicker();changeRange('full',false);
     function updateMapMarker(item) {
       // FB is a categorical strip: its vertical position is not a qK value.
       const isBulk=item.qK==null;
@@ -219,8 +368,9 @@
     function updateHeader() {
       const isFit = mode==='fits';
       const selected = isFit ? selectedFit : data.phases[phase];
-      const name = isFit ? `${selected.model} · ${selected.corpus}` : `${shortPhase(phase)} · ${c.family[selected.family]}`;
+      const name = isFit ? labelOf(selected) : `${shortPhase(phase)} · ${c.family[selected.family]}`;
       updateMapMarker(selected);
+      mapMarker.style.display=isFit && !onPaper(selected)?'none':'';
       mapPoint.style.display = isFit ? 'none' : '';
       fitLayer.style.display = isFit ? '' : 'none';
       q('[data-selection-label]').textContent = isFit && selectedFit===data.fits[0] ? c.first : isFit ? c.fitLabel : c.example;
@@ -230,9 +380,22 @@
       q('.phase-explorer__fits').hidden = !isFit;
       q('.phase-explorer__main').hidden = isFit;
       host.querySelectorAll('[data-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mode===mode)));
-      fitButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.fit===selectedFit.id)));
-      fitLayer.querySelectorAll('[data-fit-dot]').forEach(dot=>dot.classList.toggle('is-selected',dot.dataset.fitDot===selectedFit.id));
-      if(isFit)fitLayer.append(fitLayer.querySelector(`[data-fit-dot="${selectedFit.id}"]`));
+      if(isFit){
+        picker.value=selectedFit.id;
+        const note=q('[data-fit-note]');
+        note.textContent=[selectedFit.note?.[lang], onPaper(selectedFit)?'':c.beyondMap].filter(Boolean).join(' ');
+        note.hidden=!note.textContent;
+        for(const [id,{button,overview}] of fitEntries){
+          const active=id===selectedFit.id;
+          button.setAttribute('aria-pressed',String(active));
+          overview?.classList.toggle('is-selected',active);
+        }
+        const {button,overview}=fitEntries.get(selectedFit.id);
+        // Highlight the exact coordinate on top of coincident fits.
+        if(overview)fitLayer.append(overview);
+        if(document.activeElement!==button)layers.points.append(button);
+        rangeStatus();
+      }
       phaseButtons.forEach(button => {
         const item = data.phases[button.dataset.phase];
         button.setAttribute('aria-pressed',String(!isFit && button.dataset.phase === phase));
@@ -353,7 +516,7 @@
     map.addEventListener('keydown',groupKeys);q('[data-views]').addEventListener('keydown',groupKeys);
     // Inspection reports the selected phase's samples, never intermediate animation values.
     const settle=()=>{if(!animation)return;generation++;cancelAnimationFrame(animation);animation=0;current={...data.phases[phase]};drawCurves();};
-    reduced.addEventListener?.('change',()=>{if(reduced.matches)settle();});
+    reduced.addEventListener?.('change',()=>{if(reduced.matches){settle();changeRange(range,false);}});
     // Measure only after revealing the child; keep the static image until drawing succeeds.
     host.style.visibility='hidden';host.hidden=false;updateView();host.style.visibility='';root.classList.add('is-ready');root.dataset.phaseMounted='true';
     previousWidth=host.clientWidth;

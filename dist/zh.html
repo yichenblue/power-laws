@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="./assets/css/training-clock.css?v=20261202-layout">
   <link rel="stylesheet" href="./assets/css/single-injection.css?v=20261202-eight-directions">
   <link rel="stylesheet" href="./assets/css/spectral-response.css?v=20261202-response-strip-removed">
-  <link rel="stylesheet" href="./assets/css/phase-explorer.css?v=20261203-llm-fits">
+  <link rel="stylesheet" href="./assets/css/phase-explorer.css?v=20261203-fit-overview">
   <link rel="stylesheet" href="./assets/css/interactive-figures.css?v=20261202-response-strip-removed">
   <link rel="stylesheet" href="./assets/css/curvature-landscape.css?v=20261202-figure-layout">
   <link rel="stylesheet" href="./assets/css/rapid-target.css?v=20261202-single-updates">
@@ -51,7 +51,7 @@
   <script src="./assets/js/training-clock.js?v=20261202-layout" defer></script>
   <script src="./assets/js/single-injection.js?v=20261202-eight-directions" defer></script>
   <script src="./assets/js/spectral-response.js?v=20261202-figure-numbers" defer></script>
-  <script src="./assets/js/phase-explorer.js?v=20261203-llm-fits" defer></script>
+  <script src="./assets/js/phase-explorer.js?v=20261203-fit-overview" defer></script>
   <script src="./assets/js/curvature-landscape.js?v=20261202-figure-layout" defer></script>
   <script src="./assets/vendor/mathjax/es5/tex-mml-chtml.js" defer></script>
 </head>
@@ -152,52 +152,102 @@
 
 <p>在下面的相图中，先找到刚才预测 WSD 的 300M 点。它落在 \(q_{\mathcal K}=1\) 线的下方，紧贴长期记忆区 LM₁ 与可积记忆区 IM₁ 的交界。这个位置有动力学含义。若一次扰动的长时影响按 \(v^{-q_{\mathcal K}}\) 消退，持续等强度注入时，过去扰动留下的总权重在边界下方会一直增长，在上方则趋于有限值。</p>
 
-<figure class="phase-explorer research-interactive-figure" id="phase-explorer" data-phase-explorer="" data-map-source="./assets/images/phase-map-paper.svg" data-source="./assets/data/phase-explorer.json?v=20261203-llm-fits" data-lang="zh">
+<figure class="phase-explorer research-interactive-figure" id="phase-explorer" data-phase-explorer="" data-map-source="./assets/images/phase-map-paper.svg" data-source="./assets/data/phase-explorer.json?v=20261203-fit-overview" data-lang="zh">
   <div class="phase-explorer__fallback">
-    <img src="./assets/images/phase-explorer-static.svg?v=20261203-llm-fits" width="780" height="376" alt="完整传播相图和四组 LLM 拟合坐标，突出显示预测 WSD 的 300M OpenWebText 训练。" loading="lazy" />
+    <img src="./assets/images/phase-explorer-static.svg?v=20261203-fit-overview" width="780" height="376" alt="完整传播相图和语言模型的拟合点；纵轴从 0 到 2，横线标出 qK=1。" loading="lazy" />
   </div>
   <div class="phase-explorer__interactive" hidden=""></div>
-  <figcaption><strong data-figure-number>图2.</strong> <strong>四组语言模型训练在理论相图上的位置。</strong>默认选中<a href="#training-clock-animation" data-figure-ref>图1</a>的 300M OpenWebText 模型。放大图中每个点都来自该次训练自己的 8-1-1 拟合。选择另外三个点，可以比较语料与规模改变后的位置；选择理论相区，可以比较相同注入路径下的误差响应。</figcaption>
+  <figcaption><strong data-figure-number>图2.</strong> <strong>不同训练设置下的响应指数。</strong>圆环标出<a href="#training-clock-animation" data-figure-ref>图1</a>用来预测 WSD 的 300M 拟合。先看全部点与横线之间的距离，再放大到 1 附近。选择一个点可以查看它的两个指数、训练时钟和拟合设置。</figcaption>
 </figure>
 
-<p>我们用同一流程在三个 124M 模型上分别估计响应。四组基准实验的 \(q_{\mathcal F}\) 都小于 1，\(q_{\mathcal K}\) 分布在 1 两侧。相图的边界来自简化模型的推导。图中标出的 LLM 区域，则由这四组训练在有限窗口中的拟合结果确定。</p>
+<p>默认图汇集了自然文本训练的 24 个主要拟合。横线是理论给出的 \(q_{\mathcal K}=1\) 边界。把纵轴拉到 0–2，可以同时看见聚集与偏离：24 个点的中位数为 0.956，其中 20 个落在 0.8–1.2。低处的两个点分别来自 Hybrid Muon 和全程 cosine，高处的两个点来自更大 batch 的 SGD。各点使用各自的训练窗口和时钟，多 checkpoint 与不同 schedule 的拟合有些共用训练前缀，因此这个计数描述的是图中的分布。</p>
 
 <table>
   <thead>
     <tr>
-      <th>训练数据与模型</th>
-      <th style="text-align: right">tokens</th>
-      <th style="text-align: right">\(q_{\mathcal F}\)</th>
-      <th style="text-align: right">\(q_{\mathcal K}\)</th>
+      <th>拟合设置</th>
+      <th>\(q_{\mathcal K}\)</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>OpenWebText，300M（<a href="#training-clock-animation" data-figure-ref>图1</a>）</td>
-      <td style="text-align: right">6.5B</td>
-      <td style="text-align: right">0.291</td>
-      <td style="text-align: right">0.989</td>
+      <td>四组基准 SGD（124M / 300M）</td>
+      <td>0.952–1.017</td>
     </tr>
     <tr>
-      <td>OpenWebText，124M</td>
-      <td style="text-align: right">2.5B</td>
-      <td style="text-align: right">0.374</td>
-      <td style="text-align: right">1.017</td>
+      <td>8-1-1，峰值 LR 提到 0.1（124M / 300M）</td>
+      <td>0.948、0.960</td>
     </tr>
     <tr>
-      <td>FineWeb，124M</td>
-      <td style="text-align: right">2.5B</td>
-      <td style="text-align: right">0.405</td>
-      <td style="text-align: right">0.952</td>
+      <td>124M SGD，四个分叉点由早到晚</td>
+      <td>0.942、0.852、1.018、0.953</td>
     </tr>
     <tr>
-      <td>peS2o V2，124M</td>
-      <td style="text-align: right">2.5B</td>
-      <td style="text-align: right">0.365</td>
-      <td style="text-align: right">0.995</td>
+      <td>124M Adam，同样四个分叉点</td>
+      <td>0.999、0.939、0.959、1.063</td>
+    </tr>
+    <tr>
+      <td>124M SGD，直接拟合五条 WSD（峰值 LR 0.0025–0.1）</td>
+      <td>0.869–0.972</td>
+    </tr>
+    <tr>
+      <td>300M SGD，更大 batch 的三个 8-1-1 拟合</td>
+      <td>1.116–1.232</td>
+    </tr>
+    <tr>
+      <td>300M Hybrid Muon，8-1-1</td>
+      <td>0.794</td>
+    </tr>
+    <tr>
+      <td>300M SGD，从初始化起采用 cosine</td>
+      <td>0.452</td>
     </tr>
   </tbody>
 </table>
+
+<p>两组峰值 LR 为 0.1 的结果来自论文的跨 schedule 检验。多 checkpoint 实验则在 0.65B、1.30B、2.60B 和 5.20B tokens 处分叉，分别用每条 8-1-1 轨迹自由拟合七参。这组 SGD 和 Adam 使用的拟合时钟都是 \(T=\sum_t\eta_t\)；Hybrid Muon 使用归一化的平方时钟 \(T=\sum_t(\eta_t/\eta_{\rm base})^2\)。时钟决定扰动的“年龄”怎样计算，因此比较优化器时也要看点旁的拟合设置。</p>
+
+<details>
+  <summary>图 1 的 300M 点与三个基准 124M 点的完整坐标</summary>
+
+  <table>
+    <thead>
+      <tr>
+        <th>训练数据与模型</th>
+        <th style="text-align: right">tokens</th>
+        <th style="text-align: right">\(q_{\mathcal F}\)</th>
+        <th style="text-align: right">\(q_{\mathcal K}\)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>OpenWebText，300M（<a href="#training-clock-animation" data-figure-ref>图1</a>）</td>
+        <td style="text-align: right">6.5B</td>
+        <td style="text-align: right">0.291</td>
+        <td style="text-align: right">0.989</td>
+      </tr>
+      <tr>
+        <td>OpenWebText，124M</td>
+        <td style="text-align: right">2.5B</td>
+        <td style="text-align: right">0.374</td>
+        <td style="text-align: right">1.017</td>
+      </tr>
+      <tr>
+        <td>FineWeb，124M</td>
+        <td style="text-align: right">2.5B</td>
+        <td style="text-align: right">0.405</td>
+        <td style="text-align: right">0.952</td>
+      </tr>
+      <tr>
+        <td>peS2o V2，124M</td>
+        <td style="text-align: right">2.5B</td>
+        <td style="text-align: right">0.365</td>
+        <td style="text-align: right">0.995</td>
+      </tr>
+    </tbody>
+  </table>
+
+</details>
 
 <p>要理解为什么可以这样对齐，先倒回到能够精确计算这两个响应的模型。</p>
 
@@ -666,7 +716,7 @@ aT^{-q_{\mathcal K}}\!\left[1+q_{\mathcal K}\displaystyle\int_1^T u^{-\vartheta}
 
 <h2 id="why-does-the-memory-exponent-keep-landing-near-one">LLM 在相图上的位置能定得多准？</h2>
 
-<p>开头四个点都是一次自由拟合的结果。比如，300M 点的 \(q_{\mathcal K}=0.989\)，它与 1 的距离只有 0.011。换一个很接近的指数，如果重新调整其余参数，曲线会差多少？为检验定位的精度，我们在三个 124M 数据集上逐个固定 \(q_{\mathcal K}\)，重新拟合其余六个参数，然后比较 8-1-1 分叉后的误差。</p>
+<p>图中的点是有限窗口内拟合得到的。以 300M 基准点为例，\(q_{\mathcal K}=0.989\) 离 1 只有 0.011。换一个很接近的指数，如果重新调整其余参数，曲线会差多少？我们先在三个基准 124M 数据集上逐个固定 \(q_{\mathcal K}\)，重新拟合其余六个参数，再比较 8-1-1 分叉后的误差。</p>
 
 <figure class="qk-profile research-interactive-figure" id="qk-profile-explorer" data-qk-profile="" data-lang="zh" data-src="./assets/data/qk-profiles-124m.json?v=near-one-005">
   <div class="qk-profile__mount"></div>
@@ -690,7 +740,9 @@ aT^{-q_{\mathcal K}}\!\left[1+q_{\mathcal K}\displaystyle\int_1^T u^{-\vartheta}
 
 <p>这很值得关注，因为 \(q_{\mathcal K}=1\) 恰好是长期记忆与可积记忆的边界。但目前只能说，有限训练窗口中的有效拟合坐标接近这个边界，不能据此认定 LLM 的真实渐近记忆指数就是 1，更不能直接反推出唯一的数据谱或目标结构。</p>
 
-<p>这种接近可能与文本数据或训练动力学的共性有关，也可能受到有限窗口、参数之间的补偿以及 surrogate 形式的影响。当前的单 seed、事后拟合与预测敏感性检查，还不足以排除这些解释。下一步需要更长窗口、多个 seed，以及更直接的扰动响应实验。</p>
+<p>另外两组实验能直接看出拟合精度的差别。在 300M 全程 cosine 轨迹上，自由拟合给出 \(q_{\mathcal K}=0.452\)，validation CE 的 RMSE 为 0.000646；固定指数为 1 后重拟合，RMSE 仅升至 0.000662。自由拟合中选出的候选解已达到函数评估次数上限。对这条轨迹而言，相隔很远的两个指数都能拟合出相近的 loss。</p>
+
+<p>另一个例子来自最早的 Adam 分支。七参自由拟合给出 0.999。固定 \(A_0=0\)，依次把 \(A_1\) 的搜索上限设为 \(10^5,10^6,10^7\)，同一条训练记录给出的 \(q_{\mathcal K}\) 分别为 2.557、0.990、0.887。可以在<a href="#phase-explorer" data-figure-ref>图2</a>打开固定 \(A_0=0\) 的对照，查看全部 14 个同轨迹重拟合。打开“其他实验设置”还可比较 30M 语料干预和不同拟合窗口或幅度约束的结果。例如，在同一条较大 batch 的 300M WSD 轨迹上，调整噪声幅度上限就使点估计从 20.473 变为 0.300。完整视图会扩展坐标轴，保留这些点的实际位置。</p>
 
 <p>改变优化器还会改变用于对齐的训练坐标。Hybrid Muon 实验经短程校准后，使用的是 \(\sum_t\eta_t^2\) 和 \(B/\eta^2\)，而不是普通 SGD 的 \(\sum_t\eta_t\) 和 \(B/\eta\)。这是经验发现，不是本文 SGD 理论已经推导出的普适坐标。</p>
 
@@ -844,7 +896,7 @@ aT^{-q_{\mathcal K}}\!\left[1+q_{\mathcal K}\displaystyle\int_1^T u^{-\vartheta}
 
 <p>同一次 300M 拟合做了两件可以分别核对的事。把训练方案从 8-1-1 换成 WSD，它给出的 loss 预测可以与新轨迹逐点比较。把拟合出的两个指数放到随机特征模型的相图上，它又给出了这次训练与其他模型可比较的位置。把已有的响应规律用于一次新的训练干预，就是这里所说的简化模型与大模型的对齐。</p>
 
-<p>简化模型解释了为什么 \(q_{\mathcal K}=1\) 是一条特殊的边界。四组语言模型各自训练、各自拟合，却都落在它附近。为什么这些训练反复靠近同一条边界？延长观测窗口或直接测量一次扰动留下的响应，会给出一次独立的检验。</p>
+<p>简化模型解释了为什么 \(q_{\mathcal K}=1\) 是一条特殊的边界。多种语料、两种峰值学习率以及多个训练阶段得到的基准和 checkpoint 拟合在它附近聚集。Muon、全程 cosine 和改变幅度约束的结果，也标出了这个观察的适用范围。直接在不同训练阶段注入一次可控扰动，测量它对后续 loss 的影响，能独立检验这些拟合指数究竟捕捉到了怎样的记忆。</p>
 
 <h2 id="further-reading">论文、代码与延伸阅读</h2>
 

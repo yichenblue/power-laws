@@ -83,15 +83,31 @@ The fit that predicted the WSD trajectory also gave us a point on a map. Two of 
 
 Find the highlighted 300M run. Its forcing exponent is well below one, and its memory exponent is just below the line \\(q_{\mathcal K}=1\\). Above that line, the total surviving weight of a steady stream of equal injections stays bounded. Below it, the weight keeps accumulating. The theory supplies that boundary. Fitting the LLM’s training curve tells us where to put the point.
 
-<figure class="phase-explorer research-interactive-figure" id="phase-explorer" data-phase-explorer data-map-source="./assets/images/phase-map-paper.svg" data-source="./assets/data/phase-explorer.json?v=20261203-llm-fits" data-lang="en">
+<figure class="phase-explorer research-interactive-figure" id="phase-explorer" data-phase-explorer data-map-source="./assets/images/phase-map-paper.svg" data-source="./assets/data/phase-explorer.json?v=20261203-fit-overview" data-lang="en">
   <div class="phase-explorer__fallback">
-    <img src="./assets/images/phase-explorer-static.svg?v=20261203-llm-fits" width="780" height="376" alt="The propagation phase diagram with four fitted LLM coordinates near the LM1/IM1 boundary. The highlighted 300M OpenWebText fit has qF = 0.291 and qK = 0.989." loading="lazy">
+    <img src="./assets/images/phase-explorer-static.svg?v=20261203-fit-overview" width="780" height="376" alt="Full propagation map and language-model fits, with qK from 0 to 2 and a horizontal reference at one." loading="lazy">
   </div>
   <div class="phase-explorer__interactive" hidden></div>
-  <figcaption><strong>Where the measured training runs land.</strong> The highlighted 300M point comes from the same fit that predicted WSD in <a href="#training-clock-animation">Figure</a>. Three independently fitted 124M runs lie nearby. The points locate the fits. Selecting a theoretical regime illustrates how forcing and memory propagate there.</figcaption>
+  <figcaption><strong>Response exponents across training settings.</strong> The ring marks the 300M fit used to predict WSD in <a href="#training-clock-animation">Figure</a>. Compare each point with the horizontal line at one before zooming in. Select a fit to see both exponents, its training clock, and its fitting protocol.</figcaption>
 </figure>
 
-We estimated the responses separately for three 124M runs using the same procedure. Across the four baseline runs, the forcing exponents lie below one and the memory exponents fall on both sides of one. The simple model gives the boundary. The locations near it come from the training data.
+The default view shows 24 primary fits from natural-text training runs. The horizontal line marks the theoretical boundary \\(q_{\mathcal K}=1\\). On a vertical scale from 0 to 2, both the cluster and the exceptions are visible. The median is 0.956, and 20 of the 24 points fall between 0.8 and 1.2. The two lower points come from hybrid Muon and full-run cosine. The two higher ones come from larger-batch SGD. Each point uses its own fitting window and clock. Some checkpoint and schedule branches share a training prefix, so the count describes the plotted fits.
+
+| Fit setting | \\(q_{\mathcal K}\\) |
+|---|---|
+| Four baseline SGD runs (124M / 300M) | 0.952–1.017 |
+| 8-1-1 at peak LR 0.1 (124M / 300M) | 0.948, 0.960 |
+| 124M SGD, four checkpoints from earliest to latest | 0.942, 0.852, 1.018, 0.953 |
+| 124M Adam, the same four fork positions | 0.999, 0.939, 0.959, 1.063 |
+| 124M SGD, fits to five WSD runs (peak LR 0.0025–0.1) | 0.869–0.972 |
+| 300M SGD, three larger-batch 8-1-1 fits | 1.116–1.232 |
+| 300M hybrid Muon, 8-1-1 | 0.794 |
+| 300M SGD, cosine from initialization | 0.452 |
+
+The two peak-LR 0.1 fits come from the paper’s cross-schedule tests. In the checkpoint experiment, we fork at 0.65B, 1.30B, 2.60B, and 5.20B tokens and freely fit seven parameters to each 8-1-1 trajectory. Both the SGD and Adam checkpoint fits use \\(T=\sum_t\eta_t\\). The hybrid Muon fit uses the normalized square clock \\(T=\sum_t(\eta_t/\eta_{\rm base})^2\\). The clock determines how we measure the age of a disturbance, so it matters when comparing exponents across optimizers.
+
+<details markdown="1">
+<summary>Coordinates of the 300M fit from Figure 1 and the three baseline 124M fits</summary>
 
 | Training data and model | Tokens | \\(q_{\mathcal F}\\) | \\(q_{\mathcal K}\\) |
 |---|---:|---:|---:|
@@ -99,6 +115,8 @@ We estimated the responses separately for three 124M runs using the same procedu
 | OpenWebText, 124M | 2.5B | 0.374 | 1.017 |
 | FineWeb, 124M | 2.5B | 0.405 | 0.952 |
 | peS2o V2, 124M | 2.5B | 0.365 | 0.995 |
+
+</details>
 
 To see why these coordinates connect a language model to the theory, return to the model in which we can calculate both responses exactly.
 
@@ -628,7 +646,7 @@ In [Figure](#training-clock-animation), all seven parameters come from an unrest
 ### What happens if decay starts at a different checkpoint?
 {: #why-loss-drops-when-learning-rate-falls}
 
-The three 124M points on the phase diagram come from plain-SGD fits over 2.5B tokens. A separate 124M OpenWebText experiment lets us vary when we change the learning rate and compare two optimizers. At each of four OpenWebText checkpoints we start an 8-1-1 branch from the constant-learning-rate trajectory. Comparing the measured branches shows how the loss bends as the learning rate falls at different stages of SGD or Adam training.
+The three baseline 124M points come from plain-SGD fits over 2.5B tokens. The checkpoint series in the same diagram lets us ask what changes when we apply the intervention earlier or later. In the experiment below, we train 124M nanoGPT on OpenWebText with SGD and Adam and compare four 8-1-1 branches against each optimizer’s constant-LR trunk.
 
 <figure class="checkpoint-decay research-interactive-figure" id="checkpoint-decay" data-checkpoint-decay data-source="./assets/data/checkpoint-decay.json?v=20261126" data-adam-source="./assets/data/checkpoint-decay-adam.json?v=20261201" data-lang="en">
   <div class="checkpoint-decay__fallback"><img src="./assets/images/checkpoint-decay-static.svg" width="780" height="480" alt="SGD validation loss and learning rate for four 8-1-1 branches of a 124M nanoGPT trained on OpenWebText."></div>
@@ -655,7 +673,7 @@ The next panel uses the late Adam branch from this checkpoint experiment as its 
 ## How precisely can we locate the LLM fits?
 {: #why-does-the-memory-exponent-keep-landing-near-one}
 
-All four points in [Figure](#phase-explorer) come from unrestricted fits. The 300M value \\(q_{\mathcal K}=0.989\\), for example, is only 0.011 from one. How much does a nearby choice change the fit once the other parameters can adjust? For each of the three 124M datasets, we fix the memory exponent at a series of values, refit the other six parameters, and compare the post-fork 8-1-1 errors.
+Each point in [Figure](#phase-explorer) comes from a finite fitting window. The baseline 300M value \\(q_{\mathcal K}=0.989\\), for example, is only 0.011 from one. How much does a nearby choice change the fit once the other parameters can adjust? For each of the three baseline 124M datasets, we fix the memory exponent at a series of values, refit the other six parameters, and compare the post-fork 8-1-1 errors.
 
 <figure class="qk-profile research-interactive-figure" id="qk-profile-explorer" data-qk-profile data-lang="en" data-src="./assets/data/qk-profiles-124m.json?v=near-one-005">
   <div class="qk-profile__mount"></div>
@@ -680,7 +698,9 @@ The original three 124M fits each used multiple starts optimized with Huber loss
 
 The value \\(q_{\mathcal K}=1\\) marks the boundary between long and integrable memory. The fits place the effective memory exponent near that boundary. They leave open the true asymptotic LLM memory exponent and cannot uniquely identify the underlying data spectrum or target structure.
 
-The clustering could reflect shared properties of text or training dynamics. The finite observation window, tradeoffs among the fitted parameters, and the form of the surrogate could also contribute. Our single-seed runs, retrospective fits, and prediction-sensitivity checks leave these possibilities open. Distinguishing them will require longer training windows, multiple seeds, and experiments that introduce a controlled perturbation and track its response directly.
+Two examples show how much the exponent can vary at nearly the same quality of fit. On the 300M full-run cosine trajectory, the free fit gives \\(q_{\mathcal K}=0.452\\) with validation CE RMSE 0.000646. Fixing the exponent at one and refitting raises RMSE only to 0.000662. The selected free-fit candidate reached the function-evaluation limit. This trajectory accommodates markedly different exponents.
+
+The earliest Adam branch gives 0.999 with seven free parameters. On the same trajectory, fixing \\(A_0=0\\) and setting the upper bound of \\(A_1\\) to \\(10^5,10^6,10^7\\) yields \\(q_{\mathcal K}=2.557,0.990,0.887\\), respectively. Enable the fixed-\\(A_0=0\\) comparisons in [Figure](#phase-explorer) to inspect all 14 same-trajectory refits. “Other protocols” adds 30M corpus interventions and comparisons involving different fitting windows or amplitude bounds. For example, on the same larger-batch 300M WSD run, changing the noise-amplitude bounds moves the estimate from 20.473 to 0.300. The full view expands to show these coordinates.
 
 The optimizer also matters. In the hybrid Muon experiments, short-run calibration led us to use \\(\sum_t\eta_t^2\\) and \\(B/\eta^2\\). For plain SGD, the corresponding quantities are \\(\sum_t\eta_t\\) and \\(B/\eta\\). The Muon coordinates are an empirical finding for those runs. Deriving universal coordinates for other optimizers remains outside the scope of our SGD theory.
 
@@ -841,7 +861,7 @@ For the 144M model in [Figure](#learning-rate-scaling-exponents), cosine decay r
 
 The same 300M fit produced two results we can check separately. Feeding it the WSD schedule gave a loss prediction we could compare point by point with the new trajectory. Placing its two fitted exponents on the random-feature phase diagram gave us a position we could compare with other training runs. These are the training responses on which the simple model and the language model align.
 
-The simple model explains why \\(q_{\mathcal K}=1\\) is a special boundary. Four language models, each trained and fitted separately, landed near it. Why do these runs keep coming back to this boundary? A longer observation window or a direct measurement of the response to a controlled perturbation would provide an independent check.
+The simple model explains why \\(q_{\mathcal K}=1\\) is a special boundary. Baseline and checkpoint fits cluster around it across corpora, peak learning rates, and stages of training. The Muon and full-run cosine results, and the sensitivity to amplitude bounds, show where that observation can change. Introducing a controlled perturbation at different stages and tracking its effect on later loss would independently test what memory these fitted exponents capture.
 
 ## Paper, code, and further reading
 {: #further-reading}

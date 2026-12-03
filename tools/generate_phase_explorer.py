@@ -4,7 +4,7 @@ Run from the enclosing research repository with:
   ./.venv/bin/python output/sites/power-laws-standalone/tools/generate_phase_explorer.py
 Use --verify to check regeneration against the shipped JSON without replacing it.
 
-The paper map carries empirical coordinates from the four free 8-1-1 fits.
+The paper map carries empirical response coordinates from language-model fits.
 Its independently selectable example curves use an idealized Volterra calculation.
 """
 from __future__ import annotations
@@ -200,6 +200,24 @@ def fitted_coordinates():
                            qF=qf, qK=row['freefitq'],
                            source=row['free_fit_summary_source'],
                            sha256=row['free_fit_summary_sha256']))
+    for fit in points:
+        fit.update(group='baseline', optimizer='SGD', clock='sum_eta', peakLR=0.005,
+                   schedule='8-1-1', batchSize=16 if fit['id']=='owt300' else 4)
+        name = f"{fit['model']} · {fit['corpus']}"
+        fit['label'] = {'en': name, 'zh': name}
+        fit['note'] = {
+            'en': f"Plain SGD · peak LR 0.005 · batch {fit['batchSize']} · T = Ση. Seven parameters fitted to fixed-batch 8-1-1, then frozen for WSD.",
+            'zh': f"普通 SGD · 峰值 LR 0.005 · batch {fit['batchSize']} · T = Ση。在固定 batch 的 8-1-1 上自由拟合七参，冻结后预测 WSD。"
+        }
+    archive = json.loads((SITE / 'source/data/phase-fits/experiments.json').read_text())
+    points.extend(archive['fits'])
+    ids = [fit['id'] for fit in points]
+    assert len(set(ids)) == len(ids)
+    for fit in points:
+        assert all(math.isfinite(fit[key]) and fit[key] > 0 for key in ('qF','qK')),fit['id']
+        assert set(fit['label']) == set(fit['note']) == {'en','zh'}
+        if fit.get('sensitivity'):
+            assert fit['parentId'] in ids and fit['fixedA0'] == 0
     return points
 
 
@@ -227,35 +245,83 @@ def generate():
 
 
 def render_poster(data):
-    """Paper coordinates plus a numeric key that remains legible in print."""
+    """Draw the primary empirical fits on the broad axes of the interactive figure."""
     import base64
+    from html import escape
+
+    fits = [fit for fit in data['fits']
+            if not fit.get('sensitivity', False) and not fit.get('intervention', False)]
+    styles = {
+        'baseline': ('Baseline SGD', '#166a73', '<circle r="4"/>'),
+        'high-lr': ('High LR', '#a75b12', '<rect x="-4" y="-4" width="8" height="8"/>'),
+        'muon': ('Muon', '#8954a3', '<path d="M0 -5 5 0 0 5 -5 0Z"/>'),
+        'sgd-checkpoints': ('SGD checkpoints', '#2c5fa6', '<path d="M0 -5 5 4 -5 4Z"/>'),
+        'adam-checkpoints': ('Adam checkpoints', '#b13b55', '<path d="M-1.8 -5 h3.6 v3.2 H5 v3.6 H1.8 V5 h-3.6 V1.8 H-5 v-3.6 h3.2Z"/>'),
+        'batch': ('SGD batch sweep', '#5c5eab', '<path d="M0 -5 4.8 -1.5 3 4 -3 4 -4.8 -1.5Z"/>'),
+        'wsd': ('WSD fits', '#647b27', '<path d="M-5 -3 5 -3 0 5Z"/>'),
+        'cosine': ('Cosine fits', '#496c83', '<path d="M-4.7 0H4.7M-2.35 -4.07 2.35 4.07M2.35 -4.07 -2.35 4.07" fill="none" stroke="#496c83" stroke-width="2.1"/>'),
+    }
+    groups = [group for group in styles if any(fit.get('group', 'baseline') == group for fit in fits)]
     paper = SITE / 'dist/assets/images/phase-map-paper.svg'
     encoded = base64.b64encode(paper.read_bytes()).decode('ascii')
     parts = [
         '<svg xmlns="http://www.w3.org/2000/svg" width="780" height="376" viewBox="0 0 780 376" role="img" aria-labelledby="title desc">',
-        '<title id="title">LLM fits on the 3+3(+2) propagation map</title>',
-        '<desc id="desc">Four independent 8-1-1 fits cluster near the LM1/IM1 boundary. The highlighted 300M OpenWebText point is the fit used to predict WSD in Figure 1.</desc>',
-        '<style>text{font:16px Arial,sans-serif;fill:#243746}.heading{font-weight:bold}.quiet{fill:#586674}.selected{font-weight:bold;fill:#075f64}</style>',
+        '<title id="title">Training fits on the 3+3(+2) propagation map</title>',
+        '<desc id="desc">The scatterplot shows fitted forcing and memory exponents across training runs. The dashed line marks qK=1. A ring marks the 300M OpenWebText fit used in Figure 1.</desc>',
+        '<style>text{font:14px Arial,sans-serif;fill:#243746}.heading{font-size:17px;font-weight:bold}.tick{font-size:12px;fill:#546271}.grid{stroke:#dce3e7;stroke-width:0.8}.reference{stroke:#455c65;stroke-width:1.5;stroke-dasharray:6 4}</style>',
         '<rect width="780" height="376" fill="white"/>',
-        '<text x="20" y="32" class="heading">3+3(+2)</text>',
-        f'<svg x="5" y="45" width="400" height="{400*120.88/160.48:.6f}" viewBox="0 0 160.48 120.88"><image width="160.48" height="120.88" href="data:image/svg+xml;base64,{encoded}"/>'
+        '<text x="18" y="28" class="heading">3+3(+2)</text>',
+        '<text x="382" y="28" class="heading">LLM fits</text>',
+        '<text x="758" y="28" text-anchor="end">◎ Figure 1 fit</text>',
+        f'<svg x="6" y="41" width="348" height="{348*120.88/160.48:.6f}" viewBox="0 0 160.48 120.88"><image width="160.48" height="120.88" href="data:image/svg+xml;base64,{encoded}"/>'
     ]
-    for fit in reversed(data['fits']):
-        x, y = 18.056492+56.69363*fit['qF'], 92.10426-35.43351*fit['qK']
-        fill = '#075f64' if fit['model']=='300M' else '#526981'
-        parts.append(f'<circle cx="{x:.5f}" cy="{y:.5f}" r="1.05" fill="{fill}" stroke="white" stroke-width=".4"/>')
-    parts.extend(['</svg>', '<text x="420" y="60" class="heading">8-1-1 · SGD</text>',
-                  '<text x="620" y="111" class="quiet">qF</text><text x="703" y="111" class="quiet">qK</text>'])
-    for i, fit in enumerate(data['fits']):
-        yy = 151 + 44*i
-        css = 'selected' if i==0 else ''
-        label = f"{fit['model']} · {fit['corpus']}"
-        parts.extend([f'<text x="420" y="{yy}" class="{css}">{label}</text>',
-                      f'<text x="620" y="{yy}" class="{css}">{fit["qF"]:.3f}</text>',
-                      f'<text x="703" y="{yy}" class="{css}">{fit["qK"]:.3f}</text>'])
+
+    # Draw the opening fit last to keep its ring visible even for nearby coordinates.
+    ordered = sorted(fits, key=lambda fit: fit['id'] == 'owt300')
+    def marker(fit, x, y, scale):
+        _, color, glyph = styles[fit.get('group', 'baseline')]
+        label = fit.get('label', {}).get('en', fit['model'] + ' ' + fit['corpus'])
+        title = escape(f"{label}, qF={fit['qF']:.3f}, qK={fit['qK']:.3f}")
+        ring = '<circle r="7.3" fill="none" stroke="#17343b" stroke-width="1.5"/>' if fit['id'] == 'owt300' else ''
+        return (f'<g transform="translate({x:.5f} {y:.5f}) scale({scale})" fill="{color}" stroke="white" stroke-width=".85">'
+                f'<title>{title}</title>{ring}{glyph}</g>')
+
+    for fit in ordered:
+        if 0 <= fit['qF'] <= 2.05 and 0 < fit['qK'] <= 2:
+            parts.append(marker(fit, 18.056492+56.69363*fit['qF'], 92.10426-35.43351*fit['qK'], .23))
+    parts.append('</svg>')
+
+    left, right, top, bottom = 410, 750, 52, 269
+    x_min = min(0, math.floor(min(fit['qF'] for fit in fits)))
+    x_max = max(1, math.ceil(2 * max(fit['qF'] for fit in fits)) / 2)
+    y_min = min(0, math.floor(min(fit['qK'] for fit in fits)))
+    y_max = max(2, math.ceil(2 * max(fit['qK'] for fit in fits)) / 2)
+    def plot_x(q):
+        return left + (q-x_min)/(x_max-x_min)*(right-left)
+    def plot_y(q):
+        return bottom - (q-y_min)/(y_max-y_min)*(bottom-top)
+
+    for q in np.linspace(x_min, x_max, 5):
+        x = plot_x(q)
+        parts.extend([f'<path class="grid" d="M{x:g} {top}V{bottom}"/>',
+                      f'<text class="tick" x="{x:g}" y="{bottom+17}" text-anchor="middle">{q:g}</text>'])
+    for q in sorted(set(np.linspace(y_min, y_max, 5)) | {1.}):
+        y = plot_y(q)
+        line_class = 'reference' if q == 1 else 'grid'
+        parts.extend([f'<path class="{line_class}" d="M{left} {y:g}H{right}"/>',
+                      f'<text class="tick" x="{left-8}" y="{y+4:g}" text-anchor="end">{q:g}</text>'])
+    parts.extend([f'<text x="{right}" y="{bottom+36}" text-anchor="end">qF</text>',
+                  f'<text x="{left-17}" y="{top-6}" text-anchor="end">qK</text>'])
+    for fit in ordered:
+        parts.append(marker(fit, plot_x(fit['qF']), plot_y(fit['qK']), .95))
+
+    for i, group in enumerate(groups):
+        label, color, glyph = styles[group]
+        x, y = 23 + 190 * (i % 4), 332 + 25 * (i // 4)
+        parts.extend([f'<g transform="translate({x} {y})" fill="{color}">{glyph}</g>',
+                      f'<text x="{x+12}" y="{y+5}">{label}</text>'])
     parts.append('</svg>')
     POSTER.write_text('\n'.join(parts)+'\n')
-
 
 
 def compare_numeric(a,b,path='root'):
