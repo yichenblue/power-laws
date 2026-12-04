@@ -96,9 +96,9 @@ Starting with a single SGD update, we’ll trace how the random-feature model al
 ## What can we derive about one update in the simple model?
 {: #why-sgd-has-memory}
 
-Consider a disturbance to one minibatch update. Its size depends on the learning rate and batch size, both of which we control in LLM pretraining. Its influence on later loss depends on how the model learns after that update. In a model with fixed random linear features, Gaussian inputs, and squared loss, we can calculate that influence exactly.
+A random-feature model projects each input onto a fixed set of random directions and uses SGD to learn a linear combination of those features. An LLM also learns the features themselves, but minibatch SGD introduces sampling noise into the updates of both models, so we can derive how learning rate and batch size affect loss with the features held fixed and test those predictions on LLM training curves.
 
-Train the output weights by online SGD, using a fresh minibatch at each step. The labels may carry independent, mean-zero noise of variance \\(\sigma^2\\). Conditional on the features, the expected squared prediction error against the noiseless target, \\(R_t\\), obeys
+With Gaussian inputs and squared loss, we train the output weights by online SGD, using a fresh minibatch at each step. Conditional on the features, the expected squared prediction error against the noiseless target, \\(R_t\\), obeys
 
 $$
 R_t=F_t+\sum_{s<t}K_{t,s}\bigl(R_s+\sigma^2\bigr).
