@@ -25,8 +25,6 @@ reading_guide:
   title: On this page
   overview_label: Overview
   sections:
-    - title: "Where do large language models fall on the phase diagram?"
-      id: where-do-llms-land
     - title: "What can we derive about one update in the simple model?"
       id: why-sgd-has-memory
     - title: "Deriving the two coordinates"
@@ -80,10 +78,8 @@ Response laws derived from a simple model can predict the loss of a large langua
   <figcaption id="training-clock-setup"><strong>Fit on 8-1-1, test on WSD.</strong> We trained a 300M-parameter nanoGPT on OpenWebText with plain SGD. Gray shows the shared trajectory before the fork. From the same checkpoint, 8-1-1 lowered the learning rate in two steps, while warmup–stable–decay (WSD) lowered it gradually toward the end of training. We fitted seven parameters using only the dark orange 8-1-1 validation loss, then held them fixed and supplied the WSD schedule. The dashed blue prediction tracks the downturn in the measured WSD validation loss (solid blue) during annealing. Earlier animation stages compare lowering the learning rate at fixed batch size with increasing batch size at a fixed learning rate.</figcaption>
 </figure>
 
-## Where do large language models fall on the phase diagram?
+The two response exponents we used to predict WSD validation loss in [Figure](#training-clock-animation) also serve as the horizontal and vertical coordinates of the random-feature model’s \\(3+3(+2)\\) phase diagram. The 8-1-1 fit for this 300M run gives \\((q_{\mathcal F},q_{\mathcal K})=(0.291,0.989)\\). The ring in [Figure](#phase-explorer) marks that point alongside fits from other training settings.
 {: #where-do-llms-land}
-
-The random-feature model’s \\(3+3(+2)\\) phase diagram locates each run using two response exponents. The horizontal coordinate, \\(q_{\mathcal F}\\), describes how quickly the learnable part of the initial error decays. The vertical coordinate, \\(q_{\mathcal K}\\), describes how quickly the effect of one noise injection fades. For the 300M language model in [Figure](#training-clock-animation), the same 8-1-1 fit gives \\((q_{\mathcal F},q_{\mathcal K})=(0.291,0.989)\\). The ring in [Figure](#phase-explorer) marks this model’s location.
 
 <figure class="phase-explorer research-interactive-figure" id="phase-explorer" data-phase-explorer data-map-source="./assets/images/phase-map-paper.svg" data-source="./assets/data/phase-explorer.json?v=20261204-811-fits" data-lang="en">
   <div class="phase-explorer__fallback">

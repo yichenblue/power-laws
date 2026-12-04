@@ -28,8 +28,6 @@ reading_guide:
   title: 本文目录
   overview_label: 概览
   sections:
-    - title: "大语言模型落在相图的什么位置？"
-      id: where-do-llms-land
     - title: "在简化模型里，把一次更新的影响单独算出来"
       id: why-sgd-has-memory
     - title: "把两种响应变成相图上的坐标"
@@ -83,10 +81,8 @@ Yichen Wang · Fanghui Liu · Yudong Chen
   <figcaption id="training-clock-setup"><strong>在 8-1-1 上拟合，在 WSD 上检验。</strong>我们在 OpenWebText 上用普通 SGD 训练 300M nanoGPT。灰色是分支前的共同轨迹。从同一 checkpoint 出发，8-1-1 分两次降低学习率，warmup–stable–decay（WSD）在尾段逐渐降低学习率。我们只用深橙色的 8-1-1 验证 loss 拟合七个参数，再固定全部参数，输入 WSD 方案。蓝色虚线是预测，蓝色实线是实测的 WSD 验证 loss。预测曲线跟上了实测曲线在退火阶段的下弯。切换到前面的动画阶段，还可以比较固定 batch size 降低学习率与固定学习率增大 batch size 的两种实现。</figcaption>
 </figure>
 
-## 大语言模型落在相图的什么位置？
+用来预测[图](#training-clock-animation)中 WSD 验证 loss 的两个响应指数，也是随机特征模型 \\(3+3(+2)\\) 相图的横、纵坐标。这次 300M 训练的 8-1-1 拟合给出 \\((q_{\mathcal F},q_{\mathcal K})=(0.291,0.989)\\)。[图](#phase-explorer)用圆环标出这个点，图中的其他点来自不同训练设置下的拟合。
 {: #where-do-llms-land}
-
-随机特征模型的 \\(3+3(+2)\\) 相图用两个响应指数给训练过程定位。横轴 \\(q_{\mathcal F}\\) 描述可学习的初始误差消退多快，纵轴 \\(q_{\mathcal K}\\) 描述一次噪声注入的影响消退多快。对[图](#training-clock-animation)中的 300M 语言模型，我们从同一次 8-1-1 拟合得到 \\((q_{\mathcal F},q_{\mathcal K})=(0.291,0.989)\\)。[图](#phase-explorer)中的圆环就是这个模型的位置。
 
 <figure class="phase-explorer research-interactive-figure" id="phase-explorer" data-phase-explorer data-map-source="./assets/images/phase-map-paper.svg" data-source="./assets/data/phase-explorer.json?v=20261204-811-fits" data-lang="zh">
   <div class="phase-explorer__fallback">
