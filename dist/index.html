@@ -171,11 +171,18 @@
 
 <p>The entries of \(W\in\mathbb R^{d\times m}\) are drawn independently from \(\mathcal N(0,1/m)\). We hold \(W\) fixed during training and use SGD to update only the output weights \(a\in\mathbb R^m\). An LLM also learns the features themselves, but minibatch SGD introduces sampling noise into the updates of both models, so we can derive how learning rate and batch size affect loss with the features held fixed and test those predictions on LLM training curves.</p>
 
-<p>With Gaussian inputs and squared loss, we train the output weights by online SGD, using a fresh minibatch at each step. Conditional on the features, the expected squared prediction error against the noiseless target, \(R_t\), obeys</p>
+<p>Consider step \(s\) with just one training example \((x,y)\). For the squared loss \(\tfrac12(f_a(x)-y)^2\), SGD adjusts the output weights along \(\phi(x)\) in proportion to the residual \(y-f_{a_s}(x)\). Substituting the updated weights into the model tells us how much this step changes the prediction on another input \(x^{\prime}\):</p>
+
+\[f_{a_{s+1}}(x^{\prime})-f_{a_s}(x^{\prime})
+=\eta_s\bigl(y-f_{a_s}(x)\bigr)\,\langle\phi(x),\phi(x^{\prime})\rangle.\]
+
+<p>Suppose the model underpredicts \(y\). If the two feature vectors have a positive inner product, the prediction on \(x^{\prime}\) rises too. If they are orthogonal, that prediction stays the same. A minibatch update averages these changes over its examples. The next step starts from the updated weights, so which examples we draw at step \(s\) can still affect predictions many steps later.</p>
+
+<p>At step \(t\), how much of the initial prediction error remains, and how much does each past stochastic update contribute? Fix \(W\) and let \(R_t\) be the squared prediction error against the noiseless target, averaged over training randomness and an independent test input. For Gaussian inputs and online SGD with a fresh independent minibatch at each step, expanding the error by these two sources gives the exact recursion</p>
 
 \[R_t=F_t+\sum_{s&lt;t}K_{t,s}\bigl(R_s+\sigma^2\bigr).\]
 
-<p>The <strong>forcing</strong> \(F_t\) is the part of the initial error that reaches step \(t\) without feedback. The <strong>memory kernel</strong> \(K_{t,s}\) tells us how much an injection at step \(s\) contributes to loss at step \(t\). The source contains \(R_s+\sigma^2\), so even with clean labels, sampling examples while prediction errors remain can affect later updates.</p>
+<p>The forcing term \(F_t\) is the contribution of the initial error propagated to step \(t\). The sum, or memory, collects the contributions from past updates. In the single update above, the residual uses the observed label. Its mean square at step \(s\) is \(R_s+\sigma^2\), where \(\sigma^2\) is the label-noise variance. Multiplying by the weight \(K_{t,s}\) gives that step’s contribution to expected error at step \(t\). Even with clean labels, different examples can yield different updates while prediction error remains.</p>
 
 <p>For learning rate \(\eta_t\) and batch size \(B_t\), the covariance of the update noise is \(\eta_t^2\Sigma(\theta_t)/B_t\), with \(\Sigma(\theta_t)\) the single-example gradient covariance. We can therefore vary the injection strength experimentally. An LLM gives us validation cross-entropy, in which the two contributions are observed together. To distinguish them, we first need to know what shapes the simple model predicts for each.</p>
 
