@@ -114,11 +114,9 @@
 .phase-explorer [data-group="baseline"] {--fit-color:#166a73;}
 .phase-explorer [data-group="high-lr"] {--fit-color:#a75b12;}
 .phase-explorer [data-group="sgd-checkpoints"] {--fit-color:#2c5fa6;}
-.phase-explorer [data-group="wsd"] {--fit-color:#647b27;}
 [data-theme="dark"] .phase-explorer [data-group="baseline"] {--fit-color:#76cdc9;}
 [data-theme="dark"] .phase-explorer [data-group="high-lr"] {--fit-color:#f4ac69;}
 [data-theme="dark"] .phase-explorer [data-group="sgd-checkpoints"] {--fit-color:#92baff;}
-[data-theme="dark"] .phase-explorer [data-group="wsd"] {--fit-color:#b3ce79;}
 .phase-fit-dot {fill:var(--fit-color);stroke:var(--research-paper);stroke-width:.85;}
 .phase-fit-ring {fill:none;stroke:transparent;stroke-width:1.5;pointer-events:none;}
 .phase-fit-choice[aria-pressed="true"] .phase-fit-ring,.phase-fit-choice:focus-visible .phase-fit-ring,

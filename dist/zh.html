@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="./assets/css/training-clock.css?v=20261202-layout">
   <link rel="stylesheet" href="./assets/css/single-injection.css?v=20261202-eight-directions">
   <link rel="stylesheet" href="./assets/css/spectral-response.css?v=20261202-response-strip-removed">
-  <link rel="stylesheet" href="./assets/css/phase-explorer.css?v=20261204-sgd-zero">
+  <link rel="stylesheet" href="./assets/css/phase-explorer.css?v=20261204-811-fits">
   <link rel="stylesheet" href="./assets/css/interactive-figures.css?v=20261202-response-strip-removed">
   <link rel="stylesheet" href="./assets/css/curvature-landscape.css?v=20261202-figure-layout">
   <link rel="stylesheet" href="./assets/css/rapid-target.css?v=20261202-single-updates">
@@ -51,7 +51,7 @@
   <script src="./assets/js/training-clock.js?v=20261203-wsd-opening" defer></script>
   <script src="./assets/js/single-injection.js?v=20261202-eight-directions" defer></script>
   <script src="./assets/js/spectral-response.js?v=20261202-figure-numbers" defer></script>
-  <script src="./assets/js/phase-explorer.js?v=20261204-sgd-zero" defer></script>
+  <script src="./assets/js/phase-explorer.js?v=20261204-811-fits" defer></script>
   <script src="./assets/js/curvature-landscape.js?v=20261202-figure-layout" defer></script>
   <script src="./assets/vendor/mathjax/es5/tex-mml-chtml.js" defer></script>
 </head>
@@ -158,15 +158,15 @@
 
 <p>刚刚画出蓝色虚线的七个参数中，有两个也是简化模型相图的坐标。横轴 \(q_{\mathcal F}\) 衡量可学习的初始误差消退多快，纵轴 \(q_{\mathcal K}\) 衡量一次噪声注入的影响消退多快。那条 300M 训练轨迹给出 \((q_{\mathcal F},q_{\mathcal K})=(0.291,0.989)\)。<a href="#phase-explorer" data-figure-ref>图2</a>把这组数标在论文的 \(3+3(+2)\) 相图上。</p>
 
-<figure class="phase-explorer research-interactive-figure" id="phase-explorer" data-phase-explorer="" data-map-source="./assets/images/phase-map-paper.svg" data-source="./assets/data/phase-explorer.json?v=20261204-sgd-zero" data-lang="zh">
+<figure class="phase-explorer research-interactive-figure" id="phase-explorer" data-phase-explorer="" data-map-source="./assets/images/phase-map-paper.svg" data-source="./assets/data/phase-explorer.json?v=20261204-811-fits" data-lang="zh">
   <div class="phase-explorer__fallback">
-    <img src="./assets/images/phase-explorer-static.svg?v=20261204-sgd-zero" width="780" height="376" alt="完整传播相图和语言模型的拟合点；纵轴从 0 到 2，横线标出 qK=1。" loading="lazy" />
+    <img src="./assets/images/phase-explorer-static.svg?v=20261204-811-fits" width="780" height="376" alt="完整传播相图和语言模型的拟合点；纵轴从 0 到 2，横线标出 qK=1。" loading="lazy" />
   </div>
   <div class="phase-explorer__interactive" hidden=""></div>
   <figcaption><strong data-figure-number>图2.</strong> <strong>不同训练设置下的响应指数。</strong>圆环标出<a href="#training-clock-animation" data-figure-ref>图1</a>用来预测 WSD 的 300M 拟合。先看全部点与横线之间的距离，再放大到 1 附近。点选拟合点可查看两个指数，悬停可查看训练时钟和拟合设置。</figcaption>
 </figure>
 
-<p>这个点落在长期记忆区 LM₁ 一侧，紧贴它与可积记忆区 IM₁ 的分界线 \(q_{\mathcal K}=1\)。这条线之所以重要，是因为在简化模型中，如果过去的每一步都注入同等强度的噪声，留到今天的总权重在线上方趋向有限值，在线下方仍会增长。图中 15 个普通 SGD 拟合的 \(q_{\mathcal K}\) 从 0.869 到 1.030（取三位小数）。位置来自训练记录，边界的含义来自理论。</p>
+<p>这个点落在长期记忆区 LM₁ 一侧，紧贴它与可积记忆区 IM₁ 的分界线 \(q_{\mathcal K}=1\)。这条线之所以重要，是因为在简化模型中，如果过去的每一步都注入同等强度的噪声，留到今天的总权重在线上方趋向有限值，在线下方仍会增长。图中 10 个普通 SGD 拟合的 \(q_{\mathcal K}\) 从 0.922 到 1.030（取三位小数）。位置来自训练记录，边界的含义来自理论。</p>
 
 <p>我们怎么知道该用这两个坐标？要回答这个问题，得回到简化模型，看一次随机更新究竟在 loss 里留下了什么。</p>
 
@@ -589,10 +589,10 @@ aT^{-q_{\mathcal K}}\!\left[1+q_{\mathcal K}\displaystyle\int_1^T u^{-\vartheta}
 
 <h2 id="why-does-the-memory-exponent-keep-landing-near-one">换语料、学习率和 checkpoint，相图上的位置还稳吗？</h2>
 
-<p>跨方案预测检验了一次 300M 拟合。换一组训练记录重新估计，还会回到相图的同一带吗？<a href="#phase-explorer" data-figure-ref>图2</a>中的 15 个普通 SGD 拟合涵盖三种语料、两种模型规模、多个峰值学习率和四个分叉点，记忆指数的中位数为 0.960。把峰值学习率提高到 0.1，124M 和 300M 两个点的 \(q_{\mathcal K}\) 分别为 0.948 和 0.960。不同拟合采用的训练窗口有所差异，一些分支共用了训练前缀。</p>
+<p>跨方案预测检验了一次 300M 拟合。换一组训练记录重新估计，还会回到相图的同一带吗？<a href="#phase-explorer" data-figure-ref>图2</a>中的 10 个普通 SGD 拟合涵盖三种语料、两种模型规模、两种峰值学习率和四个分叉点，记忆指数的中位数为 0.962。把峰值学习率提高到 0.1，124M 和 300M 两个点的 \(q_{\mathcal K}\) 分别为 0.948 和 0.960。不同拟合采用的训练窗口有所差异，一些分支共用了训练前缀。</p>
 
 <details>
-  <summary>15 个 SGD 拟合的实验设置与四个基准点的坐标</summary>
+  <summary>10 个 SGD 拟合的实验设置与四个基准点的坐标</summary>
 
   <table>
     <thead>
@@ -613,10 +613,6 @@ aT^{-q_{\mathcal K}}\!\left[1+q_{\mathcal K}\displaystyle\int_1^T u^{-\vartheta}
       <tr>
         <td>124M SGD，四个分叉点由早到晚，固定 \(A_0=0\)</td>
         <td>0.962、1.030、0.963、0.922</td>
-      </tr>
-      <tr>
-        <td>124M SGD，直接拟合五条 WSD（峰值 LR 0.0025–0.1）</td>
-        <td>0.869–0.972</td>
       </tr>
     </tbody>
   </table>

@@ -88,15 +88,15 @@ Yichen Wang · Fanghui Liu · Yudong Chen
 
 刚刚画出蓝色虚线的七个参数中，有两个也是简化模型相图的坐标。横轴 \\(q_{\mathcal F}\\) 衡量可学习的初始误差消退多快，纵轴 \\(q_{\mathcal K}\\) 衡量一次噪声注入的影响消退多快。那条 300M 训练轨迹给出 \\((q_{\mathcal F},q_{\mathcal K})=(0.291,0.989)\\)。[图](#phase-explorer)把这组数标在论文的 \\(3+3(+2)\\) 相图上。
 
-<figure class="phase-explorer research-interactive-figure" id="phase-explorer" data-phase-explorer data-map-source="./assets/images/phase-map-paper.svg" data-source="./assets/data/phase-explorer.json?v=20261204-sgd-zero" data-lang="zh">
+<figure class="phase-explorer research-interactive-figure" id="phase-explorer" data-phase-explorer data-map-source="./assets/images/phase-map-paper.svg" data-source="./assets/data/phase-explorer.json?v=20261204-811-fits" data-lang="zh">
   <div class="phase-explorer__fallback">
-    <img src="./assets/images/phase-explorer-static.svg?v=20261204-sgd-zero" width="780" height="376" alt="完整传播相图和语言模型的拟合点；纵轴从 0 到 2，横线标出 qK=1。" loading="lazy">
+    <img src="./assets/images/phase-explorer-static.svg?v=20261204-811-fits" width="780" height="376" alt="完整传播相图和语言模型的拟合点；纵轴从 0 到 2，横线标出 qK=1。" loading="lazy">
   </div>
   <div class="phase-explorer__interactive" hidden></div>
   <figcaption><strong>不同训练设置下的响应指数。</strong>圆环标出<a href="#training-clock-animation">图</a>用来预测 WSD 的 300M 拟合。先看全部点与横线之间的距离，再放大到 1 附近。点选拟合点可查看两个指数，悬停可查看训练时钟和拟合设置。</figcaption>
 </figure>
 
-这个点落在长期记忆区 LM₁ 一侧，紧贴它与可积记忆区 IM₁ 的分界线 \\(q_{\mathcal K}=1\\)。这条线之所以重要，是因为在简化模型中，如果过去的每一步都注入同等强度的噪声，留到今天的总权重在线上方趋向有限值，在线下方仍会增长。图中 15 个普通 SGD 拟合的 \\(q_{\mathcal K}\\) 从 0.869 到 1.030（取三位小数）。位置来自训练记录，边界的含义来自理论。
+这个点落在长期记忆区 LM₁ 一侧，紧贴它与可积记忆区 IM₁ 的分界线 \\(q_{\mathcal K}=1\\)。这条线之所以重要，是因为在简化模型中，如果过去的每一步都注入同等强度的噪声，留到今天的总权重在线上方趋向有限值，在线下方仍会增长。图中 10 个普通 SGD 拟合的 \\(q_{\mathcal K}\\) 从 0.922 到 1.030（取三位小数）。位置来自训练记录，边界的含义来自理论。
 
 我们怎么知道该用这两个坐标？要回答这个问题，得回到简化模型，看一次随机更新究竟在 loss 里留下了什么。
 
@@ -603,17 +603,16 @@ $$
 ## 换语料、学习率和 checkpoint，相图上的位置还稳吗？
 {: #why-does-the-memory-exponent-keep-landing-near-one}
 
-跨方案预测检验了一次 300M 拟合。换一组训练记录重新估计，还会回到相图的同一带吗？[图](#phase-explorer)中的 15 个普通 SGD 拟合涵盖三种语料、两种模型规模、多个峰值学习率和四个分叉点，记忆指数的中位数为 0.960。把峰值学习率提高到 0.1，124M 和 300M 两个点的 \\(q_{\mathcal K}\\) 分别为 0.948 和 0.960。不同拟合采用的训练窗口有所差异，一些分支共用了训练前缀。
+跨方案预测检验了一次 300M 拟合。换一组训练记录重新估计，还会回到相图的同一带吗？[图](#phase-explorer)中的 10 个普通 SGD 拟合涵盖三种语料、两种模型规模、两种峰值学习率和四个分叉点，记忆指数的中位数为 0.962。把峰值学习率提高到 0.1，124M 和 300M 两个点的 \\(q_{\mathcal K}\\) 分别为 0.948 和 0.960。不同拟合采用的训练窗口有所差异，一些分支共用了训练前缀。
 
 <details markdown="1">
-<summary>15 个 SGD 拟合的实验设置与四个基准点的坐标</summary>
+<summary>10 个 SGD 拟合的实验设置与四个基准点的坐标</summary>
 
 | 拟合设置 | \\(q_{\mathcal K}\\) |
 |---|---|
 | 四组基准 SGD（124M / 300M） | 0.952–1.017 |
 | 8-1-1，峰值 LR 提到 0.1（124M / 300M） | 0.948、0.960 |
 | 124M SGD，四个分叉点由早到晚，固定 \\(A_0=0\\) | 0.962、1.030、0.963、0.922 |
-| 124M SGD，直接拟合五条 WSD（峰值 LR 0.0025–0.1） | 0.869–0.972 |
 
 对四条 SGD checkpoint 分支，我们取 \\(T=\sum_t\eta_t\\) 为内在时间，将噪声源的恒定幅度固定为 \\(A_0=0\\)，在相同的 \\(A_1\le 10^5\\) 约束下分别拟合其余六个参数。下表列出四个基准拟合的两维坐标。
 

@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="./assets/css/training-clock.css?v=20261202-layout">
   <link rel="stylesheet" href="./assets/css/single-injection.css?v=20261202-eight-directions">
   <link rel="stylesheet" href="./assets/css/spectral-response.css?v=20261202-response-strip-removed">
-  <link rel="stylesheet" href="./assets/css/phase-explorer.css?v=20261204-sgd-zero">
+  <link rel="stylesheet" href="./assets/css/phase-explorer.css?v=20261204-811-fits">
   <link rel="stylesheet" href="./assets/css/interactive-figures.css?v=20261202-response-strip-removed">
   <link rel="stylesheet" href="./assets/css/curvature-landscape.css?v=20261202-figure-layout">
   <link rel="stylesheet" href="./assets/css/rapid-target.css?v=20261202-single-updates">
@@ -51,7 +51,7 @@
   <script src="./assets/js/training-clock.js?v=20261203-wsd-opening" defer></script>
   <script src="./assets/js/single-injection.js?v=20261202-eight-directions" defer></script>
   <script src="./assets/js/spectral-response.js?v=20261202-figure-numbers" defer></script>
-  <script src="./assets/js/phase-explorer.js?v=20261204-sgd-zero" defer></script>
+  <script src="./assets/js/phase-explorer.js?v=20261204-811-fits" defer></script>
   <script src="./assets/js/curvature-landscape.js?v=20261202-figure-layout" defer></script>
   <script src="./assets/vendor/mathjax/es5/tex-mml-chtml.js" defer></script>
 </head>
@@ -158,15 +158,15 @@
 
 <p>The 300M fit gave \((q_{\mathcal F},q_{\mathcal K})=(0.291,0.989)\). In the simple model, the first exponent measures how quickly the learnable part of the initial error fades. The second measures how long noise from one update continues to affect loss. The paper derives a \(3+3(+2)\) phase diagram for these responses. The highlighted point places the run just inside the long-memory regime LM₁, close to its boundary with IM₁ at \(q_{\mathcal K}=1\).</p>
 
-<figure class="phase-explorer research-interactive-figure" id="phase-explorer" data-phase-explorer="" data-map-source="./assets/images/phase-map-paper.svg" data-source="./assets/data/phase-explorer.json?v=20261204-sgd-zero" data-lang="en">
+<figure class="phase-explorer research-interactive-figure" id="phase-explorer" data-phase-explorer="" data-map-source="./assets/images/phase-map-paper.svg" data-source="./assets/data/phase-explorer.json?v=20261204-811-fits" data-lang="en">
   <div class="phase-explorer__fallback">
-    <img src="./assets/images/phase-explorer-static.svg?v=20261204-sgd-zero" width="780" height="376" alt="Full propagation map and language-model fits, with qK from 0 to 2 and a horizontal reference at one." loading="lazy" />
+    <img src="./assets/images/phase-explorer-static.svg?v=20261204-811-fits" width="780" height="376" alt="Full propagation map and language-model fits, with qK from 0 to 2 and a horizontal reference at one." loading="lazy" />
   </div>
   <div class="phase-explorer__interactive" hidden=""></div>
   <figcaption><strong data-figure-number>Figure 2.</strong> <strong>Where language-model fits fall on the theoretical phase diagram.</strong> The ring marks the fit behind the WSD prediction in <a href="#training-clock-animation" data-figure-ref>Figure 1</a>. Each point is estimated from a training trajectory. Select a point to see its two exponents. Hover over it for the training clock and fitting protocol.</figcaption>
 </figure>
 
-<p>Above the line at one, the combined surviving weight of equally strong noise injections stays bounded. Below it the weight keeps accumulating. For all 15 SGD fits, \(q_{\mathcal K}\) ranges from 0.869 to 1.030 (rounded). To see where those coordinates come from, follow a single noisy update in the model we can solve.</p>
+<p>Above the line at one, the combined surviving weight of equally strong noise injections stays bounded. Below it the weight keeps accumulating. For all 10 SGD fits, \(q_{\mathcal K}\) ranges from 0.922 to 1.030 (rounded). To see where those coordinates come from, follow a single noisy update in the model we can solve.</p>
 
 <h2 id="why-sgd-has-memory">What can we measure in both models?</h2>
 
@@ -585,10 +585,10 @@ aT^{-q_{\mathcal K}}\!\left[1+q_{\mathcal K}\displaystyle\int_1^T u^{-\vartheta}
 
 <h2 id="why-does-the-memory-exponent-keep-landing-near-one">How stable is the LLM’s position on the map?</h2>
 
-<p>If the 300M point reflects a recurring training response, where do other runs land? The 15 SGD fits in <a href="#phase-explorer" data-figure-ref>Figure 2</a> span three corpora, two model sizes, several peak learning rates, and four checkpoint positions. Their median memory exponent is 0.960. Raising the peak learning rate to 0.1 gives \(q_{\mathcal K}=0.948\) at 124M and \(0.960\) at 300M. The fitting windows vary, and some branches share a training prefix.</p>
+<p>If the 300M point reflects a recurring training response, where do other runs land? The 10 SGD fits in <a href="#phase-explorer" data-figure-ref>Figure 2</a> span three corpora, two model sizes, two peak learning rates, and four checkpoint positions. Their median memory exponent is 0.962. Raising the peak learning rate to 0.1 gives \(q_{\mathcal K}=0.948\) at 124M and \(0.960\) at 300M. The fitting windows vary, and some branches share a training prefix.</p>
 
 <details>
-  <summary>The 15 SGD fits and the four baseline coordinates</summary>
+  <summary>The 10 SGD fits and the four baseline coordinates</summary>
 
   <table>
     <thead>
@@ -609,10 +609,6 @@ aT^{-q_{\mathcal K}}\!\left[1+q_{\mathcal K}\displaystyle\int_1^T u^{-\vartheta}
       <tr>
         <td>124M SGD, four checkpoints from earliest to latest, \(A_0=0\)</td>
         <td>0.962, 1.030, 0.963, 0.922</td>
-      </tr>
-      <tr>
-        <td>124M SGD, fits to five WSD runs (peak LR 0.0025–0.1)</td>
-        <td>0.869–0.972</td>
       </tr>
     </tbody>
   </table>

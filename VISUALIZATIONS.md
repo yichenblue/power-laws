@@ -448,10 +448,10 @@ and print fallback. Reproduce data from the enclosing research repository:
 
 ## Phase explorer
 
-The empirical view shows 15 finite-window SGD fits from natural-text LLM runs.
+The empirical view shows 10 finite-window SGD fits from natural-text LLM runs.
 The four baseline fits include the 300M OpenWebText run used to predict WSD in
-Figure 1. The other points cover two large-learning-rate runs, four checkpoint
-branches with the constant noise amplitude fixed at A0=0, and five WSD runs.
+Figure 1. The other points cover two large-learning-rate runs and four checkpoint
+branches with the constant noise amplitude fixed at A0=0.
 Their coordinates and fitting protocols are recorded in
 `source/data/phase-fits/experiments.json` and the four baseline sources read
 by `tools/generate_phase_explorer.py`.

@@ -16,11 +16,6 @@
 <g transform="translate(47.31960 55.60806) scale(0.23)" fill="#2c5fa6" stroke="white" stroke-width=".85"><title>SGD · fork 1.3B, qF=0.516, qK=1.030</title><path d="M0 -5 5 4 -5 4Z"/></g>
 <g transform="translate(42.00280 57.99036) scale(0.23)" fill="#2c5fa6" stroke="white" stroke-width=".85"><title>SGD · fork 2.6B, qF=0.422, qK=0.963</title><path d="M0 -5 5 4 -5 4Z"/></g>
 <g transform="translate(37.39260 59.44984) scale(0.23)" fill="#2c5fa6" stroke="white" stroke-width=".85"><title>SGD · fork 5.2B, qF=0.341, qK=0.922</title><path d="M0 -5 5 4 -5 4Z"/></g>
-<g transform="translate(39.15651 58.86024) scale(0.23)" fill="#647b27" stroke="white" stroke-width=".85"><title>124M · WSD · LR 0.0025, qF=0.372, qK=0.938</title><path d="M-5 -3 5 -3 0 5Z"/></g>
-<g transform="translate(39.01508 58.36075) scale(0.23)" fill="#647b27" stroke="white" stroke-width=".85"><title>124M · WSD · LR 0.005, qF=0.370, qK=0.952</title><path d="M-5 -3 5 -3 0 5Z"/></g>
-<g transform="translate(38.15341 57.67338) scale(0.23)" fill="#647b27" stroke="white" stroke-width=".85"><title>124M · WSD · LR 0.01, qF=0.354, qK=0.972</title><path d="M-5 -3 5 -3 0 5Z"/></g>
-<g transform="translate(37.64692 60.65046) scale(0.23)" fill="#647b27" stroke="white" stroke-width=".85"><title>124M · WSD · LR 0.02, qF=0.346, qK=0.888</title><path d="M-5 -3 5 -3 0 5Z"/></g>
-<g transform="translate(37.98666 61.29655) scale(0.23)" fill="#647b27" stroke="white" stroke-width=".85"><title>124M · WSD · LR 0.1, qF=0.352, qK=0.869</title><path d="M-5 -3 5 -3 0 5Z"/></g>
 <g transform="translate(34.54984 57.05890) scale(0.23)" fill="#166a73" stroke="white" stroke-width=".85"><title>300M · OpenWebText, qF=0.291, qK=0.989</title><circle r="7.3" fill="none" stroke="#17343b" stroke-width="1.5"/><circle r="4"/></g>
 </svg>
 <path class="grid" d="M410 52V269"/>
@@ -54,11 +49,6 @@
 <g transform="translate(585.49515 157.24598) scale(0.95)" fill="#2c5fa6" stroke="white" stroke-width=".85"><title>SGD · fork 1.3B, qF=0.516, qK=1.030</title><path d="M0 -5 5 4 -5 4Z"/></g>
 <g transform="translate(553.60954 164.54074) scale(0.95)" fill="#2c5fa6" stroke="white" stroke-width=".85"><title>SGD · fork 2.6B, qF=0.422, qK=0.963</title><path d="M0 -5 5 4 -5 4Z"/></g>
 <g transform="translate(525.96150 169.00979) scale(0.95)" fill="#2c5fa6" stroke="white" stroke-width=".85"><title>SGD · fork 5.2B, qF=0.341, qK=0.922</title><path d="M0 -5 5 4 -5 4Z"/></g>
-<g transform="translate(536.53989 167.20439) scale(0.95)" fill="#647b27" stroke="white" stroke-width=".85"><title>124M · WSD · LR 0.0025, qF=0.372, qK=0.938</title><path d="M-5 -3 5 -3 0 5Z"/></g>
-<g transform="translate(535.69172 165.67491) scale(0.95)" fill="#647b27" stroke="white" stroke-width=".85"><title>124M · WSD · LR 0.005, qF=0.370, qK=0.952</title><path d="M-5 -3 5 -3 0 5Z"/></g>
-<g transform="translate(530.52415 163.57012) scale(0.95)" fill="#647b27" stroke="white" stroke-width=".85"><title>124M · WSD · LR 0.01, qF=0.354, qK=0.972</title><path d="M-5 -3 5 -3 0 5Z"/></g>
-<g transform="translate(527.48667 172.68617) scale(0.95)" fill="#647b27" stroke="white" stroke-width=".85"><title>124M · WSD · LR 0.02, qF=0.346, qK=0.888</title><path d="M-5 -3 5 -3 0 5Z"/></g>
-<g transform="translate(529.52413 174.66454) scale(0.95)" fill="#647b27" stroke="white" stroke-width=".85"><title>124M · WSD · LR 0.1, qF=0.352, qK=0.869</title><path d="M-5 -3 5 -3 0 5Z"/></g>
 <g transform="translate(508.91303 161.68854) scale(0.95)" fill="#166a73" stroke="white" stroke-width=".85"><title>300M · OpenWebText, qF=0.291, qK=0.989</title><circle r="7.3" fill="none" stroke="#17343b" stroke-width="1.5"/><circle r="4"/></g>
 <g transform="translate(23 332)" fill="#166a73"><circle r="4"/></g>
 <text x="35" y="337">Baseline SGD</text>
@@ -66,6 +56,4 @@
 <text x="225" y="337">High LR</text>
 <g transform="translate(403 332)" fill="#2c5fa6"><path d="M0 -5 5 4 -5 4Z"/></g>
 <text x="415" y="337">SGD checkpoints (A₀=0)</text>
-<g transform="translate(593 332)" fill="#647b27"><path d="M-5 -3 5 -3 0 5Z"/></g>
-<text x="605" y="337">WSD fits</text>
 </svg>

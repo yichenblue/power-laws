@@ -40,12 +40,11 @@
     baseline:{en:'Baseline SGD',zh:'基准 SGD',glyph:'circle'},
     'high-lr':{en:'High-LR SGD',zh:'大 LR SGD',glyph:'square'},
     'sgd-checkpoints':{en:'SGD checkpoints (A₀=0)',zh:'SGD 多 checkpoint（A₀=0）',glyph:'up'},
-    wsd:{en:'WSD',zh:'WSD',glyph:'down'}
   };
   const FIT_GLYPHS={
     circle:'M-4.3,0a4.3,4.3 0 1,0 8.6,0a4.3,4.3 0 1,0 -8.6,0',
     square:'M-3.7,-3.7h7.4v7.4h-7.4z',
-    up:'M0,-4.8 4.8,3.8 -4.8,3.8z', down:'M0,4.8 4.8,-3.8 -4.8,-3.8z',
+    up:'M0,-4.8 4.8,3.8 -4.8,3.8z',
   };
   const superscript = n => String(n).replace(/[0-9-]/g, c => ({'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'})[c]);
   const power = n => n === 0 ? '1' : `10${superscript(n)}`;

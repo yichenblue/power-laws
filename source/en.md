@@ -85,15 +85,15 @@ That test worked on a 300M-parameter language model trained on OpenWebText. We f
 
 The 300M fit gave \\((q_{\mathcal F},q_{\mathcal K})=(0.291,0.989)\\). In the simple model, the first exponent measures how quickly the learnable part of the initial error fades. The second measures how long noise from one update continues to affect loss. The paper derives a \\(3+3(+2)\\) phase diagram for these responses. The highlighted point places the run just inside the long-memory regime LM₁, close to its boundary with IM₁ at \\(q_{\mathcal K}=1\\).
 
-<figure class="phase-explorer research-interactive-figure" id="phase-explorer" data-phase-explorer data-map-source="./assets/images/phase-map-paper.svg" data-source="./assets/data/phase-explorer.json?v=20261204-sgd-zero" data-lang="en">
+<figure class="phase-explorer research-interactive-figure" id="phase-explorer" data-phase-explorer data-map-source="./assets/images/phase-map-paper.svg" data-source="./assets/data/phase-explorer.json?v=20261204-811-fits" data-lang="en">
   <div class="phase-explorer__fallback">
-    <img src="./assets/images/phase-explorer-static.svg?v=20261204-sgd-zero" width="780" height="376" alt="Full propagation map and language-model fits, with qK from 0 to 2 and a horizontal reference at one." loading="lazy">
+    <img src="./assets/images/phase-explorer-static.svg?v=20261204-811-fits" width="780" height="376" alt="Full propagation map and language-model fits, with qK from 0 to 2 and a horizontal reference at one." loading="lazy">
   </div>
   <div class="phase-explorer__interactive" hidden></div>
   <figcaption><strong>Where language-model fits fall on the theoretical phase diagram.</strong> The ring marks the fit behind the WSD prediction in <a href="#training-clock-animation">Figure</a>. Each point is estimated from a training trajectory. Select a point to see its two exponents. Hover over it for the training clock and fitting protocol.</figcaption>
 </figure>
 
-Above the line at one, the combined surviving weight of equally strong noise injections stays bounded. Below it the weight keeps accumulating. For all 15 SGD fits, \\(q_{\mathcal K}\\) ranges from 0.869 to 1.030 (rounded). To see where those coordinates come from, follow a single noisy update in the model we can solve.
+Above the line at one, the combined surviving weight of equally strong noise injections stays bounded. Below it the weight keeps accumulating. For all 10 SGD fits, \\(q_{\mathcal K}\\) ranges from 0.922 to 1.030 (rounded). To see where those coordinates come from, follow a single noisy update in the model we can solve.
 
 ## What can we measure in both models?
 {: #why-sgd-has-memory}
@@ -596,17 +596,16 @@ With all seven fitted parameters frozen, we replaced the 8-1-1 input \\(r(T)\\) 
 ## How stable is the LLM’s position on the map?
 {: #why-does-the-memory-exponent-keep-landing-near-one}
 
-If the 300M point reflects a recurring training response, where do other runs land? The 15 SGD fits in [Figure](#phase-explorer) span three corpora, two model sizes, several peak learning rates, and four checkpoint positions. Their median memory exponent is 0.960. Raising the peak learning rate to 0.1 gives \\(q_{\mathcal K}=0.948\\) at 124M and \\(0.960\\) at 300M. The fitting windows vary, and some branches share a training prefix.
+If the 300M point reflects a recurring training response, where do other runs land? The 10 SGD fits in [Figure](#phase-explorer) span three corpora, two model sizes, two peak learning rates, and four checkpoint positions. Their median memory exponent is 0.962. Raising the peak learning rate to 0.1 gives \\(q_{\mathcal K}=0.948\\) at 124M and \\(0.960\\) at 300M. The fitting windows vary, and some branches share a training prefix.
 
 <details markdown="1">
-<summary>The 15 SGD fits and the four baseline coordinates</summary>
+<summary>The 10 SGD fits and the four baseline coordinates</summary>
 
 | Fit setting | \\(q_{\mathcal K}\\) |
 |---|---|
 | Four baseline SGD runs (124M / 300M) | 0.952–1.017 |
 | 8-1-1 at peak LR 0.1 (124M / 300M) | 0.948, 0.960 |
 | 124M SGD, four checkpoints from earliest to latest, \\(A_0=0\\) | 0.962, 1.030, 0.963, 0.922 |
-| 124M SGD, fits to five WSD runs (peak LR 0.0025–0.1) | 0.869–0.972 |
 
 The two peak-LR 0.1 fits come from the paper’s cross-schedule experiments. For the four SGD checkpoint branches, we use the clock \\(T=\sum_t\eta_t\\) and hold the constant noise-source amplitude at \\(A_0=0\\) while fitting the other six parameters to each trajectory with the same upper bound \\(A_1\le 10^5\\).
 

@@ -255,7 +255,6 @@ def render_poster(data):
         'baseline': ('Baseline SGD', '#166a73', '<circle r="4"/>'),
         'high-lr': ('High LR', '#a75b12', '<rect x="-4" y="-4" width="8" height="8"/>'),
         'sgd-checkpoints': ('SGD checkpoints (A₀=0)', '#2c5fa6', '<path d="M0 -5 5 4 -5 4Z"/>'),
-        'wsd': ('WSD fits', '#647b27', '<path d="M-5 -3 5 -3 0 5Z"/>'),
     }
     groups = [group for group in styles if any(fit.get('group', 'baseline') == group for fit in fits)]
     paper = SITE / 'dist/assets/images/phase-map-paper.svg'
