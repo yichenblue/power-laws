@@ -91,7 +91,7 @@ Using a random-feature model, we derived a \\(3+3(+2)\\) phase diagram that dist
 
 The 300M nanoGPT fit in [Figure](#training-clock-animation) gave \\((q_{\mathcal F},q_{\mathcal K})=(0.291,0.989)\\), the point circled in [Figure](#phase-explorer). Plotting SGD runs from other training settings reveals a common pattern. Even when we change the model size or training corpus, raise the learning rate, or start annealing from a different checkpoint, the fitted values of \\(q_{\mathcal K}\\) still cluster near one. These fits cluster near the same theoretical phase boundary, suggesting that even as language models learn their internal representations, their training dynamics may follow laws that can already be derived in a model with fixed representations.
 
-In the random-feature model, we can calculate separately how much the initial error and each stochastic update contribute to later loss. In an LLM run, we observe their combined effect in a single validation loss curve. To align the two models, we first derive the laws governing both responses in the simple model, then use changes in learning rate and batch size to distinguish their contributions in LLM training curves.
+Starting with a single SGD update, we’ll trace how the random-feature model aligns with a large language model.
 
 ## What can we derive about one update in the simple model?
 {: #why-sgd-has-memory}
