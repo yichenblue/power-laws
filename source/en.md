@@ -96,7 +96,13 @@ Starting with a single SGD update, we’ll trace how the random-feature model al
 ## What can we derive about one update in the simple model?
 {: #why-sgd-has-memory}
 
-A random-feature model projects each input onto a fixed set of random directions and uses SGD to learn a linear combination of those features. An LLM also learns the features themselves, but minibatch SGD introduces sampling noise into the updates of both models, so we can derive how learning rate and batch size affect loss with the features held fixed and test those predictions on LLM training curves.
+For an input \\(x\in\mathbb R^d\\), the random-feature model computes \\(m\\) features and predicts a linear combination of them:
+
+$$
+\phi(x)=W^\top x,\qquad f_a(x)=\langle \phi(x),a\rangle.
+$$
+
+The entries of \\(W\in\mathbb R^{d\times m}\\) are drawn independently from \\(\mathcal N(0,1/m)\\). We hold \\(W\\) fixed during training and use SGD to update only the output weights \\(a\in\mathbb R^m\\). An LLM also learns the features themselves, but minibatch SGD introduces sampling noise into the updates of both models, so we can derive how learning rate and batch size affect loss with the features held fixed and test those predictions on LLM training curves.
 
 With Gaussian inputs and squared loss, we train the output weights by online SGD, using a fresh minibatch at each step. Conditional on the features, the expected squared prediction error against the noiseless target, \\(R_t\\), obeys
 
