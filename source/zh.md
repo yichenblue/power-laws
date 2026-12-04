@@ -74,7 +74,9 @@ Yichen Wang · Fanghui Liu · Yudong Chen
 一个只训练输出层的随机特征模型，怎样和一个会学习内部表示的大语言模型对齐？我们的切入点是训练中loss的一种宏观上的分解：初始误差消退得多快和一次随机更新的影响能持续多久。通过分析简化模型（随机特征模型），我们得到了这两种响应的变化规律。为了与大语言模型对齐，我们用得到的规律来预测大语言模型的行为，并且在简化模型给出的相图上找到了大语言模型的位置。
 {: .research-lead #introduction}
 
-为预测学习率改变后的 loss，我们对 [Li 等人（2025）的 functional scaling law（FSL）](https://arxiv.org/html/2509.19189v4#S6.SS2) 做了重新参数化，用每一步的学习率和 batch size 描述噪声注入的强度。我们在 OpenWebText 上训练了一个 300M nanoGPT，从同一 checkpoint 分出两条轨迹。8-1-1 分两次降低学习率，warmup–stable–decay（WSD）则在尾段逐渐降低学习率。我们只用 8-1-1 的验证 loss 拟合七个参数，再固定全部参数，输入 WSD 方案。[图](#training-clock-animation)中的蓝色虚线是预测，蓝色实线是实测的 WSD 验证 loss。预测曲线跟上了实测曲线在退火阶段的下弯。
+从简化模型得到的响应规律可以预测大语言模型的loss，[Li 等人（2025）的 functional scaling law（FSL）](https://arxiv.org/html/2509.19189v4#S6.SS2)中已经详细说明了这一点。
+
+我们在 OpenWebText 上训练了一个 300M nanoGPT，从同一 checkpoint 分出两条轨迹。8-1-1 分两次降低学习率，warmup–stable–decay（WSD）则在尾段逐渐降低学习率。我们只用 8-1-1 的验证 loss 拟合七个参数，再固定全部参数，输入 WSD 方案。[图](#training-clock-animation)中的蓝色虚线是预测，蓝色实线是实测的 WSD 验证 loss。预测曲线跟上了实测曲线在退火阶段的下弯。
 
 <figure id="training-clock-animation" class="research-interactive-figure">
   <div data-training-clock data-clock-src="./assets/data/training-clock.json" data-lang="zh">
