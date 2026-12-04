@@ -74,15 +74,13 @@ Yichen Wang · Fanghui Liu · Yudong Chen
 一个只训练输出层的随机特征模型，怎样和一个会学习内部表示的大语言模型对齐？我们的切入点是训练中loss的一种宏观上的分解：初始误差消退得多快和一次随机更新的影响能持续多久。通过分析简化模型（随机特征模型），我们得到了这两种响应的变化规律。为了与大语言模型对齐，我们用得到的规律来预测大语言模型的行为，并且在简化模型给出的相图上找到了大语言模型的位置。
 {: .research-lead #introduction}
 
-从简化模型得到的响应规律可以预测大语言模型的loss，[Li 等人（2025）的 functional scaling law（FSL）](https://arxiv.org/html/2509.19189v4#S6.SS2)中已经详细说明了这一点。
-
-我们在 OpenWebText 上训练了一个 300M nanoGPT，从同一 checkpoint 分出两条轨迹。8-1-1 分两次降低学习率，warmup–stable–decay（WSD）则在尾段逐渐降低学习率。我们只用 8-1-1 的验证 loss 拟合七个参数，再固定全部参数，输入 WSD 方案。[图](#training-clock-animation)中的蓝色虚线是预测，蓝色实线是实测的 WSD 验证 loss。预测曲线跟上了实测曲线在退火阶段的下弯。
+从简化模型得到的响应规律可以预测大语言模型的loss，[Li 等人（2025）的 functional scaling law（FSL）](https://arxiv.org/html/2509.19189v4#S6.SS2)中已经详细说明了这一点。我们用两个幂律指数\\(q_{\mathcal F}\\)和<em>\\(q_{\mathcal K}\\)分别</em>来建模：<em>初始误差的消退速度和一次随机更新的影响的消退速度，并据此重参数化了</em>[Li 等人（2025）的 functional scaling law（FSL）](https://arxiv.org/html/2509.19189v4#S6.SS2)。在此基础上，我们证实了简化模型中LR和batch size的对偶关系同样在LLM上适用，并且实现了对LLM loss的预测。
 
 <figure id="training-clock-animation" class="research-interactive-figure">
   <div data-training-clock data-clock-src="./assets/data/training-clock.json" data-lang="zh">
     <img class="training-clock__fallback" src="./assets/images/training-clock-static.svg?v=20261203-wsd-opening" alt="300M nanoGPT 从同一 checkpoint 出发。用 8-1-1 拟合后冻结参数，比较 WSD 预测曲线和实测验证 loss。" width="800" height="460" loading="eager" fetchpriority="high" decoding="async">
   </div>
-  <figcaption id="training-clock-setup"><strong>在 8-1-1 上拟合，在 WSD 上检验。</strong>300M nanoGPT 在 OpenWebText 上用普通 SGD 训练。灰色是两条方案共有的训练前缀，深橙色是用于拟合的 8-1-1 轨迹。切换到前面的动画阶段，还可以比较固定 batch 调学习率与固定学习率调 batch 的两种实现。</figcaption>
+  <figcaption id="training-clock-setup"><strong>在 8-1-1 上拟合，在 WSD 上检验。</strong>我们在 OpenWebText 上用普通 SGD 训练 300M nanoGPT。灰色是分支前的共同轨迹。从同一 checkpoint 出发，8-1-1 分两次降低学习率，warmup–stable–decay（WSD）在尾段逐渐降低学习率。我们只用深橙色的 8-1-1 验证 loss 拟合七个参数，再固定全部参数，输入 WSD 方案。蓝色虚线是预测，蓝色实线是实测的 WSD 验证 loss。预测曲线跟上了实测曲线在退火阶段的下弯。切换到前面的动画阶段，还可以比较固定 batch size 降低学习率与固定学习率增大 batch size 的两种实现。</figcaption>
 </figure>
 
 ## 大语言模型落在相图的什么位置？
