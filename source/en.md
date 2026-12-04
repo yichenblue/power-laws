@@ -25,9 +25,9 @@ reading_guide:
   title: On this page
   overview_label: Overview
   sections:
-    - title: "Where does the 300M model land?"
+    - title: "Where do large language models fall on the phase diagram?"
       id: where-do-llms-land
-    - title: "What can we measure in both models?"
+    - title: "What can we derive about one update in the simple model?"
       id: why-sgd-has-memory
     - title: "Deriving the two coordinates"
       id: where-power-law-decay-comes-from
@@ -68,22 +68,22 @@ header:
 
 Yichen Wang · Fanghui Liu · Yudong Chen
 
-A random-feature model learns a linear predictor on fixed features. A language model learns the features themselves. Where can the two align? We ask how their losses respond to the same change in learning rate. In the simple model we can calculate how quickly existing error fades and how long noise from one update lasts. If those responses also govern LLM training, estimating them from one run should let us predict loss under a different schedule.
+How can a random-feature model that trains only its output layer align with a large language model that learns its internal representations? We start with a decomposition of training loss. In the random-feature model, expected loss splits into the initial error that remains and the accumulated effect of sampling noise from earlier updates. We derive how quickly the initial error decays and how long the noise from one update affects later loss. We then use these two responses to model LLM validation loss. Fitting the parameters under one learning-rate schedule lets us predict the loss curve under another. Two exponents from the same fit locate the run on the simple model’s phase diagram.
 {: .research-lead #introduction}
 
-That test worked on a 300M-parameter language model trained on OpenWebText. We fitted the validation loss of one run in which the learning rate fell in two steps (8-1-1), then froze all seven parameters. The blue dashes predict the downturn under gradual decay (WSD) from the same checkpoint. The solid blue curve shows what we measured. Two exponents from this same fit place the run on the simple model’s phase diagram in the next figure.
+To predict how loss responds to a change in learning rate, we reparameterize the [functional scaling law (FSL) of Li et al. (2025)](https://arxiv.org/html/2509.19189v4#S6.SS2) so that the learning rate and batch size at each step determine the strength of that step’s noise injection. We trained a 300M-parameter nanoGPT on OpenWebText and branched from the same checkpoint. The 8-1-1 schedule lowered the learning rate in two steps. The warmup–stable–decay (WSD) schedule lowered it gradually. We fitted all seven parameters to 8-1-1 validation loss, froze them, and supplied the WSD schedule. In [Figure](#training-clock-animation), the dashed blue prediction follows the downturn in measured WSD loss, shown in solid blue.
 
 <figure id="training-clock-animation" class="research-interactive-figure">
   <div data-training-clock data-clock-src="./assets/data/training-clock.json" data-lang="en">
     <img class="training-clock__fallback" src="./assets/images/training-clock-static.svg?v=20261203-wsd-opening" alt="A dashed blue prediction tracks the solid blue WSD validation loss after the fork. All seven parameters were fitted to the orange 8-1-1 run." width="800" height="460" loading="eager" fetchpriority="high" decoding="async">
   </div>
-  <figcaption id="training-clock-setup"><strong>One schedule predicts another.</strong> The gray prefix is shared. Orange is 8-1-1 and blue is warmup–stable–decay (WSD). The dark curves vary learning rate at fixed batch size. The light curves vary batch size to reproduce the same \(B/\eta\) history. Only the dark orange run enters the fit. We follow the cross-schedule test of <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a>.</figcaption>
+  <figcaption id="training-clock-setup"><strong>One schedule predicts another.</strong> The gray prefix is shared. Orange is 8-1-1 and blue is warmup–stable–decay (WSD). The dark curves vary learning rate at fixed batch size. The light curves vary batch size to reproduce the same \(B/\eta\) history. Only the dark orange run enters the fit.</figcaption>
 </figure>
 
-## Where does the 300M model land?
+## Where do large language models fall on the phase diagram?
 {: #where-do-llms-land}
 
-The 300M fit gave \\((q_{\mathcal F},q_{\mathcal K})=(0.291,0.989)\\). In the simple model, the first exponent measures how quickly the learnable part of the initial error fades. The second measures how long noise from one update continues to affect loss. The paper derives a \\(3+3(+2)\\) phase diagram for these responses. The highlighted point places the run just inside the long-memory regime LM₁, close to its boundary with IM₁ at \\(q_{\mathcal K}=1\\).
+The random-feature model’s \\(3+3(+2)\\) phase diagram locates each run using two response exponents. The horizontal coordinate, \\(q_{\mathcal F}\\), describes how quickly the learnable part of the initial error decays. The vertical coordinate, \\(q_{\mathcal K}\\), describes how quickly the effect of one noise injection fades. For the 300M language model in [Figure](#training-clock-animation), the same 8-1-1 fit gives \\((q_{\mathcal F},q_{\mathcal K})=(0.291,0.989)\\). The ring in [Figure](#phase-explorer) marks this model’s location.
 
 <figure class="phase-explorer research-interactive-figure" id="phase-explorer" data-phase-explorer data-map-source="./assets/images/phase-map-paper.svg" data-source="./assets/data/phase-explorer.json?v=20261204-811-fits" data-lang="en">
   <div class="phase-explorer__fallback">
@@ -93,9 +93,9 @@ The 300M fit gave \\((q_{\mathcal F},q_{\mathcal K})=(0.291,0.989)\\). In the si
   <figcaption><strong>Where language-model fits fall on the theoretical phase diagram.</strong> The ring marks the fit behind the WSD prediction in <a href="#training-clock-animation">Figure</a>. Each point is estimated from a training trajectory. Select a point to see its two exponents. Hover over it for the training clock and fitting protocol.</figcaption>
 </figure>
 
-Above the line at one, the combined surviving weight of equally strong noise injections stays bounded. Below it the weight keeps accumulating. For all 10 SGD fits, \\(q_{\mathcal K}\\) ranges from 0.922 to 1.030 (rounded). To see where those coordinates come from, follow a single noisy update in the model we can solve.
+The 300M point lies just inside the long-memory regime LM₁, near its boundary with IM₁ at \\(q_{\mathcal K}=1\\). Above that line, the combined surviving weight of equally strong noise injections stays bounded. Below it the weight keeps accumulating. For all 10 SGD fits, \\(q_{\mathcal K}\\) ranges from 0.922 to 1.030 (rounded). To see where those coordinates come from, follow a single noisy update in the model we can solve.
 
-## What can we measure in both models?
+## What can we derive about one update in the simple model?
 {: #why-sgd-has-memory}
 
 Consider a disturbance to one minibatch update. Its size depends on the learning rate and batch size, both of which we control in LLM pretraining. Its influence on later loss depends on how the model learns after that update. In a model with fixed random linear features, Gaussian inputs, and squared loss, we can calculate that influence exactly.

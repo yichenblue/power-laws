@@ -28,7 +28,7 @@ reading_guide:
   title: 本文目录
   overview_label: 概览
   sections:
-    - title: "预测 WSD 的那次拟合，在相图上落在哪里？"
+    - title: "大语言模型落在相图的什么位置？"
       id: where-do-llms-land
     - title: "在简化模型里，把一次更新的影响单独算出来"
       id: why-sgd-has-memory
@@ -71,22 +71,22 @@ header:
 
 Yichen Wang · Fanghui Liu · Yudong Chen
 
-一个只训练输出层的随机特征模型，怎样和一个会学习内部表示的大语言模型对齐？我们的切入点是训练中两种可以追踪的变化：初始误差消退得多快，一次随机更新的影响又能持续多久。简化模型给出了这两种响应的规律。要看它们在语言模型上是否有用，可以做一个检验：只看一种学习率方案下的训练，预测改用另一种方案后的整条 loss 曲线。
+一个只训练输出层的随机特征模型，怎样和一个会学习内部表示的大语言模型对齐？我们的切入点是对训练 loss 的宏观分解。在随机特征模型里，我们把期望 loss 分成尚未消退的初始误差和历次更新中采样噪声留下的累积影响，分别推导出初始误差消退得多快、一次随机更新的影响能持续多久。我们用这两种响应来描述大语言模型的验证 loss，从一种学习率方案下的训练曲线估计参数，预测换一种方案后的整条 loss 曲线。拟合得到的两个响应指数，还给出了这次训练在简化模型相图上的位置。
 {: .research-lead #introduction}
 
-我们在一个 300M nanoGPT 上做了这个检验。从同一 checkpoint 出发，8-1-1 分两次降低学习率，warmup–stable–decay（WSD）则在尾段逐渐降低学习率。我们只用 8-1-1 的记录拟合七个参数，固定它们，再输入 WSD 的学习率方案。[图](#training-clock-animation)中的蓝色虚线是预测，蓝色实线是实测的 WSD 验证 loss。虚线跟上了实线在退火阶段的下弯。同一次拟合还告诉我们，这个语言模型落在简化模型相图的什么位置。
+为预测学习率改变后的 loss，我们对 [Li 等人（2025）的 functional scaling law（FSL）](https://arxiv.org/html/2509.19189v4#S6.SS2) 做了重新参数化，用每一步的学习率和 batch size 描述噪声注入的强度。我们在 OpenWebText 上训练了一个 300M nanoGPT，从同一 checkpoint 分出两条轨迹。8-1-1 分两次降低学习率，warmup–stable–decay（WSD）则在尾段逐渐降低学习率。我们只用 8-1-1 的验证 loss 拟合七个参数，再固定全部参数，输入 WSD 方案。[图](#training-clock-animation)中的蓝色虚线是预测，蓝色实线是实测的 WSD 验证 loss。预测曲线跟上了实测曲线在退火阶段的下弯。
 
 <figure id="training-clock-animation" class="research-interactive-figure">
   <div data-training-clock data-clock-src="./assets/data/training-clock.json" data-lang="zh">
     <img class="training-clock__fallback" src="./assets/images/training-clock-static.svg?v=20261203-wsd-opening" alt="300M nanoGPT 从同一 checkpoint 出发。用 8-1-1 拟合后冻结参数，比较 WSD 预测曲线和实测验证 loss。" width="800" height="460" loading="eager" fetchpriority="high" decoding="async">
   </div>
-  <figcaption id="training-clock-setup"><strong>在 8-1-1 上拟合，在 WSD 上检验。</strong>300M nanoGPT 在 OpenWebText 上用普通 SGD 训练。灰色是两条方案共有的训练前缀，深橙色是用于拟合的 8-1-1 轨迹。切换到前面的动画阶段，还可以比较固定 batch 调学习率与固定学习率调 batch 的两种实现。拟合与跨方案预测沿用 <a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li et al. (2025)</a> 的流程。</figcaption>
+  <figcaption id="training-clock-setup"><strong>在 8-1-1 上拟合，在 WSD 上检验。</strong>300M nanoGPT 在 OpenWebText 上用普通 SGD 训练。灰色是两条方案共有的训练前缀，深橙色是用于拟合的 8-1-1 轨迹。切换到前面的动画阶段，还可以比较固定 batch 调学习率与固定学习率调 batch 的两种实现。</figcaption>
 </figure>
 
-## 预测 WSD 的那次拟合，在相图上落在哪里？
+## 大语言模型落在相图的什么位置？
 {: #where-do-llms-land}
 
-刚刚画出蓝色虚线的七个参数中，有两个也是简化模型相图的坐标。横轴 \\(q_{\mathcal F}\\) 衡量可学习的初始误差消退多快，纵轴 \\(q_{\mathcal K}\\) 衡量一次噪声注入的影响消退多快。那条 300M 训练轨迹给出 \\((q_{\mathcal F},q_{\mathcal K})=(0.291,0.989)\\)。[图](#phase-explorer)把这组数标在论文的 \\(3+3(+2)\\) 相图上。
+随机特征模型的 \\(3+3(+2)\\) 相图用两个响应指数给训练过程定位。横轴 \\(q_{\mathcal F}\\) 描述可学习的初始误差消退多快，纵轴 \\(q_{\mathcal K}\\) 描述一次噪声注入的影响消退多快。对[图](#training-clock-animation)中的 300M 语言模型，我们从同一次 8-1-1 拟合得到 \\((q_{\mathcal F},q_{\mathcal K})=(0.291,0.989)\\)。[图](#phase-explorer)中的圆环就是这个模型的位置。
 
 <figure class="phase-explorer research-interactive-figure" id="phase-explorer" data-phase-explorer data-map-source="./assets/images/phase-map-paper.svg" data-source="./assets/data/phase-explorer.json?v=20261204-811-fits" data-lang="zh">
   <div class="phase-explorer__fallback">
