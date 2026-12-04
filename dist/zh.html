@@ -149,7 +149,7 @@
   <figcaption id="training-clock-setup"><strong data-figure-number>图1.</strong> <strong>在 8-1-1 上拟合，在 WSD 上检验。</strong>我们在 OpenWebText 上用普通 SGD 训练 300M nanoGPT。灰色是分支前的共同轨迹。从同一 checkpoint 出发，8-1-1 分两次降低学习率，warmup–stable–decay（WSD）在尾段逐渐降低学习率。我们只用深橙色的 8-1-1 验证 loss 拟合七个参数，再固定全部参数，输入 WSD 方案。蓝色虚线是预测，蓝色实线是实测的 WSD 验证 loss。预测曲线跟上了实测曲线在退火阶段的下弯。切换到前面的动画阶段，还可以比较固定 batch size 降低学习率与固定学习率增大 batch size 的两种实现。</figcaption>
 </figure>
 
-<p id="where-do-llms-land">用来预测<a href="#training-clock-animation" data-figure-ref>图1</a>中 WSD 验证 loss 的两个响应指数，也是随机特征模型 \(3+3(+2)\) 相图的横、纵坐标。这次 300M 训练的 8-1-1 拟合给出 \((q_{\mathcal F},q_{\mathcal K})=(0.291,0.989)\)。<a href="#phase-explorer" data-figure-ref>图2</a>用圆环标出这个点，图中的其他点来自不同训练设置下的拟合。</p>
+<p id="where-do-llms-land">我们用随机特征模型给出了区分<em>初始误差的消退速度</em>和<em>随机更新的消退速度</em>的 \(3+3(+2)\) 相图。在<a href="#training-clock-animation" data-figure-ref>图1</a>中我们预测 LLM loss 时，拟合出了 \(q_{\mathcal F},q_{\mathcal K}\) 这两个控制初始误差和随机更新误差的消退速度的幂律指数。因此我们同时也实现了 LLM 在这个理论的 \(3+3(+2)\) 相图中的定位。</p>
 
 <figure class="phase-explorer research-interactive-figure" id="phase-explorer" data-phase-explorer="" data-map-source="./assets/images/phase-map-paper.svg" data-source="./assets/data/phase-explorer.json?v=20261204-811-fits" data-lang="zh">
   <div class="phase-explorer__fallback">
