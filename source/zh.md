@@ -28,7 +28,7 @@ reading_guide:
   title: 本文目录
   overview_label: 概览
   sections:
-    - title: "在简化模型里，把一次更新的影响单独算出来"
+    - title: "初始误差与 SGD 的采样噪声"
       id: why-sgd-has-memory
     - title: "把两种响应变成相图上的坐标"
       id: where-power-law-decay-comes-from
@@ -94,40 +94,69 @@ Yichen Wang · Fanghui Liu · Yudong Chen
 
 [图](#training-clock-animation)中的那次 300M nanoGPT 拟合给出了 \\((q_{\mathcal F},q_{\mathcal K})=(0.291,0.989)\\)，这就是[图](#phase-explorer)中圆环的位置。把其他设置下的 SGD 训练也放到这张图上，可以看到一个共同点：即使改变模型规模、更换语料、提高学习率，或从不同的 checkpoint 开始退火，拟合得到的 \\(q_{\mathcal K}\\) 仍然集中在 1 附近。这些拟合点都靠近同一条理论相界，提示我们，大语言模型在学习内部表示时，仍可能遵循某些在固定表示的简化模型中就能推导出的动力学规律。
 
-接下来，我们从一次 SGD 更新讲起，一步步看随机特征模型如何与大语言模型对齐。
-
-## 在简化模型里，把一次更新的影响单独算出来
+## 初始误差与 SGD 的采样噪声
 {: #why-sgd-has-memory}
 
-对输入 \\(x\in\mathbb R^d\\)，随机特征模型先计算 \\(m\\) 个特征，再将它们线性组合成预测值：
+开头的 8-1-1 实验里，我们从同一条验证 loss 曲线估计了 \\(q_{\mathcal F}\\) 和 \\(q_{\mathcal K}\\)。为什么一条曲线会有两个衰减指数？在随机特征模型里，两种衰减都可以从 SGD 的更新式推出来。
+
+设输入为 \\(x\in\mathbb R^d\\)，模型的预测为
 
 $$
-\phi(x)=W^\top x,\qquad f_a(x)=\langle \phi(x),a\rangle.
+\phi(x)=W^\top x,\qquad f_a(x)=\langle\phi(x),a\rangle .
 $$
 
-随机矩阵 \\(W\in\mathbb R^{d\times m}\\) 的元素独立采自 \\(\mathcal N(0,1/m)\\)。训练时固定 \\(W\\)，SGD 只更新输出权重 \\(a\in\mathbb R^m\\)。大语言模型还会学习特征本身，但用小批量 SGD 训练时，两种模型的更新都带有采样噪声，因此我们可以先在固定特征下推导学习率和 batch size 如何影响 loss，再用 LLM 的训练曲线检验。
-
-第 \\(s\\) 步，SGD 抽取 \\(B_s\\) 个新样本，用学习率 \\(\eta_s\\) 更新输出权重。对平方损失 \\(\tfrac12(f_a(x)-y)^2\\)，这一步写作
+\\(W\in\mathbb R^{d\times m}\\) 的元素独立采自 \\(\mathcal N(0,1/m)\\)，训练中固定，只有输出权重 \\(a\\) 随 SGD 更新。设输入 \\(x\sim\mathcal N(0,\Lambda)\\)，标签 \\(y=f_\star(x)+\varepsilon\\)，其中 \\(f_\star\\) 是线性目标，标签噪声独立于输入，均值为零、方差为 \\(\sigma^2\\)。第 \\(s\\) 步用 \\(B_s\\) 个新样本估计平方损失 \\(\tfrac12(f_a(x)-y)^2\\) 的梯度：
 
 $$
 a_{s+1}=a_s-\frac{\eta_s}{B_s}\sum_{i=1}^{B_s}
 \bigl(f_{a_s}(x_s^i)-y_s^i\bigr)\,\phi(x_s^i).
 $$
 
-括号里是第 \\(i\\) 个样本的预测残差。它乘以特征向量 \\(\phi(x_s^i)\\)，就是这个样本的梯度。SGD 对批内梯度取平均，因此即使从相同的 \\(a_s\\) 出发，抽到不同的样本也可能得到不同的 \\(a_{s+1}\\)。
-
-固定 \\(W\\)，记 \\(R_s\\) 为更新前模型相对无噪声目标的均方预测误差。若标签含有独立的零均值噪声，方差为 \\(\sigma^2\\)，则更新式中残差的均方为 \\(R_s+\sigma^2\\)。在高斯输入和线性目标下，沿各特征方向迭代这条更新的二阶矩并求和，得到
+这一步过后，模型还剩多少预测误差？固定 \\(W\\)，记 \\(R_s\\) 为更新前模型相对 \\(f_\star\\) 的均方预测误差，对训练历史和新输入取平均。在矩阵 \\(\Lambda^{1/2}WW^\top\Lambda^{1/2}\\) 的特征基下，把第 \\(j\\) 个方向对 \\(R_s\\) 的贡献记为 \\(v_{j,s}\\)，于是 \\(R_s=\sum_j v_{j,s}\\)。若该方向的特征值为 \\(\widehat\lambda_j\\)，用平均梯度走一步会把这个方向的误差幅度乘以 \\(1-\eta_s\widehat\lambda_j\\)。用 minibatch 梯度算均方误差，还要在均值的平方上加上更新的方差。整理后得到
 
 $$
-R_t=F_t+\sum_{s<t}K_{t,s}\bigl(R_s+\sigma^2\bigr).
+v_{j,s+1}
+=\underbrace{q_s(\widehat\lambda_j)\,v_{j,s}}_{\text{本方向已有的误差}}
++\underbrace{\frac{\eta_s^2\widehat\lambda_j^2}{B_s}
+                 (R_s+\sigma^2)}_{\text{由当步残差注入的误差}} .
 $$
 
-其中 \\(F_t\\) 是由初始误差直接传播到第 \\(t\\) 步的部分（forcing），\\(K_{t,s}\\) 是第 \\(s\\) 步的残差均方对第 \\(t\\) 步预测误差的权重（memory kernel）。
+这里 \\(q_s(\lambda)=(1-\eta_s\lambda)^2+\eta_s^2\lambda^2/B_s\\) 是已有误差经过一步更新的系数。右边第二项包含**所有方向**的误差：每个样本的梯度用的是整个预测的残差，它的均方是 \\(R_s+\sigma^2\\)。即使标签完全准确，其他方向上还没学会的部分，也能通过一次随机更新影响这个方向。
 
-这个区分决定了我们可以拿什么与 LLM 对齐。简化模型给出两种响应各自的传播规律。在语言模型实验中，我们观测到的是总验证 loss。要从总量中区分它们，需要找一种干预，使两种响应以不同方式改变。
+沿这个方向展开递推，初始误差要经过第 \\(0\\) 步到第 \\(t-1\\) 步的全部更新。第 \\(s\\) 步新添的误差则从第 \\(s+1\\) 步才开始传播。记 \\(Q_{s,t}(\lambda)=\prod_{u=s}^{t-1}q_u(\lambda)\\)，空乘积为 1。对各方向求和，同一个递推就给出了下面的分解：
+
+$$
+\begin{aligned}
+R_t
+&=\underbrace{\sum_j v_{j,0}\,Q_{0,t}(\widehat\lambda_j)}_{F_t}\\
+&\quad+\sum_{s<t}(R_s+\sigma^2)
+\underbrace{\frac{\eta_s^2}{B_s}\sum_j\widehat\lambda_j^2
+Q_{s+1,t}(\widehat\lambda_j)}_{K_{t,s}} .
+\end{aligned}
+$$
+
+第一行是 *forcing*，即从初始化直接留到第 \\(t\\) 步的误差。第二行是 *memory*，它把历次采样的贡献加起来，其中 \\(K_{t,s}\\) 是第 \\(s\\) 步的权重。两行用同一个因子 \\(Q\\) 传播误差。区别在于，初始误差落在哪些方向由目标和初始化决定，一次采样带来的误差在各方向上的权重则正比于 \\(\widehat\lambda_j^2\\)。
+
+开头的两个指数就对应这两种权重。扣除固定特征无法表示的误差后，\\(q_{\mathcal F}\\) 描述初始误差的衰减；\\(q_{\mathcal K}\\) 描述**一次**采样的影响随后衰减得多快。要看出这两个指数为什么可能不同，就得看两种权重各有多少落在学得慢的方向上。
 
 <details markdown="1">
-<summary><strong>推导：SGD 噪声如何影响后续 loss</strong></summary>
+<summary><strong>单个方向上的均方误差怎么算？</strong></summary>
+
+写 \\(x=\Lambda^{1/2}z\\)，其中 \\(z\sim\mathcal N(0,I_d)\\)，并写 \\(f_\star(x)=\langle x,\theta^\star\rangle\\)。令 \\(e_s=\Lambda^{1/2}(Wa_s-\theta^\star)\\)，则一个新样本的残差是 \\(\langle z,e_s\rangle-\varepsilon\\)。取 \\(\widehat H=\Lambda^{1/2}WW^\top\Lambda^{1/2}\\) 的标准正交特征基，记 \\(e_{j,s}\\) 和 \\(z_j\\) 为这组基下的坐标。由于白化输入的协方差在这组基下是单位阵，\\(R_s=\mathbb E[\lVert e_s\rVert^2\mid W]\\)，而 \\(v_{j,s}=\mathbb E[e_{j,s}^2\mid W]\\)。
+
+将权重更新左乘 \\(\Lambda^{1/2}W\\) 并取第 \\(j\\) 个坐标，得到 \\(e_{j,s+1}=e_{j,s}-\eta_s\widehat\lambda_j\overline U\\)，其中 \\(\overline U\\) 是批内 \\(B_s\\) 个 \\(U=z_j(\langle z,e_s\rangle-\varepsilon)\\) 的平均。固定更新前的训练历史，写 \\(U=e_{j,s}z_j^2+z_j w\\)，其中 \\(w=\sum_{k\ne j}z_ke_{k,s}-\varepsilon\\) 独立于 \\(z_j\\)，均值为零。这两项协方差为零，利用 \\(\mathbb E[z_j^2]=1\\) 和 \\(\operatorname{Var}(z_j^2)=2\\) 得
+
+$$
+\mathbb E_s U=e_{j,s},\qquad
+\operatorname{Var}_s(U)=e_{j,s}^2+\lVert e_s\rVert^2+\sigma^2 .
+$$
+
+批内样本条件独立，取平均便将条件方差缩小为单样本的 \\(1/B_s\\)。把更新后坐标的条件均值平方与条件方差相加，再对训练历史取平均，正好得到正文的单步递推。其中由 \\(e_{j,s}^2/B_s\\) 产生的那部分方差已计入 \\(q_s\\)。
+
+</details>
+
+<details markdown="1">
+<summary><strong>一般光滑模型中，SGD 噪声如何影响后续 loss？</strong></summary>
 
 固定更新步数 \\(n\\)、初始化 \\(\theta_0\\) 和确定性的 schedule \\((\eta_t,B_t)\\)。令 \\(\theta_t\in\mathbb R^p\\) 为第 \\(t\\) 次更新前的参数。每次更新都使用从同一数据分布中新采样的独立同分布样本。假设下述展开所需的光滑性条件和矩界成立。
 

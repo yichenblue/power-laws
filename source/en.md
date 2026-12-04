@@ -25,7 +25,7 @@ reading_guide:
   title: On this page
   overview_label: Overview
   sections:
-    - title: "What can we derive about one update in the simple model?"
+    - title: "Initial error and sampling noise in SGD"
       id: why-sgd-has-memory
     - title: "Deriving the two coordinates"
       id: where-power-law-decay-comes-from
@@ -91,40 +91,69 @@ Using a random-feature model, we derived a \\(3+3(+2)\\) phase diagram that dist
 
 The 300M nanoGPT fit in [Figure](#training-clock-animation) gave \\((q_{\mathcal F},q_{\mathcal K})=(0.291,0.989)\\), the point circled in [Figure](#phase-explorer). Plotting SGD runs from other training settings reveals a common pattern. Even when we change the model size or training corpus, raise the learning rate, or start annealing from a different checkpoint, the fitted values of \\(q_{\mathcal K}\\) still cluster near one. These fits cluster near the same theoretical phase boundary, suggesting that even as language models learn their internal representations, their training dynamics may follow laws that can already be derived in a model with fixed representations.
 
-Starting with a single SGD update, we’ll trace how the random-feature model aligns with a large language model.
-
-## What can we derive about one update in the simple model?
+## Initial error and sampling noise in SGD
 {: #why-sgd-has-memory}
 
-For an input \\(x\in\mathbb R^d\\), the random-feature model computes \\(m\\) features and predicts a linear combination of them:
+In the opening 8-1-1 experiment we fitted two exponents, \\(q_{\mathcal F}\\) and \\(q_{\mathcal K}\\), to a single validation loss curve. Why two? In a random-feature model both rates can be traced back to the SGD update.
+
+For an input \\(x\in\mathbb R^d\\), the model predicts
 
 $$
-\phi(x)=W^\top x,\qquad f_a(x)=\langle \phi(x),a\rangle.
+\phi(x)=W^\top x,\qquad f_a(x)=\langle\phi(x),a\rangle .
 $$
 
-The entries of \\(W\in\mathbb R^{d\times m}\\) are drawn independently from \\(\mathcal N(0,1/m)\\). We hold \\(W\\) fixed during training and use SGD to update only the output weights \\(a\in\mathbb R^m\\). An LLM also learns the features themselves, but minibatch SGD introduces sampling noise into the updates of both models, so we can derive how learning rate and batch size affect loss with the features held fixed and test those predictions on LLM training curves.
-
-At step \\(s\\), SGD draws \\(B_s\\) fresh examples and updates the output weights with learning rate \\(\eta_s\\). For the squared loss \\(\tfrac12(f_a(x)-y)^2\\), the update is
+The entries of \\(W\in\mathbb R^{d\times m}\\) are independent \\(\mathcal N(0,1/m)\\) draws. We fix \\(W\\) during training and fit the output weights \\(a\\). Take inputs \\(x\sim\mathcal N(0,\Lambda)\\) and labels \\(y=f_\star(x)+\varepsilon\\), with a linear target \\(f_\star\\) and independent, mean-zero label noise of variance \\(\sigma^2\\). At step \\(s\\), SGD uses \\(B_s\\) fresh examples to estimate the gradient of the squared loss \\(\tfrac12(f_a(x)-y)^2\\):
 
 $$
 a_{s+1}=a_s-\frac{\eta_s}{B_s}\sum_{i=1}^{B_s}
 \bigl(f_{a_s}(x_s^i)-y_s^i\bigr)\,\phi(x_s^i).
 $$
 
-The term in parentheses is the prediction residual on example \\(i\\). Multiplying it by the feature vector \\(\phi(x_s^i)\\) gives that example’s gradient. SGD averages the gradients in the batch, so different samples can produce different weights \\(a_{s+1}\\) even from the same \\(a_s\\).
-
-Fix \\(W\\) and let \\(R_s\\) be the mean squared prediction error against the noiseless target before the update. With independent, mean-zero label noise of variance \\(\sigma^2\\), the residual in the update has mean square \\(R_s+\sigma^2\\). For Gaussian inputs and a linear target, iterating the second moments along each spectral direction and summing gives
+How much prediction error remains after this update? Fix \\(W\\) and let \\(R_s\\) be the mean squared error against \\(f_\star\\) before the update, averaged over the training history and a fresh input. In an eigenbasis of \\(\Lambda^{1/2}WW^\top\Lambda^{1/2}\\), write \\(v_{j,s}\\) for direction \\(j\\)'s contribution to \\(R_s\\), so \\(R_s=\sum_j v_{j,s}\\). Along a direction with eigenvalue \\(\widehat\lambda_j\\), a step with the mean gradient multiplies the error amplitude by \\(1-\eta_s\widehat\lambda_j\\). Using a minibatch adds the variance of the update to the squared mean. Collecting terms gives
 
 $$
-R_t=F_t+\sum_{s<t}K_{t,s}\bigl(R_s+\sigma^2\bigr).
+v_{j,s+1}
+=\underbrace{q_s(\widehat\lambda_j)\,v_{j,s}}_{\text{error carried forward}}
++\underbrace{\frac{\eta_s^2\widehat\lambda_j^2}{B_s}
+                 (R_s+\sigma^2)}_{\text{error from the current residual}} .
 $$
 
-Here \\(F_t\\) is the contribution of the initial error propagated directly to step \\(t\\) (the **forcing**), and \\(K_{t,s}\\) is the weight of the mean squared residual at step \\(s\\) in the prediction error at step \\(t\\) (the **memory kernel**).
+Here \\(q_s(\lambda)=(1-\eta_s\lambda)^2+\eta_s^2\lambda^2/B_s\\) propagates the error already in this direction. The second term depends on **all** directions. Each example's gradient uses the residual of the whole predictor, whose mean square is \\(R_s+\sigma^2\\). Even with clean labels, an error in another direction can enter this one through a sampled gradient.
 
-For learning rate \\(\eta_t\\) and batch size \\(B_t\\), the covariance of the update noise is \\(\eta_t^2\Sigma(\theta_t)/B_t\\), with \\(\Sigma(\theta_t)\\) the single-example gradient covariance. We can therefore vary the injection strength experimentally. An LLM gives us validation cross-entropy, in which the two contributions are observed together. To distinguish them, we first need to know what shapes the simple model predicts for each.
+Now iterate along this direction. The initial error passes through every update from step \\(0\\) to step \\(t-1\\). An error added at step \\(s\\) passes only through the updates **after** step \\(s\\). Write \\(Q_{s,t}(\lambda)=\prod_{u=s}^{t-1}q_u(\lambda)\\), with the empty product equal to one. Summing the resulting contributions over directions gives
+
+$$
+\begin{aligned}
+R_t
+&=\underbrace{\sum_j v_{j,0}\,Q_{0,t}(\widehat\lambda_j)}_{F_t}\\
+&\quad+\sum_{s<t}(R_s+\sigma^2)
+\underbrace{\frac{\eta_s^2}{B_s}\sum_j\widehat\lambda_j^2
+Q_{s+1,t}(\widehat\lambda_j)}_{K_{t,s}} .
+\end{aligned}
+$$
+
+The first line is the *forcing*, the part of the initial error that reaches step \\(t\\) directly. The second is the *memory*, with \\(K_{t,s}\\) weighting the contribution from the batch drawn at step \\(s\\). Both lines propagate errors with the same factor \\(Q\\). The target and initialization determine how much initial error lies in each direction, while a single injection weights directions in proportion to \\(\widehat\lambda_j^2\\).
+
+This gives the two exponents in the opening phase diagram their meaning. After subtracting the error that the fixed features cannot represent, \\(q_{\mathcal F}\\) describes the decay of the initial error. The exponent \\(q_{\mathcal K}\\) describes how the effect of a **single** batch decays with age. To see why the rates can differ, we need to know how much weight each puts on the slow directions.
 
 <details markdown="1">
-<summary><strong>Derivation: how SGD noise affects later loss</strong></summary>
+<summary><strong>The mean squared error in one direction</strong></summary>
+
+Write \\(x=\Lambda^{1/2}z\\) with \\(z\sim\mathcal N(0,I_d)\\), and \\(f_\star(x)=\langle x,\theta^\star\rangle\\). Set \\(e_s=\Lambda^{1/2}(Wa_s-\theta^\star)\\). The residual on a fresh example is \\(\langle z,e_s\rangle-\varepsilon\\). Use an orthonormal eigenbasis of \\(\widehat H=\Lambda^{1/2}WW^\top\Lambda^{1/2}\\), and let \\(e_{j,s}\\) and \\(z_j\\) denote the coordinates in this basis. The fresh standardized input has identity covariance, so \\(R_s=\mathbb E[\lVert e_s\rVert^2\mid W]\\) and \\(v_{j,s}=\mathbb E[e_{j,s}^2\mid W]\\).
+
+Multiply the weight update by \\(\Lambda^{1/2}W\\) and take coordinate \\(j\\). This gives \\(e_{j,s+1}=e_{j,s}-\eta_s\widehat\lambda_j\overline U\\), where \\(\overline U\\) averages \\(B_s\\) fresh draws of \\(U=z_j(\langle z,e_s\rangle-\varepsilon)\\). Conditional on the training history, write \\(U=e_{j,s}z_j^2+z_j w\\), where \\(w=\sum_{k\ne j}z_ke_{k,s}-\varepsilon\\) is independent of \\(z_j\\) and has mean zero. The two terms are uncorrelated. Using \\(\mathbb E[z_j^2]=1\\) and \\(\operatorname{Var}(z_j^2)=2\\) gives
+
+$$
+\mathbb E_s U=e_{j,s},\qquad
+\operatorname{Var}_s(U)=e_{j,s}^2+\lVert e_s\rVert^2+\sigma^2 .
+$$
+
+Conditional independence within the batch reduces the variance of its average by a factor of \\(B_s\\). Adding the squared conditional mean of the updated coordinate to its conditional variance and averaging over the history yields the one-step recursion above. The part of the variance proportional to \\(e_{j,s}^2/B_s\\) is included in \\(q_s\\).
+
+</details>
+
+<details markdown="1">
+<summary><strong>How SGD noise affects later loss in a smooth model</strong></summary>
 
 Fix a horizon \\(n\\), an initialization \\(\theta_0\\), and deterministic schedules \\((\eta_t,B_t)\\). Let \\(\theta_t\in\mathbb R^p\\) be the parameters before update \\(t\\). Each update uses fresh i.i.d. examples from the same data distribution. Assume the smoothness and moment bounds required by the expansions below.
 
