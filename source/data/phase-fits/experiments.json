@@ -1,5 +1,5 @@
 {
-  "description": "Finite-window empirical fit summaries, with SHA256s of their source files in the experiments archive. The opening four SGD calibration fits are loaded separately. Corpus interventions, alternative protocols, and A0-fixed refits are optional layers. Branches and repeated fits may share training data.",
+  "description": "Finite-window SGD fits on natural text. Four baseline calibrations are loaded separately. The four checkpoint fits fix A0 to zero. Branches can share a training prefix.",
   "fits": [
     {
       "id": "owt124-lr01",
@@ -60,45 +60,6 @@
       "batchSize": 16
     },
     {
-      "id": "muon300",
-      "model": "300M",
-      "corpus": "OpenWebText",
-      "optimizer": "Hybrid Muon",
-      "peakLR": 0.0001,
-      "qF": 0.1897354311687638,
-      "qK": 0.7940959953435668,
-      "forkTokens": 5200019456,
-      "endTokens": 6500057088,
-      "clock": "sum_eta_squared",
-      "clockNormalization": "sum (eta/eta_base)^2, origin reset 4096 updates before the fork",
-      "fit": "Seven free parameters across qK=1; late prefix and fixed-batch 8-1-1 on 4670 evaluations; same seven frozen for WSD",
-      "qFBounds": [
-        0.005,
-        16.0
-      ],
-      "qKBounds": [
-        0.02,
-        40.0
-      ],
-      "fitRMSE": 0.0025477553363527864,
-      "wsdRMSE": 0.005443031669367264,
-      "fitEvaluations": 4670,
-      "wsdEvaluations": 7844,
-      "source": ".worktrees/nanogpt30m-e2e-sgd-rpath-factorization-v001/experiments/results/nanogpt300m-e2e-muon-unified-phase-surrogate-v001/summary.json",
-      "sha256": "411fefac47ffe69a1b0d4e3198634890577ac791fc51b35a1fd3a4cf523119f9",
-      "analysisId": "nanogpt300m-e2e-muon-unified-phase-surrogate-v001",
-      "classification": "post_hoc_single_seed_A2_EXTERNAL",
-      "group": "muon",
-      "label": {
-        "en": "300M · Hybrid Muon",
-        "zh": "300M · Hybrid Muon"
-      },
-      "note": {
-        "en": "OpenWebText · peak LR 0.0001. Fit the last 4,096 pre-fork updates and the fixed-batch 8-1-1 branch with T = Σ(η/ηbase)², then freeze the seven parameters for WSD.",
-        "zh": "OpenWebText · 峰值 LR 0.0001。用分叉前最后 4,096 步和固定 batch 的 8-1-1 分支拟合七参，时钟为 T = Σ(η/ηbase)²。冻结参数预测 WSD。"
-      }
-    },
-    {
       "id": "sgd-checkpoint-h0",
       "model": "124M",
       "corpus": "OpenWebText",
@@ -111,14 +72,14 @@
       "nominalEndpointTokens": 812500000,
       "forkTokensB": 0.65,
       "endpointTokensB": 0.8125,
-      "qF": 0.5855223822249938,
-      "qK": 0.9415615075821459,
+      "qF": 0.6339326046364272,
+      "qK": 0.9615201650459249,
       "clock": "sum_eta",
       "ratio": "B/eta",
-      "fit": "7-parameter, qF and qK both free",
+      "fit": "Fixed A_0=0; six other parameters fitted to the fixed-batch 8-1-1 trajectory",
       "schedule": "8-1-1",
-      "source": "output/plots/124m-h0-optimization-audit-20261118/forcing_x10/fresh_9.json",
-      "sha256": "e8153a57036156efd91094a660f02f4321678610acae28f8f364dbf8f05fc721",
+      "source": "output/plots/124m-a0-zero-six-parameter-20261201/h0/fit.json",
+      "sha256": "387379d5fe0fffa5058b88ed37120a73c756e055e371e54bbb4e155465b17acd",
       "run": "nanogpt124m-e2e-sgd-horizon-transfer-6p5b-v001",
       "horizon": "h0",
       "sharedTrunkGroup": "sgd-124m-multicheckpoint",
@@ -129,9 +90,30 @@
         "zh": "SGD · 0.65B 分叉"
       },
       "note": {
-        "en": "124M OpenWebText · LR 0.1 · batch 16. Seven free parameters, T = Ση, fitted through 0.8125B tokens. The four SGD branches share a prefix. A wider bound was used for the forcing amplitude.",
-        "zh": "124M OpenWebText · LR 0.1 · batch 16。T = Ση，七参自由拟合至 0.8125B tokens。同一优化器的四条分支共用训练主线。已放宽 forcing 幅度的搜索上限。"
-      }
+        "en": "124M OpenWebText · peak LR 0.1 · batch 16 · T = Ση. A₀ = 0, with six parameters fitted through 0.8125B tokens.",
+        "zh": "124M OpenWebText · 峰值 LR 0.1 · batch 16 · T = Ση。固定 A₀=0，其余六参拟合至 0.8125B tokens。"
+      },
+      "fixedA0": 0,
+      "A1Cap": 100000,
+      "A1": 7386.5782512745645,
+      "A1AtCap": false,
+      "planSource": "output/plots/124m-a0-zero-six-parameter-20261201/analysis_plan.json",
+      "planSha256": "3e52e45cb842cc662ccdd0610b52dd7e6ad914d7881c5a406c9a561aae7c3688",
+      "parameters": {
+        "L_inf": 3.2995211349363784,
+        "A_F": 181.65058133819045,
+        "A_0": 0.0,
+        "A_1": 7386.5782512745645,
+        "c_K": 9.841956392942222,
+        "q_F": 0.6339326046364272,
+        "q_K": 0.9615201650459249
+      },
+      "fitEvaluations": 5806,
+      "fitTimeRange": [
+        1661.6000000000001,
+        16694.8
+      ],
+      "fitRMSE": 0.011038435495386962
     },
     {
       "id": "sgd-checkpoint-h1",
@@ -146,14 +128,14 @@
       "nominalEndpointTokens": 1625000000,
       "forkTokensB": 1.3,
       "endpointTokensB": 1.625,
-      "qF": 0.47387523045272256,
-      "qK": 0.8520353888172749,
+      "qF": 0.5161622056811431,
+      "qK": 1.0299909893315171,
       "clock": "sum_eta",
       "ratio": "B/eta",
-      "fit": "7-parameter, qF and qK both free",
+      "fit": "Fixed A_0=0; six other parameters fitted to the fixed-batch 8-1-1 trajectory",
       "schedule": "8-1-1",
-      "source": "iclr2027/experiments/experiments/generated/nanogpt124m-e2e-sgd-horizon-transfer-6p5b-v001/a002/analysis_huber_selected_v003/h1/fit.json",
-      "sha256": "3ad7b57ed54d1dfb8c962f2ae60febbb508c50dec6f3e6ddcd29390b4aa3d79a",
+      "source": "output/plots/124m-a0-zero-six-parameter-20261201/h1/fit.json",
+      "sha256": "0418ad9d91e2c6475040353a87838c8ae645f76cb62230af2ca7fd469d6d02d4",
       "run": "nanogpt124m-e2e-sgd-horizon-transfer-6p5b-v001",
       "horizon": "h1",
       "sharedTrunkGroup": "sgd-124m-multicheckpoint",
@@ -164,9 +146,30 @@
         "zh": "SGD · 1.3B 分叉"
       },
       "note": {
-        "en": "124M OpenWebText · LR 0.1 · batch 16. Seven free parameters, T = Ση, fitted through 1.625B tokens. The four SGD branches share a prefix. The forcing amplitude reached its upper bound.",
-        "zh": "124M OpenWebText · LR 0.1 · batch 16。T = Ση，七参自由拟合至 1.625B tokens。同一优化器的四条分支共用训练主线。forcing 幅度达到搜索上限。"
-      }
+        "en": "124M OpenWebText · peak LR 0.1 · batch 16 · T = Ση. A₀ = 0, with six parameters fitted through 1.625B tokens.",
+        "zh": "124M OpenWebText · 峰值 LR 0.1 · batch 16 · T = Ση。固定 A₀=0，其余六参拟合至 1.625B tokens。"
+      },
+      "fixedA0": 0,
+      "A1Cap": 100000,
+      "A1": 592.0552761927491,
+      "A1AtCap": false,
+      "planSource": "output/plots/124m-a0-zero-six-parameter-20261201/analysis_plan.json",
+      "planSha256": "3e52e45cb842cc662ccdd0610b52dd7e6ad914d7881c5a406c9a561aae7c3688",
+      "parameters": {
+        "L_inf": 3.149350382788769,
+        "A_F": 79.99999999999996,
+        "A_0": 0.0,
+        "A_1": 592.0552761927491,
+        "c_K": 1.2599229174065576,
+        "q_F": 0.5161622056811431,
+        "q_K": 1.0299909893315171
+      },
+      "fitEvaluations": 9919,
+      "fitTimeRange": [
+        3323.2000000000003,
+        33389.200000000004
+      ],
+      "fitRMSE": 0.005350160260639602
     },
     {
       "id": "sgd-checkpoint-h2",
@@ -181,14 +184,14 @@
       "nominalEndpointTokens": 3250000000,
       "forkTokensB": 2.6,
       "endpointTokensB": 3.25,
-      "qF": 0.387327762883502,
-      "qK": 1.0182789396409433,
+      "qF": 0.42238098895839093,
+      "qK": 0.9627581108819343,
       "clock": "sum_eta",
       "ratio": "B/eta",
-      "fit": "7-parameter, qF and qK both free",
+      "fit": "Fixed A_0=0; six other parameters fitted to the fixed-batch 8-1-1 trajectory",
       "schedule": "8-1-1",
-      "source": "iclr2027/experiments/experiments/generated/nanogpt124m-e2e-sgd-horizon-transfer-6p5b-v001/a002/analysis_huber_selected_v003/h2/fit.json",
-      "sha256": "96d143a984298dfb073e1b916a11e0ffa4cda72645ada3e2b848311aace00e6e",
+      "source": "output/plots/124m-a0-zero-six-parameter-20261201/h2/fit.json",
+      "sha256": "dfbd67bd184b483e12516d01d633d5c1d12c62bc2d06af6322c7ca9ff3055d0c",
       "run": "nanogpt124m-e2e-sgd-horizon-transfer-6p5b-v001",
       "horizon": "h2",
       "sharedTrunkGroup": "sgd-124m-multicheckpoint",
@@ -198,9 +201,30 @@
         "zh": "SGD · 2.6B 分叉"
       },
       "note": {
-        "en": "124M OpenWebText · LR 0.1 · batch 16. Seven free parameters, T = Ση, fitted through 3.25B tokens. The four SGD branches share a prefix.",
-        "zh": "124M OpenWebText · LR 0.1 · batch 16。T = Ση，七参自由拟合至 3.25B tokens。同一优化器的四条分支共用训练主线。"
-      }
+        "en": "124M OpenWebText · peak LR 0.1 · batch 16 · T = Ση. A₀ = 0, with six parameters fitted through 3.25B tokens.",
+        "zh": "124M OpenWebText · 峰值 LR 0.1 · batch 16 · T = Ση。固定 A₀=0，其余六参拟合至 3.25B tokens。"
+      },
+      "fixedA0": 0,
+      "A1Cap": 100000,
+      "A1": 436.3416920138413,
+      "A1AtCap": false,
+      "planSource": "output/plots/124m-a0-zero-six-parameter-20261201/analysis_plan.json",
+      "planSha256": "3e52e45cb842cc662ccdd0610b52dd7e6ad914d7881c5a406c9a561aae7c3688",
+      "parameters": {
+        "L_inf": 2.984868412643155,
+        "A_F": 41.29850173974896,
+        "A_0": 0.0,
+        "A_1": 436.3416920138413,
+        "c_K": 3.297475692812855,
+        "q_F": 0.42238098895839093,
+        "q_K": 0.9627581108819343
+      },
+      "fitEvaluations": 9919,
+      "fitTimeRange": [
+        6646.400000000001,
+        66778.0
+      ],
+      "fitRMSE": 0.00178526005388887
     },
     {
       "id": "sgd-checkpoint-h3",
@@ -215,14 +239,14 @@
       "nominalEndpointTokens": 6500000000,
       "forkTokensB": 5.2,
       "endpointTokensB": 6.5,
-      "qF": 0.306210129045686,
-      "qK": 0.9534626275228519,
+      "qF": 0.34106322871900285,
+      "qK": 0.9215687532924511,
       "clock": "sum_eta",
       "ratio": "B/eta",
-      "fit": "7-parameter, qF and qK both free",
+      "fit": "Fixed A_0=0; six other parameters fitted to the fixed-batch 8-1-1 trajectory",
       "schedule": "8-1-1",
-      "source": "iclr2027/experiments/experiments/generated/nanogpt124m-e2e-sgd-horizon-transfer-6p5b-v001/a002/analysis_huber_selected_v003/h3/fit.json",
-      "sha256": "c594cc23175efe9c9bfa402ae36efbadbb842bf75ac21fdd7c0fda09c58bd66d",
+      "source": "output/plots/124m-a0-zero-six-parameter-20261201/h3/fit.json",
+      "sha256": "cc331ea2d336a1e0f5bb36909984767645b22270eac5e2e24490b28e4f744896",
       "run": "nanogpt124m-e2e-sgd-horizon-transfer-6p5b-v001",
       "horizon": "h3",
       "sharedTrunkGroup": "sgd-124m-multicheckpoint",
@@ -232,148 +256,30 @@
         "zh": "SGD · 5.2B 分叉"
       },
       "note": {
-        "en": "124M OpenWebText · LR 0.1 · batch 16. Seven free parameters, T = Ση, fitted through 6.5B tokens. The four SGD branches share a prefix.",
-        "zh": "124M OpenWebText · LR 0.1 · batch 16。T = Ση，七参自由拟合至 6.5B tokens。同一优化器的四条分支共用训练主线。"
-      }
-    },
-    {
-      "id": "adam-checkpoint-h0",
-      "model": "124M",
-      "corpus": "OpenWebText",
-      "optimizer": "Adam",
-      "peakLR": 0.0003,
-      "batchSize": 16,
-      "blockSize": 256,
-      "forkTokens": 649986048,
-      "endpointTokens": 812482560,
-      "nominalEndpointTokens": 812500000,
-      "forkTokensB": 0.65,
-      "endpointTokensB": 0.8125,
-      "qF": 0.40731728140063655,
-      "qK": 0.9986619824543205,
-      "clock": "sum_eta",
-      "ratio": "B/eta",
-      "fit": "7-parameter, qF and qK both free",
-      "schedule": "8-1-1",
-      "source": "output/plots/124m-adam-integral-surrogate-low-lr-20261201/h0/frozen_fit.json",
-      "sha256": "1f03a05eb9bddea984b0285036ff39a2a36da72fd1d3addc403c17f6dc3e52c7",
-      "run": "nanogpt124m-e2e-adam-horizon-transfer-6p5b-v001",
-      "horizon": "h0",
-      "sharedTrunkGroup": "adam-124m-multicheckpoint",
-      "boundNote": "Both A_0 and A_1 at upper search bound 1e5.",
-      "group": "adam-checkpoints",
-      "label": {
-        "en": "Adam · fork 0.65B",
-        "zh": "Adam · 0.65B 分叉"
+        "en": "124M OpenWebText · peak LR 0.1 · batch 16 · T = Ση. A₀ = 0, with six parameters fitted through 6.5B tokens.",
+        "zh": "124M OpenWebText · 峰值 LR 0.1 · batch 16 · T = Ση。固定 A₀=0，其余六参拟合至 6.5B tokens。"
       },
-      "note": {
-        "en": "124M OpenWebText · LR 0.0003 · batch 16. Seven free parameters, T = Ση, fitted through 0.8125B tokens. The four Adam branches share a prefix. Both noise amplitudes reached their upper bounds.",
-        "zh": "124M OpenWebText · LR 0.0003 · batch 16。T = Ση，七参自由拟合至 0.8125B tokens。同一优化器的四条分支共用训练主线。两个噪声幅度均达到搜索上限。"
-      }
-    },
-    {
-      "id": "adam-checkpoint-h1",
-      "model": "124M",
-      "corpus": "OpenWebText",
-      "optimizer": "Adam",
-      "peakLR": 0.0003,
-      "batchSize": 16,
-      "blockSize": 256,
-      "forkTokens": 1299972096,
-      "endpointTokens": 1624965120,
-      "nominalEndpointTokens": 1625000000,
-      "forkTokensB": 1.3,
-      "endpointTokensB": 1.625,
-      "qF": 0.3288815079675334,
-      "qK": 0.9393247361389127,
-      "clock": "sum_eta",
-      "ratio": "B/eta",
-      "fit": "7-parameter, qF and qK both free",
-      "schedule": "8-1-1",
-      "source": "output/plots/124m-adam-integral-surrogate-low-lr-20261201/h1/frozen_fit.json",
-      "sha256": "8f0bde96ebdc0df9ba1455401d24a8165629fdb6fcc2ede45af18b94aa6886a1",
-      "run": "nanogpt124m-e2e-adam-horizon-transfer-6p5b-v001",
-      "horizon": "h1",
-      "sharedTrunkGroup": "adam-124m-multicheckpoint",
-      "boundNote": "A_0 at upper search bound 1e5.",
-      "group": "adam-checkpoints",
-      "label": {
-        "en": "Adam · fork 1.3B",
-        "zh": "Adam · 1.3B 分叉"
+      "fixedA0": 0,
+      "A1Cap": 100000,
+      "A1": 349.6690027367619,
+      "A1AtCap": false,
+      "planSource": "output/plots/124m-a0-zero-six-parameter-20261201/analysis_plan.json",
+      "planSha256": "3e52e45cb842cc662ccdd0610b52dd7e6ad914d7881c5a406c9a561aae7c3688",
+      "parameters": {
+        "L_inf": 2.820647008200927,
+        "A_F": 23.65243710875225,
+        "A_0": 0.0,
+        "A_1": 349.6690027367619,
+        "c_K": 9.252953305557229,
+        "q_F": 0.34106322871900285,
+        "q_K": 0.9215687532924511
       },
-      "note": {
-        "en": "124M OpenWebText · LR 0.0003 · batch 16. Seven free parameters, T = Ση, fitted through 1.625B tokens. The four Adam branches share a prefix. The constant noise amplitude reached its upper bound.",
-        "zh": "124M OpenWebText · LR 0.0003 · batch 16。T = Ση，七参自由拟合至 1.625B tokens。同一优化器的四条分支共用训练主线。恒定噪声幅度达到搜索上限。"
-      }
-    },
-    {
-      "id": "adam-checkpoint-h2",
-      "model": "124M",
-      "corpus": "OpenWebText",
-      "optimizer": "Adam",
-      "peakLR": 0.0003,
-      "batchSize": 16,
-      "blockSize": 256,
-      "forkTokens": 2599944192,
-      "endpointTokens": 3249930240,
-      "nominalEndpointTokens": 3250000000,
-      "forkTokensB": 2.6,
-      "endpointTokensB": 3.25,
-      "qF": 0.30835115136307983,
-      "qK": 0.9587199267614016,
-      "clock": "sum_eta",
-      "ratio": "B/eta",
-      "fit": "7-parameter, qF and qK both free",
-      "schedule": "8-1-1",
-      "source": "output/plots/124m-adam-integral-surrogate-low-lr-20261201/h2/frozen_fit.json",
-      "sha256": "fb567077e7468598d87693663da25cc44476cb6ffca2c492397254c0aaa53797",
-      "run": "nanogpt124m-e2e-adam-horizon-transfer-6p5b-v001",
-      "horizon": "h2",
-      "sharedTrunkGroup": "adam-124m-multicheckpoint",
-      "group": "adam-checkpoints",
-      "label": {
-        "en": "Adam · fork 2.6B",
-        "zh": "Adam · 2.6B 分叉"
-      },
-      "note": {
-        "en": "124M OpenWebText · LR 0.0003 · batch 16. Seven free parameters, T = Ση, fitted through 3.25B tokens. The four Adam branches share a prefix.",
-        "zh": "124M OpenWebText · LR 0.0003 · batch 16。T = Ση，七参自由拟合至 3.25B tokens。同一优化器的四条分支共用训练主线。"
-      }
-    },
-    {
-      "id": "adam-checkpoint-h3",
-      "model": "124M",
-      "corpus": "OpenWebText",
-      "optimizer": "Adam",
-      "peakLR": 0.0003,
-      "batchSize": 16,
-      "blockSize": 256,
-      "forkTokens": 5199888384,
-      "endpointTokens": 6499860480,
-      "nominalEndpointTokens": 6500000000,
-      "forkTokensB": 5.2,
-      "endpointTokensB": 6.5,
-      "qF": 0.3699502750938893,
-      "qK": 1.062875957079544,
-      "clock": "sum_eta",
-      "ratio": "B/eta",
-      "fit": "7-parameter, qF and qK both free",
-      "schedule": "8-1-1",
-      "source": "output/plots/124m-adam-integral-surrogate-reverse-A1-relaxed-20261201/cap_1e+06/h3/frozen_fit.json",
-      "sha256": "7bbee0da3db891985554e74dba4b4b894b74afef2c9352cb936813eeca606d53",
-      "run": "nanogpt124m-e2e-adam-horizon-transfer-6p5b-v001",
-      "horizon": "h3",
-      "sharedTrunkGroup": "adam-124m-multicheckpoint",
-      "boundNote": "A_1 search bound expanded to 1e6; selected solution interior.",
-      "group": "adam-checkpoints",
-      "label": {
-        "en": "Adam · fork 5.2B",
-        "zh": "Adam · 5.2B 分叉"
-      },
-      "note": {
-        "en": "124M OpenWebText · LR 0.0003 · batch 16. Seven free parameters, T = Ση, fitted through 6.5B tokens. The four Adam branches share a prefix.",
-        "zh": "124M OpenWebText · LR 0.0003 · batch 16。T = Ση，七参自由拟合至 6.5B tokens。同一优化器的四条分支共用训练主线。"
-      }
+      "fitEvaluations": 9919,
+      "fitTimeRange": [
+        13292.400000000001,
+        133555.6
+      ],
+      "fitRMSE": 0.0010551207139116413
     },
     {
       "id": "owt124-wsd-0p0025",
@@ -524,766 +430,6 @@
         "zh": "OpenWebText · SGD · batch 4 · T = Ση。在 WSD 内在时间最后一个数量级的窗口上直接自由拟合七个参数。"
       },
       "batchSize": 4
-    },
-    {
-      "id": "fineweb30-z0p8",
-      "group": "corpus",
-      "optimizer": "SGD",
-      "model": "30M",
-      "corpus": "FineWeb (Zipf-controlled)",
-      "peakLR": 0.03,
-      "tokens": "0.612B scored tokens",
-      "qF": 0.14081880471786087,
-      "qK": 1.1818273396965782,
-      "clock": "sum(eta)",
-      "ratio": "B/eta",
-      "schedule": "8-1-1",
-      "fit": "7 free parameters including qF and qK",
-      "source": "iclr2027/experiments/experiments/generated/nanogpt30m-fineweb-zipf-formal-v001/a001/zeta-0.8/surrogate_fit_free_qk_all_upper_relaxed/summary.json",
-      "sha256": "91a0953fff6681f53de167c67f47f47cabd3ba9d434998ac81bf068334931e2d",
-      "zeta": 0.8,
-      "geometry": "single seed; equal per-fit window policy; one original per zeta (alternative reweightings excluded)",
-      "transfer": "WSD without refitting",
-      "parameterBoundsWarning": "",
-      "sourceTraceSha256": "e062bbcb1c674c6800afbd4da3fe35d9ba3fe68bedc60cae1613a3d606ae98e8",
-      "fixed_qK": null,
-      "sourcePlanSha256": "0a04b9b7e5e7560f2be1862cf6a01c93bb04b6c12a3889a4b08c98f519e865c8",
-      "label": {
-        "en": "30M · FineWeb · ζ 0.8",
-        "zh": "30M · FineWeb · ζ 0.8"
-      },
-      "note": {
-        "en": "SGD · peak LR 0.03 · batch 64 · T = Ση. Seven free parameters on 8-1-1 after changing the training token distribution. WSD uses frozen parameters.",
-        "zh": "SGD · 峰值 LR 0.03 · batch 64 · T = Ση。改变训练 token 分布后，用 8-1-1 自由拟合七参，冻结后预测 WSD。"
-      },
-      "intervention": true,
-      "batchSize": 64
-    },
-    {
-      "id": "fineweb30-z1p0",
-      "group": "corpus",
-      "optimizer": "SGD",
-      "model": "30M",
-      "corpus": "FineWeb (Zipf-controlled)",
-      "peakLR": 0.03,
-      "tokens": "0.612B scored tokens",
-      "qF": 0.10644456192021551,
-      "qK": 1.257543719833855,
-      "clock": "sum(eta)",
-      "ratio": "B/eta",
-      "schedule": "8-1-1",
-      "fit": "7 free parameters including qF and qK",
-      "source": "iclr2027/experiments/experiments/generated/nanogpt30m-fineweb-zipf-formal-v001/a001/zeta-1.0/surrogate_fit_free_qk_all_upper_relaxed/summary.json",
-      "sha256": "50464e3f3ce7ba9e11d83f30e1ff5537c62d62aa4edcba6f91e809f177e013a8",
-      "zeta": 1.0,
-      "geometry": "single seed; equal per-fit window policy; one original per zeta (alternative reweightings excluded)",
-      "transfer": "WSD without refitting",
-      "parameterBoundsWarning": "",
-      "sourceTraceSha256": "f11be46960bd587664b0e1a29e3dab6cab1e456d7471e0bd1f87eac5c899e009",
-      "fixed_qK": null,
-      "sourcePlanSha256": "0a04b9b7e5e7560f2be1862cf6a01c93bb04b6c12a3889a4b08c98f519e865c8",
-      "label": {
-        "en": "30M · FineWeb · ζ 1",
-        "zh": "30M · FineWeb · ζ 1"
-      },
-      "note": {
-        "en": "SGD · peak LR 0.03 · batch 64 · T = Ση. Seven free parameters on 8-1-1 after changing the training token distribution. WSD uses frozen parameters.",
-        "zh": "SGD · 峰值 LR 0.03 · batch 64 · T = Ση。改变训练 token 分布后，用 8-1-1 自由拟合七参，冻结后预测 WSD。"
-      },
-      "intervention": true,
-      "batchSize": 64
-    },
-    {
-      "id": "fineweb30-z1p2",
-      "group": "corpus",
-      "optimizer": "SGD",
-      "model": "30M",
-      "corpus": "FineWeb (Zipf-controlled)",
-      "peakLR": 0.03,
-      "tokens": "0.612B scored tokens",
-      "qF": 0.1983623404531246,
-      "qK": 1.2335328297123995,
-      "clock": "sum(eta)",
-      "ratio": "B/eta",
-      "schedule": "8-1-1",
-      "fit": "7 free parameters including qF and qK",
-      "source": "iclr2027/experiments/experiments/generated/nanogpt30m-fineweb-zipf-formal-v001/a001/zeta-1.2/surrogate_fit_free_qk_all_upper_relaxed/summary.json",
-      "sha256": "ac101e4161567fb5fc2fd24c4b73ada3a68de96d6e7d33499f51899663b84f8a",
-      "zeta": 1.2,
-      "geometry": "single seed; equal per-fit window policy; one original per zeta (alternative reweightings excluded)",
-      "transfer": "WSD without refitting",
-      "parameterBoundsWarning": "",
-      "sourceTraceSha256": "27b67313b2cc37b5e9a028563040c008db8bed9adedc16d5da9cb5597ed68a5a",
-      "fixed_qK": null,
-      "sourcePlanSha256": "0a04b9b7e5e7560f2be1862cf6a01c93bb04b6c12a3889a4b08c98f519e865c8",
-      "label": {
-        "en": "30M · FineWeb · ζ 1.2",
-        "zh": "30M · FineWeb · ζ 1.2"
-      },
-      "note": {
-        "en": "SGD · peak LR 0.03 · batch 64 · T = Ση. Seven free parameters on 8-1-1 after changing the training token distribution. WSD uses frozen parameters.",
-        "zh": "SGD · 峰值 LR 0.03 · batch 64 · T = Ση。改变训练 token 分布后，用 8-1-1 自由拟合七参，冻结后预测 WSD。"
-      },
-      "intervention": true,
-      "batchSize": 64
-    },
-    {
-      "id": "synthetic30-z0p8",
-      "group": "corpus",
-      "optimizer": "SGD",
-      "model": "30M",
-      "corpus": "synthetic Zipf",
-      "peakLR": 0.03,
-      "tokens": "0.612B scored tokens",
-      "qF": 10.026650764746433,
-      "qK": 2.020742608398893,
-      "clock": "sum(eta)",
-      "ratio": "B/eta",
-      "schedule": "8-1-1",
-      "fit": "7 free parameters including qF and qK",
-      "source": "iclr2027/experiments/experiments/generated/nanogpt30m-synthetic-zipf-formal-v001/a001/zeta-0.8/surrogate_fit_free_qk_all_upper_relaxed/summary.json",
-      "sha256": "5f58a5446838302c14a094ab28d76dd9b2fd84e07954a3ed4d8f07836cd2d05c",
-      "zeta": 0.8,
-      "geometry": "single seed; equal per-fit window policy; one original per zeta (alternative reweightings excluded)",
-      "transfer": "WSD without refitting",
-      "parameterBoundsWarning": "",
-      "sourceTraceSha256": "69f2360ab2a59c51ca9d18cd40a8dbbb54c7bec7360530148595a2bcac7ae5c6",
-      "fixed_qK": null,
-      "sourcePlanSha256": "0339d6b43758529eedbe103ed98f566b72eed3aa3f224c03956a280a332b7828",
-      "label": {
-        "en": "30M · Synthetic Zipf · ζ 0.8",
-        "zh": "30M · 合成 Zipf · ζ 0.8"
-      },
-      "note": {
-        "en": "SGD · peak LR 0.03 · batch 64 · T = Ση. Seven free parameters on 8-1-1 after changing the training token distribution. WSD uses frozen parameters.",
-        "zh": "SGD · 峰值 LR 0.03 · batch 64 · T = Ση。改变训练 token 分布后，用 8-1-1 自由拟合七参，冻结后预测 WSD。"
-      },
-      "intervention": true,
-      "batchSize": 64
-    },
-    {
-      "id": "synthetic30-z1p0",
-      "group": "corpus",
-      "optimizer": "SGD",
-      "model": "30M",
-      "corpus": "synthetic Zipf",
-      "peakLR": 0.03,
-      "tokens": "0.612B scored tokens",
-      "qF": 3.5133007839805113,
-      "qK": 1.7846858106561099,
-      "clock": "sum(eta)",
-      "ratio": "B/eta",
-      "schedule": "8-1-1",
-      "fit": "7 free parameters including qF and qK",
-      "source": "iclr2027/experiments/experiments/generated/nanogpt30m-synthetic-zipf-formal-v001/a001/zeta-1.0/surrogate_fit_free_qk_all_upper_relaxed/summary.json",
-      "sha256": "8b8ff2225280f5153a93a97f1eecd7232d9b574078b8a14d6073a1f058c4292c",
-      "zeta": 1.0,
-      "geometry": "single seed; equal per-fit window policy; one original per zeta (alternative reweightings excluded)",
-      "transfer": "WSD without refitting",
-      "parameterBoundsWarning": "",
-      "sourceTraceSha256": "e6231aa23536d011dbea402e6732a4a362e00feb00d1779741f6db672a0ace02",
-      "fixed_qK": null,
-      "sourcePlanSha256": "0339d6b43758529eedbe103ed98f566b72eed3aa3f224c03956a280a332b7828",
-      "label": {
-        "en": "30M · Synthetic Zipf · ζ 1",
-        "zh": "30M · 合成 Zipf · ζ 1"
-      },
-      "note": {
-        "en": "SGD · peak LR 0.03 · batch 64 · T = Ση. Seven free parameters on 8-1-1 after changing the training token distribution. WSD uses frozen parameters.",
-        "zh": "SGD · 峰值 LR 0.03 · batch 64 · T = Ση。改变训练 token 分布后，用 8-1-1 自由拟合七参，冻结后预测 WSD。"
-      },
-      "intervention": true,
-      "batchSize": 64
-    },
-    {
-      "id": "synthetic30-z1p2",
-      "group": "corpus",
-      "optimizer": "SGD",
-      "model": "30M",
-      "corpus": "synthetic Zipf",
-      "peakLR": 0.03,
-      "tokens": "0.612B scored tokens",
-      "qF": 7.009198763988571,
-      "qK": 1.275577706155289,
-      "clock": "sum(eta)",
-      "ratio": "B/eta",
-      "schedule": "8-1-1",
-      "fit": "7 free parameters including qF and qK",
-      "source": "iclr2027/experiments/experiments/generated/nanogpt30m-synthetic-zipf-formal-v001/a001/zeta-1.2/surrogate_fit_free_qk_all_upper_relaxed/summary.json",
-      "sha256": "e06cb2153fac912910b0a65ec0f80f634fe47f3fe7a20a9b98e2353d54e5fd4d",
-      "zeta": 1.2,
-      "geometry": "single seed; equal per-fit window policy; one original per zeta (alternative reweightings excluded)",
-      "transfer": "WSD without refitting",
-      "parameterBoundsWarning": "A1 reached upper limit at zeta 1.2",
-      "sourceTraceSha256": "3d750c2ce940b364f69761d2bf9e06e25c03ccd39d775acf057e45dd8f893f47",
-      "fixed_qK": null,
-      "sourcePlanSha256": "0339d6b43758529eedbe103ed98f566b72eed3aa3f224c03956a280a332b7828",
-      "label": {
-        "en": "30M · Synthetic Zipf · ζ 1.2",
-        "zh": "30M · 合成 Zipf · ζ 1.2"
-      },
-      "note": {
-        "en": "SGD · peak LR 0.03 · batch 64 · T = Ση. Seven free parameters on 8-1-1 after changing the training token distribution. WSD uses frozen parameters. The decaying noise amplitude reached its upper bound.",
-        "zh": "SGD · 峰值 LR 0.03 · batch 64 · T = Ση。改变训练 token 分布后，用 8-1-1 自由拟合七参，冻结后预测 WSD。 衰减噪声幅度达到上限。"
-      },
-      "intervention": true,
-      "batchSize": 64
-    },
-    {
-      "model": "124M",
-      "corpus": "OpenWebText",
-      "optimizer": "SGD",
-      "peakLR": 0.1,
-      "batchSize": 16,
-      "clock": "sum_eta",
-      "ratio": "B/eta",
-      "forkTokensB": 0.65,
-      "endpointTokensB": 0.8125,
-      "horizon": "h0",
-      "sharedTrunkGroup": "sgd-124m-multicheckpoint",
-      "id": "sgd-checkpoint-h0-a0zero-cap100000",
-      "parentId": "sgd-checkpoint-h0",
-      "group": "sgd-checkpoints",
-      "qF": 0.6339326046364272,
-      "qK": 0.9615201650459249,
-      "fixedA0": 0,
-      "A1Cap": 100000,
-      "A1": 7386.5782512745645,
-      "A1AtCap": false,
-      "source": "output/plots/124m-a0-zero-six-parameter-20261201/h0/fit.json",
-      "sha256": "387379d5fe0fffa5058b88ed37120a73c756e055e371e54bbb4e155465b17acd",
-      "planSource": "output/plots/124m-a0-zero-six-parameter-20261201/analysis_plan.json",
-      "planSha256": "3e52e45cb842cc662ccdd0610b52dd7e6ad914d7881c5a406c9a561aae7c3688",
-      "label": {
-        "en": "SGD · 0.65B · A₀=0 · A₁≤10^5",
-        "zh": "SGD · 0.65B · A₀=0 · A₁≤10^5"
-      },
-      "note": {
-        "en": "Same 124M checkpoint trajectory. T = Ση, A₀ fixed at zero; six free parameters. A₁ stayed below its search bound.",
-        "zh": "同一条 124M checkpoint 轨迹。T = Ση，固定 A₀=0，其余六参自由拟合。A₁ 低于搜索上限。"
-      },
-      "sensitivity": true
-    },
-    {
-      "model": "124M",
-      "corpus": "OpenWebText",
-      "optimizer": "SGD",
-      "peakLR": 0.1,
-      "batchSize": 16,
-      "clock": "sum_eta",
-      "ratio": "B/eta",
-      "forkTokensB": 1.3,
-      "endpointTokensB": 1.625,
-      "horizon": "h1",
-      "sharedTrunkGroup": "sgd-124m-multicheckpoint",
-      "id": "sgd-checkpoint-h1-a0zero-cap100000",
-      "parentId": "sgd-checkpoint-h1",
-      "group": "sgd-checkpoints",
-      "qF": 0.5161622056811431,
-      "qK": 1.0299909893315171,
-      "fixedA0": 0,
-      "A1Cap": 100000,
-      "A1": 592.0552761927491,
-      "A1AtCap": false,
-      "source": "output/plots/124m-a0-zero-six-parameter-20261201/h1/fit.json",
-      "sha256": "0418ad9d91e2c6475040353a87838c8ae645f76cb62230af2ca7fd469d6d02d4",
-      "planSource": "output/plots/124m-a0-zero-six-parameter-20261201/analysis_plan.json",
-      "planSha256": "3e52e45cb842cc662ccdd0610b52dd7e6ad914d7881c5a406c9a561aae7c3688",
-      "label": {
-        "en": "SGD · 1.3B · A₀=0 · A₁≤10^5",
-        "zh": "SGD · 1.3B · A₀=0 · A₁≤10^5"
-      },
-      "note": {
-        "en": "Same 124M checkpoint trajectory. T = Ση, A₀ fixed at zero; six free parameters. A₁ stayed below its search bound.",
-        "zh": "同一条 124M checkpoint 轨迹。T = Ση，固定 A₀=0，其余六参自由拟合。A₁ 低于搜索上限。"
-      },
-      "sensitivity": true
-    },
-    {
-      "model": "124M",
-      "corpus": "OpenWebText",
-      "optimizer": "SGD",
-      "peakLR": 0.1,
-      "batchSize": 16,
-      "clock": "sum_eta",
-      "ratio": "B/eta",
-      "forkTokensB": 2.6,
-      "endpointTokensB": 3.25,
-      "horizon": "h2",
-      "sharedTrunkGroup": "sgd-124m-multicheckpoint",
-      "id": "sgd-checkpoint-h2-a0zero-cap100000",
-      "parentId": "sgd-checkpoint-h2",
-      "group": "sgd-checkpoints",
-      "qF": 0.42238098895839093,
-      "qK": 0.9627581108819343,
-      "fixedA0": 0,
-      "A1Cap": 100000,
-      "A1": 436.3416920138413,
-      "A1AtCap": false,
-      "source": "output/plots/124m-a0-zero-six-parameter-20261201/h2/fit.json",
-      "sha256": "dfbd67bd184b483e12516d01d633d5c1d12c62bc2d06af6322c7ca9ff3055d0c",
-      "planSource": "output/plots/124m-a0-zero-six-parameter-20261201/analysis_plan.json",
-      "planSha256": "3e52e45cb842cc662ccdd0610b52dd7e6ad914d7881c5a406c9a561aae7c3688",
-      "label": {
-        "en": "SGD · 2.6B · A₀=0 · A₁≤10^5",
-        "zh": "SGD · 2.6B · A₀=0 · A₁≤10^5"
-      },
-      "note": {
-        "en": "Same 124M checkpoint trajectory. T = Ση, A₀ fixed at zero; six free parameters. A₁ stayed below its search bound.",
-        "zh": "同一条 124M checkpoint 轨迹。T = Ση，固定 A₀=0，其余六参自由拟合。A₁ 低于搜索上限。"
-      },
-      "sensitivity": true
-    },
-    {
-      "model": "124M",
-      "corpus": "OpenWebText",
-      "optimizer": "SGD",
-      "peakLR": 0.1,
-      "batchSize": 16,
-      "clock": "sum_eta",
-      "ratio": "B/eta",
-      "forkTokensB": 5.2,
-      "endpointTokensB": 6.5,
-      "horizon": "h3",
-      "sharedTrunkGroup": "sgd-124m-multicheckpoint",
-      "id": "sgd-checkpoint-h3-a0zero-cap100000",
-      "parentId": "sgd-checkpoint-h3",
-      "group": "sgd-checkpoints",
-      "qF": 0.34106322871900285,
-      "qK": 0.9215687532924511,
-      "fixedA0": 0,
-      "A1Cap": 100000,
-      "A1": 349.6690027367619,
-      "A1AtCap": false,
-      "source": "output/plots/124m-a0-zero-six-parameter-20261201/h3/fit.json",
-      "sha256": "cc331ea2d336a1e0f5bb36909984767645b22270eac5e2e24490b28e4f744896",
-      "planSource": "output/plots/124m-a0-zero-six-parameter-20261201/analysis_plan.json",
-      "planSha256": "3e52e45cb842cc662ccdd0610b52dd7e6ad914d7881c5a406c9a561aae7c3688",
-      "label": {
-        "en": "SGD · 5.2B · A₀=0 · A₁≤10^5",
-        "zh": "SGD · 5.2B · A₀=0 · A₁≤10^5"
-      },
-      "note": {
-        "en": "Same 124M checkpoint trajectory. T = Ση, A₀ fixed at zero; six free parameters. A₁ stayed below its search bound.",
-        "zh": "同一条 124M checkpoint 轨迹。T = Ση，固定 A₀=0，其余六参自由拟合。A₁ 低于搜索上限。"
-      },
-      "sensitivity": true
-    },
-    {
-      "model": "124M",
-      "corpus": "OpenWebText",
-      "optimizer": "Adam",
-      "peakLR": 0.0003,
-      "batchSize": 16,
-      "clock": "sum_eta",
-      "ratio": "B/eta",
-      "forkTokensB": 0.65,
-      "endpointTokensB": 0.8125,
-      "horizon": "h0",
-      "sharedTrunkGroup": "adam-124m-multicheckpoint",
-      "id": "adam-checkpoint-h0-a0zero-cap100000",
-      "parentId": "adam-checkpoint-h0",
-      "group": "adam-checkpoints",
-      "qF": 0.3900599924475593,
-      "qK": 2.5567937915299845,
-      "fixedA0": 0,
-      "A1Cap": 100000,
-      "A1": 99999.99999999985,
-      "A1AtCap": true,
-      "source": "output/plots/124m-adam-six-parameter-A0-zero-transfer-20261201/h0/frozen_fit.json",
-      "sha256": "37ee990087ce8bc0e7c0e7419d36ece41dde425921513f712cce2dece3b561e4",
-      "planSource": "output/plots/124m-adam-six-parameter-A0-zero-transfer-20261201/analysis_plan.json",
-      "planSha256": "53f39ac9a4df5dd11116ded35fa00ed0717c8f69a82bc0387e9e299d8ffd583c",
-      "label": {
-        "en": "Adam · 0.65B · A₀=0 · A₁≤10^5",
-        "zh": "Adam · 0.65B · A₀=0 · A₁≤10^5"
-      },
-      "note": {
-        "en": "Same 124M checkpoint trajectory. T = Ση, A₀ fixed at zero; six free parameters. A₁ reached its search bound.",
-        "zh": "同一条 124M checkpoint 轨迹。T = Ση，固定 A₀=0，其余六参自由拟合。A₁ 达到搜索上限。"
-      },
-      "sensitivity": true
-    },
-    {
-      "model": "124M",
-      "corpus": "OpenWebText",
-      "optimizer": "Adam",
-      "peakLR": 0.0003,
-      "batchSize": 16,
-      "clock": "sum_eta",
-      "ratio": "B/eta",
-      "forkTokensB": 0.65,
-      "endpointTokensB": 0.8125,
-      "horizon": "h0",
-      "sharedTrunkGroup": "adam-124m-multicheckpoint",
-      "id": "adam-checkpoint-h0-a0zero-cap1000000",
-      "parentId": "adam-checkpoint-h0",
-      "group": "adam-checkpoints",
-      "qF": 0.5467040789451617,
-      "qK": 0.9903705574900289,
-      "fixedA0": 0,
-      "A1Cap": 1000000,
-      "A1": 999999.9999999978,
-      "A1AtCap": true,
-      "source": "output/plots/124m-adam-six-parameter-A0-zero-A1-relaxed-20261201/h0/frozen_fit.json",
-      "sha256": "d883fe54aae80dd1ca120044aebe0d230594c6c1d797d5a1ef7a8b8d63a1b91c",
-      "planSource": "output/plots/124m-adam-six-parameter-A0-zero-A1-relaxed-20261201/analysis_plan.json",
-      "planSha256": "9e77d62fc6bd9244c11cd5daf0b9d16a865eebc84b56308000052aa2d6726a35",
-      "label": {
-        "en": "Adam · 0.65B · A₀=0 · A₁≤10^6",
-        "zh": "Adam · 0.65B · A₀=0 · A₁≤10^6"
-      },
-      "note": {
-        "en": "Same 124M checkpoint trajectory. T = Ση, A₀ fixed at zero; six free parameters. A₁ reached its search bound.",
-        "zh": "同一条 124M checkpoint 轨迹。T = Ση，固定 A₀=0，其余六参自由拟合。A₁ 达到搜索上限。"
-      },
-      "sensitivity": true
-    },
-    {
-      "model": "124M",
-      "corpus": "OpenWebText",
-      "optimizer": "Adam",
-      "peakLR": 0.0003,
-      "batchSize": 16,
-      "clock": "sum_eta",
-      "ratio": "B/eta",
-      "forkTokensB": 0.65,
-      "endpointTokensB": 0.8125,
-      "horizon": "h0",
-      "sharedTrunkGroup": "adam-124m-multicheckpoint",
-      "id": "adam-checkpoint-h0-a0zero-cap10000000",
-      "parentId": "adam-checkpoint-h0",
-      "group": "adam-checkpoints",
-      "qF": 0.6148313395508179,
-      "qK": 0.88707224981893,
-      "fixedA0": 0,
-      "A1Cap": 10000000,
-      "A1": 2767900.817020902,
-      "A1AtCap": false,
-      "source": "output/plots/124m-adam-six-parameter-A0-zero-A1-cap1e7-20261201/h0/frozen_fit.json",
-      "sha256": "f0fb2d3abf381c45f7d32bfc99d38cddcece4921996430cead292e1def4db387",
-      "planSource": "output/plots/124m-adam-six-parameter-A0-zero-A1-cap1e7-20261201/analysis_plan.json",
-      "planSha256": "a4050068757bedd7ff96a134eac6a681853594c56ba805e873e3d4243e41bfb5",
-      "label": {
-        "en": "Adam · 0.65B · A₀=0 · A₁≤10^7",
-        "zh": "Adam · 0.65B · A₀=0 · A₁≤10^7"
-      },
-      "note": {
-        "en": "Same 124M checkpoint trajectory. T = Ση, A₀ fixed at zero; six free parameters. A₁ stayed below its search bound.",
-        "zh": "同一条 124M checkpoint 轨迹。T = Ση，固定 A₀=0，其余六参自由拟合。A₁ 低于搜索上限。"
-      },
-      "sensitivity": true
-    },
-    {
-      "model": "124M",
-      "corpus": "OpenWebText",
-      "optimizer": "Adam",
-      "peakLR": 0.0003,
-      "batchSize": 16,
-      "clock": "sum_eta",
-      "ratio": "B/eta",
-      "forkTokensB": 1.3,
-      "endpointTokensB": 1.625,
-      "horizon": "h1",
-      "sharedTrunkGroup": "adam-124m-multicheckpoint",
-      "id": "adam-checkpoint-h1-a0zero-cap100000",
-      "parentId": "adam-checkpoint-h1",
-      "group": "adam-checkpoints",
-      "qF": 0.3397490156376978,
-      "qK": 1.472694023051783,
-      "fixedA0": 0,
-      "A1Cap": 100000,
-      "A1": 99999.99999999985,
-      "A1AtCap": true,
-      "source": "output/plots/124m-adam-six-parameter-A0-zero-transfer-20261201/h1/frozen_fit.json",
-      "sha256": "9ffc586592d3b21ec4b01ae3166a4dba48a17e61d5a4e24b6b690f104e3d8461",
-      "planSource": "output/plots/124m-adam-six-parameter-A0-zero-transfer-20261201/analysis_plan.json",
-      "planSha256": "53f39ac9a4df5dd11116ded35fa00ed0717c8f69a82bc0387e9e299d8ffd583c",
-      "label": {
-        "en": "Adam · 1.3B · A₀=0 · A₁≤10^5",
-        "zh": "Adam · 1.3B · A₀=0 · A₁≤10^5"
-      },
-      "note": {
-        "en": "Same 124M checkpoint trajectory. T = Ση, A₀ fixed at zero; six free parameters. A₁ reached its search bound.",
-        "zh": "同一条 124M checkpoint 轨迹。T = Ση，固定 A₀=0，其余六参自由拟合。A₁ 达到搜索上限。"
-      },
-      "sensitivity": true
-    },
-    {
-      "model": "124M",
-      "corpus": "OpenWebText",
-      "optimizer": "Adam",
-      "peakLR": 0.0003,
-      "batchSize": 16,
-      "clock": "sum_eta",
-      "ratio": "B/eta",
-      "forkTokensB": 1.3,
-      "endpointTokensB": 1.625,
-      "horizon": "h1",
-      "sharedTrunkGroup": "adam-124m-multicheckpoint",
-      "id": "adam-checkpoint-h1-a0zero-cap1000000",
-      "parentId": "adam-checkpoint-h1",
-      "group": "adam-checkpoints",
-      "qF": 0.45507835111447587,
-      "qK": 0.9197438773663014,
-      "fixedA0": 0,
-      "A1Cap": 1000000,
-      "A1": 999999.9999999978,
-      "A1AtCap": true,
-      "source": "output/plots/124m-adam-six-parameter-A0-zero-A1-relaxed-20261201/h1/frozen_fit.json",
-      "sha256": "0d81d80f6e7aad0cdec511d15dc681737b0887c6d594867903078216e99b032b",
-      "planSource": "output/plots/124m-adam-six-parameter-A0-zero-A1-relaxed-20261201/analysis_plan.json",
-      "planSha256": "9e77d62fc6bd9244c11cd5daf0b9d16a865eebc84b56308000052aa2d6726a35",
-      "label": {
-        "en": "Adam · 1.3B · A₀=0 · A₁≤10^6",
-        "zh": "Adam · 1.3B · A₀=0 · A₁≤10^6"
-      },
-      "note": {
-        "en": "Same 124M checkpoint trajectory. T = Ση, A₀ fixed at zero; six free parameters. A₁ reached its search bound.",
-        "zh": "同一条 124M checkpoint 轨迹。T = Ση，固定 A₀=0，其余六参自由拟合。A₁ 达到搜索上限。"
-      },
-      "sensitivity": true
-    },
-    {
-      "model": "124M",
-      "corpus": "OpenWebText",
-      "optimizer": "Adam",
-      "peakLR": 0.0003,
-      "batchSize": 16,
-      "clock": "sum_eta",
-      "ratio": "B/eta",
-      "forkTokensB": 1.3,
-      "endpointTokensB": 1.625,
-      "horizon": "h1",
-      "sharedTrunkGroup": "adam-124m-multicheckpoint",
-      "id": "adam-checkpoint-h1-a0zero-cap10000000",
-      "parentId": "adam-checkpoint-h1",
-      "group": "adam-checkpoints",
-      "qF": 0.4632759477173893,
-      "qK": 0.8967352302987897,
-      "fixedA0": 0,
-      "A1Cap": 10000000,
-      "A1": 1334607.0937343922,
-      "A1AtCap": false,
-      "source": "output/plots/124m-adam-six-parameter-A0-zero-A1-cap1e7-20261201/h1/frozen_fit.json",
-      "sha256": "bee0fb1cf28897e0c19594d7a53607a9fbbe06e3f11d9b82ebadd143de99dc9c",
-      "planSource": "output/plots/124m-adam-six-parameter-A0-zero-A1-cap1e7-20261201/analysis_plan.json",
-      "planSha256": "a4050068757bedd7ff96a134eac6a681853594c56ba805e873e3d4243e41bfb5",
-      "label": {
-        "en": "Adam · 1.3B · A₀=0 · A₁≤10^7",
-        "zh": "Adam · 1.3B · A₀=0 · A₁≤10^7"
-      },
-      "note": {
-        "en": "Same 124M checkpoint trajectory. T = Ση, A₀ fixed at zero; six free parameters. A₁ stayed below its search bound.",
-        "zh": "同一条 124M checkpoint 轨迹。T = Ση，固定 A₀=0，其余六参自由拟合。A₁ 低于搜索上限。"
-      },
-      "sensitivity": true
-    },
-    {
-      "model": "124M",
-      "corpus": "OpenWebText",
-      "optimizer": "Adam",
-      "peakLR": 0.0003,
-      "batchSize": 16,
-      "clock": "sum_eta",
-      "ratio": "B/eta",
-      "forkTokensB": 2.6,
-      "endpointTokensB": 3.25,
-      "horizon": "h2",
-      "sharedTrunkGroup": "adam-124m-multicheckpoint",
-      "id": "adam-checkpoint-h2-a0zero-cap100000",
-      "parentId": "adam-checkpoint-h2",
-      "group": "adam-checkpoints",
-      "qF": 0.3471156022354857,
-      "qK": 1.3237175071977163,
-      "fixedA0": 0,
-      "A1Cap": 100000,
-      "A1": 99999.99999999985,
-      "A1AtCap": true,
-      "source": "output/plots/124m-adam-six-parameter-A0-zero-transfer-20261201/h2/frozen_fit.json",
-      "sha256": "723f122e9e0147c45f6de5bb6742320b73f5b3ab1975afebc9fb704286d0b954",
-      "planSource": "output/plots/124m-adam-six-parameter-A0-zero-transfer-20261201/analysis_plan.json",
-      "planSha256": "53f39ac9a4df5dd11116ded35fa00ed0717c8f69a82bc0387e9e299d8ffd583c",
-      "label": {
-        "en": "Adam · 2.6B · A₀=0 · A₁≤10^5",
-        "zh": "Adam · 2.6B · A₀=0 · A₁≤10^5"
-      },
-      "note": {
-        "en": "Same 124M checkpoint trajectory. T = Ση, A₀ fixed at zero; six free parameters. A₁ reached its search bound.",
-        "zh": "同一条 124M checkpoint 轨迹。T = Ση，固定 A₀=0，其余六参自由拟合。A₁ 达到搜索上限。"
-      },
-      "sensitivity": true
-    },
-    {
-      "model": "124M",
-      "corpus": "OpenWebText",
-      "optimizer": "Adam",
-      "peakLR": 0.0003,
-      "batchSize": 16,
-      "clock": "sum_eta",
-      "ratio": "B/eta",
-      "forkTokensB": 2.6,
-      "endpointTokensB": 3.25,
-      "horizon": "h2",
-      "sharedTrunkGroup": "adam-124m-multicheckpoint",
-      "id": "adam-checkpoint-h2-a0zero-cap1000000",
-      "parentId": "adam-checkpoint-h2",
-      "group": "adam-checkpoints",
-      "qF": 0.4317044530267187,
-      "qK": 0.9359036118819388,
-      "fixedA0": 0,
-      "A1Cap": 1000000,
-      "A1": 999999.9999999978,
-      "A1AtCap": true,
-      "source": "output/plots/124m-adam-six-parameter-A0-zero-A1-relaxed-20261201/h2/frozen_fit.json",
-      "sha256": "089b9f23494cc60af45fd2311fc24e6ca86c8a56c724abd97a1d1951c2950492",
-      "planSource": "output/plots/124m-adam-six-parameter-A0-zero-A1-relaxed-20261201/analysis_plan.json",
-      "planSha256": "9e77d62fc6bd9244c11cd5daf0b9d16a865eebc84b56308000052aa2d6726a35",
-      "label": {
-        "en": "Adam · 2.6B · A₀=0 · A₁≤10^6",
-        "zh": "Adam · 2.6B · A₀=0 · A₁≤10^6"
-      },
-      "note": {
-        "en": "Same 124M checkpoint trajectory. T = Ση, A₀ fixed at zero; six free parameters. A₁ reached its search bound.",
-        "zh": "同一条 124M checkpoint 轨迹。T = Ση，固定 A₀=0，其余六参自由拟合。A₁ 达到搜索上限。"
-      },
-      "sensitivity": true
-    },
-    {
-      "model": "124M",
-      "corpus": "OpenWebText",
-      "optimizer": "Adam",
-      "peakLR": 0.0003,
-      "batchSize": 16,
-      "clock": "sum_eta",
-      "ratio": "B/eta",
-      "forkTokensB": 2.6,
-      "endpointTokensB": 3.25,
-      "horizon": "h2",
-      "sharedTrunkGroup": "adam-124m-multicheckpoint",
-      "id": "adam-checkpoint-h2-a0zero-cap10000000",
-      "parentId": "adam-checkpoint-h2",
-      "group": "adam-checkpoints",
-      "qF": 0.4351780556243896,
-      "qK": 0.9242550699813188,
-      "fixedA0": 0,
-      "A1Cap": 10000000,
-      "A1": 1188154.7196614281,
-      "A1AtCap": false,
-      "source": "output/plots/124m-adam-six-parameter-A0-zero-A1-cap1e7-20261201/h2/frozen_fit.json",
-      "sha256": "9301421000d0bf6e8730280a83ea0ddad47a2ccfcf1c48b8b02d4708c1c08fe7",
-      "planSource": "output/plots/124m-adam-six-parameter-A0-zero-A1-cap1e7-20261201/analysis_plan.json",
-      "planSha256": "a4050068757bedd7ff96a134eac6a681853594c56ba805e873e3d4243e41bfb5",
-      "label": {
-        "en": "Adam · 2.6B · A₀=0 · A₁≤10^7",
-        "zh": "Adam · 2.6B · A₀=0 · A₁≤10^7"
-      },
-      "note": {
-        "en": "Same 124M checkpoint trajectory. T = Ση, A₀ fixed at zero; six free parameters. A₁ stayed below its search bound.",
-        "zh": "同一条 124M checkpoint 轨迹。T = Ση，固定 A₀=0，其余六参自由拟合。A₁ 低于搜索上限。"
-      },
-      "sensitivity": true
-    },
-    {
-      "model": "124M",
-      "corpus": "OpenWebText",
-      "optimizer": "Adam",
-      "peakLR": 0.0003,
-      "batchSize": 16,
-      "clock": "sum_eta",
-      "ratio": "B/eta",
-      "forkTokensB": 5.2,
-      "endpointTokensB": 6.5,
-      "horizon": "h3",
-      "sharedTrunkGroup": "adam-124m-multicheckpoint",
-      "id": "adam-checkpoint-h3-a0zero-cap1000000",
-      "parentId": "adam-checkpoint-h3",
-      "group": "adam-checkpoints",
-      "qF": 0.36995027352646653,
-      "qK": 1.0628759699646617,
-      "fixedA0": 0,
-      "A1Cap": 1000000,
-      "A1": 319925.96490208723,
-      "A1AtCap": false,
-      "source": "output/plots/124m-adam-six-parameter-A0-zero-transfer-20261201/h3/frozen_fit.json",
-      "sha256": "664efced1b4b1e998433988464fe933b2f4cdd86f741309a3364e70beb66aa28",
-      "planSource": "output/plots/124m-adam-six-parameter-A0-zero-transfer-20261201/analysis_plan.json",
-      "planSha256": "53f39ac9a4df5dd11116ded35fa00ed0717c8f69a82bc0387e9e299d8ffd583c",
-      "label": {
-        "en": "Adam · 5.2B · A₀=0 · A₁≤10^6",
-        "zh": "Adam · 5.2B · A₀=0 · A₁≤10^6"
-      },
-      "note": {
-        "en": "Same 124M checkpoint trajectory. T = Ση, A₀ fixed at zero; six free parameters. A₁ stayed below its search bound.",
-        "zh": "同一条 124M checkpoint 轨迹。T = Ση，固定 A₀=0，其余六参自由拟合。A₁ 低于搜索上限。"
-      },
-      "sensitivity": true
-    },
-    {
-      "id": "legacy-wsd-fit",
-      "group": "alternate",
-      "intervention": true,
-      "model": "300M",
-      "optimizer": "SGD",
-      "corpus": "OpenWebText",
-      "label": {
-        "en": "300M · WSD · cap 10⁵",
-        "zh": "300M · WSD · 上限 10⁵"
-      },
-      "note": {
-        "en": "SGD · OpenWebText · B=128 · T = Ση. WSD fit over the terminal decade. Both noise amplitude bounds are 10⁵. Compare the same loss under the other bound.",
-        "zh": "SGD · OpenWebText · B=128 · T = Ση。在 WSD 内在时间最后一个数量级内拟合。两个噪声幅度上限均为 10⁵。可与另一上限下同一条轨迹的结果对照。"
-      },
-      "qK": 20.473385080516668,
-      "qF": 0.12024832725999497,
-      "clock": "physical intrinsic time T=sum eta on the uniform 0.0025 half-macro grid",
-      "source": ".worktrees/nanogpt30m-e2e-sgd-rpath-factorization-v001/experiments/results/nanogpt300m-e2e-sgd-unified-phase-surrogate-refined-wsd-fit-v001/summary.json",
-      "sha256": "9bb0f58d3f48d397ceed9fcc6bb28cf6d9791d31628691d50ad139567a926485",
-      "sourceKey": "fit.parameters"
-    },
-    {
-      "id": "legacy-wsd-noise_amplitude_upper_bound_sensitivity",
-      "group": "alternate",
-      "intervention": true,
-      "model": "300M",
-      "optimizer": "SGD",
-      "corpus": "OpenWebText",
-      "label": {
-        "en": "300M · WSD · cap 10⁷",
-        "zh": "300M · WSD · 上限 10⁷"
-      },
-      "note": {
-        "en": "SGD · OpenWebText · B=128 · T = Ση. WSD fit over the terminal decade. Both noise amplitude bounds are 10⁷. Compare the same loss under the other bound.",
-        "zh": "SGD · OpenWebText · B=128 · T = Ση。在 WSD 内在时间最后一个数量级内拟合。两个噪声幅度上限均为 10⁷。可与另一上限下同一条轨迹的结果对照。"
-      },
-      "qK": 0.30033883949028245,
-      "qF": 1.0628227080557604,
-      "clock": "physical intrinsic time T=sum eta on the uniform 0.0025 half-macro grid",
-      "source": ".worktrees/nanogpt30m-e2e-sgd-rpath-factorization-v001/experiments/results/nanogpt300m-e2e-sgd-unified-phase-surrogate-refined-wsd-fit-v001/summary.json",
-      "sha256": "9bb0f58d3f48d397ceed9fcc6bb28cf6d9791d31628691d50ad139567a926485",
-      "sourceKey": "noise_amplitude_upper_bound_sensitivity.parameters"
-    },
-    {
-      "id": "legacy-adamw-tail",
-      "group": "alternate",
-      "intervention": true,
-      "model": "124M",
-      "optimizer": "AdamW",
-      "corpus": "OpenWebText",
-      "label": {
-        "en": "124M · AdamW · tail only",
-        "zh": "124M · AdamW · 仅尾段"
-      },
-      "note": {
-        "en": "OpenWebText · AdamW · 8-1-1 tail only. The clock Ση is reset at the checkpoint. The protocol differs from the four Adam checkpoint fits.",
-        "zh": "OpenWebText · AdamW · 仅拟合 8-1-1 尾段。时钟 Ση 在分叉点重新计时，与四个 Adam 多 checkpoint 拟合的窗口不同。"
-      },
-      "qK": 0.9313610763303021,
-      "qF": 4.9290103528668885,
-      "clock": "tail intrinsic time sum eta relative to shared checkpoint",
-      "source": ".worktrees/nanogpt30m-e2e-sgd-rpath-factorization-v001/experiments/results/nanogpt124m-e2e-adamw-unified-phase-surrogate-v001/summary.json",
-      "sha256": "80f4b17de094862b19ac69c4176dde25421487d4304c481d7bf82dc847ea616f",
-      "sourceKey": "fit.parameters"
     }
   ]
 }

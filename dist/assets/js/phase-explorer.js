@@ -19,7 +19,7 @@
   const paperPosition = (x,y) => [18.056492+56.69363*x,92.10426-35.43351*y];
   const paperPoints = points => points.map(([x,y]) => paperPosition(x,y).join(',')).join(' ');
   const COPY = {
-    en:{modes:['LLM fits','Theoretical phases'],modeLabel:'View',fitLabel:'Selected fit',closeup:'Fitted response exponents',fitPlot:'Fitted coordinates with a reference at qK = 1. Select a point or choose a run from the list.',full:'Full range',near:'Zoom near 1',range:'Axis range',chooseFit:'Training run',refits:'A₀ = 0 refits of the same runs (open symbols)',corpus:'Other protocols',beyondMap:'Outside the range of the theoretical map.',outside:n=>n+' outside the zoom range',selectedOutside:'Selected fit outside this range',first:'Figure 1 fit',example:'Theoretical example',views:['Loss','Single response','Time integrals'],viewLabel:'Choose what to compare',phaseLabel:'Select a phase',phase:'Phase',
+    en:{modes:['LLM fits','Theoretical phases'],modeLabel:'View',fitLabel:'Selected fit',closeup:'Fitted response exponents',fitPlot:'Fitted coordinates with a reference at qK = 1. Select a point to see its fitted exponents.',full:'Full range',near:'Zoom near 1',range:'Axis range',first:'Figure 1 fit',example:'Theoretical example',views:['Loss','Single response','Time integrals'],viewLabel:'Choose what to compare',phaseLabel:'Select a phase',phase:'Phase',
       family:{LM:'Long memory',IM:'Integrable memory',FB:'Finite bulk',boundary:'Boundary example'},
       time:'Intrinsic time T',mapX:'Forcing exponent qF',mapY:'Response exponent qK',flat:'Finite bulk',
       forcing:'Forcing F',memory:'Memory M',loss:'Loss R',kernel:'Single response k',intF:'Integrated F',intK:'Integrated k',
@@ -27,7 +27,7 @@
       singleScope:'F is the forcing; k is the response to one injection, not accumulated memory M.',
       cumulativeScope:'Time integrals of F and k, not accumulated memory M or total loss.',
       lossScope:'Loss R equals forcing F plus accumulated memory M.',selected:'Selected',model:'Idealized surrogate'},
-    zh:{modes:['LLM 拟合','理论相区'],modeLabel:'视图',fitLabel:'选中的拟合',closeup:'训练轨迹的响应指数',fitPlot:'拟合坐标与 qK = 1 参照线。点选标记或从列表选择一次训练。',full:'完整范围',near:'放大 1 附近',range:'坐标范围',chooseFit:'选择训练记录',refits:'同一轨迹固定 A₀ = 0 的对照拟合（空心）',corpus:'其他实验设置',beyondMap:'该点超出左侧理论相图范围。',outside:n=>n+' 个点在放大范围外',selectedOutside:'当前选中点在放大范围外',first:'图 1 的拟合',example:'理论示例',views:['Loss','单次响应','时间积分'],viewLabel:'选择对比内容',phaseLabel:'选择区域',phase:'区域',
+    zh:{modes:['LLM 拟合','理论相区'],modeLabel:'视图',fitLabel:'选中的拟合',closeup:'训练轨迹的响应指数',fitPlot:'拟合坐标与 qK = 1 参照线。点选标记可查看拟合的响应指数。',full:'完整范围',near:'放大 1 附近',range:'坐标范围',first:'图 1 的拟合',example:'理论示例',views:['Loss','单次响应','时间积分'],viewLabel:'选择对比内容',phaseLabel:'选择区域',phase:'区域',
       family:{LM:'Long memory',IM:'Integrable memory',FB:'Finite bulk',boundary:'边界示例'},
       time:'Intrinsic time T',mapX:'Forcing 指数 qF',mapY:'单次响应指数 qK',flat:'Finite bulk',
       forcing:'Forcing F',memory:'Memory M',loss:'Loss R',kernel:'单次响应 k',intF:'F 的积分',intK:'k 的积分',
@@ -39,20 +39,13 @@
   const FIT_GROUPS = {
     baseline:{en:'Baseline SGD',zh:'基准 SGD',glyph:'circle'},
     'high-lr':{en:'High-LR SGD',zh:'大 LR SGD',glyph:'square'},
-    muon:{en:'Muon',zh:'Muon',glyph:'diamond'},
-    'sgd-checkpoints':{en:'SGD checkpoints',zh:'SGD 多 checkpoint',glyph:'up'},
-    'adam-checkpoints':{en:'Adam checkpoints',zh:'Adam 多 checkpoint',glyph:'plus'},
-    wsd:{en:'WSD',zh:'WSD',glyph:'down'},
-    corpus:{en:'Corpus interventions',zh:'语料干预',glyph:'hexagon'},
-    alternate:{en:'Diagnostic fits',zh:'诊断拟合',glyph:'x'}
+    'sgd-checkpoints':{en:'SGD checkpoints (A₀=0)',zh:'SGD 多 checkpoint（A₀=0）',glyph:'up'},
+    wsd:{en:'WSD',zh:'WSD',glyph:'down'}
   };
   const FIT_GLYPHS={
     circle:'M-4.3,0a4.3,4.3 0 1,0 8.6,0a4.3,4.3 0 1,0 -8.6,0',
-    square:'M-3.7,-3.7h7.4v7.4h-7.4z', diamond:'M0,-5 5,0 0,5 -5,0z',
+    square:'M-3.7,-3.7h7.4v7.4h-7.4z',
     up:'M0,-4.8 4.8,3.8 -4.8,3.8z', down:'M0,4.8 4.8,-3.8 -4.8,-3.8z',
-    plus:'M-1.65,-4.7h3.3v3.05h3.05v3.3H1.65V4.7h-3.3V1.65H-4.7v-3.3h3.05z',
-    x:'M-2.2,-4.5 0,-2.3 2.2,-4.5 4.5,-2.2 2.3,0 4.5,2.2 2.2,4.5 0,2.3 -2.2,4.5 -4.5,2.2 -2.3,0 -4.5,-2.2z',
-    hexagon:'M4.8,0 2.4,4.2 -2.4,4.2 -4.8,0 -2.4,-4.2 2.4,-4.2z',
   };
   const superscript = n => String(n).replace(/[0-9-]/g, c => ({'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'})[c]);
   const power = n => n === 0 ? '1' : `10${superscript(n)}`;
@@ -126,13 +119,6 @@
         </div>
         <svg class="phase-explorer__closeup" viewBox="0 0 360 248" role="group" aria-label="${c.fitPlot}"></svg>
         <div class="phase-fit-legend"></div>
-        <div class="phase-fit-options">
-          <label><input type="checkbox" data-show-refits> ${c.refits}</label>
-          <label><input type="checkbox" data-show-interventions> ${c.corpus}</label>
-        </div>
-        <div class="phase-fit-range-note" aria-live="polite" hidden></div>
-        <label class="phase-fit-picker"><span>${c.chooseFit}</span><select data-fit-picker></select></label>
-        <div class="phase-fit-detail" data-fit-note hidden></div>
       </div>
       <div class="phase-explorer__main" hidden>
         <div class="phase-explorer__panel-head"><span class="phase-explorer__control-label" id="${uid}-views">${c.viewLabel}</span>
@@ -172,9 +158,7 @@
     const fitLayer = svg('g',{class:'phase-map-fits'});
     mapSvg.append(fitLayer);
 
-    const picker = q('[data-fit-picker]'), showRefits = q('[data-show-refits]');
-    const showCorpus = q('[data-show-interventions]');
-    const legend = q('.phase-fit-legend'), rangeNote = q('.phase-fit-range-note');
+    const legend = q('.phase-fit-legend');
     const labelOf = fit => fit.label?.[lang] || `${fit.model} · ${fit.corpus}`;
     const groupOf = fit => fit.group || 'baseline';
     const fitEntries = new Map();
@@ -183,7 +167,7 @@
     closeup.append(layers.grid,layers.points,layers.labels);
     const bounds = {left:40, right:344, top:17, bottom:209};
     const limits = [0,1,0,2];
-    let range = 'full', zoomFrame = 0, eligible = [];
+    let range = 'full', zoomFrame = 0;
     const onPaper = fit => fit.qF>=0 && fit.qF<=2.05 && fit.qK>=0 && fit.qK<=2;
     const inWindow = (fit, domain) => fit.qF>=domain[0]-1e-9 && fit.qF<=domain[1]+1e-9 &&
       fit.qK>=domain[2]-1e-9 && fit.qK<=domain[3]+1e-9;
@@ -200,9 +184,10 @@
     });
     data.fits.forEach(fit=>{
       const aria=`${labelOf(fit)}, qF ${fit.qF.toFixed(3)}, qK ${fit.qK.toFixed(3)}`;
+      const title=[aria,fit.note?.[lang]].filter(Boolean).join(' · ');
       const button=svg('g',{class:'phase-fit-choice',role:'button',tabindex:'0','data-fit':fit.id,
-        'data-group':groupOf(fit),'data-refit':Boolean(fit.sensitivity),'aria-label':aria});
-      button.append(svg('title',{},aria),svg('circle',{r:7,class:'phase-fit-hit'}),
+        'data-group':groupOf(fit),'aria-label':aria,'aria-description':fit.note?.[lang] || ''});
+      button.append(svg('title',{},title),svg('circle',{r:7,class:'phase-fit-hit'}),
         svg('circle',{r:7.8,class:'phase-fit-ring'}),makeFitSymbol(fit));
       button.addEventListener('click',()=>selectFit(fit));
       button.addEventListener('keydown',event=>{
@@ -213,41 +198,17 @@
       if(onPaper(fit)){
         const [x,y]=paperPosition(fit.qF,fit.qK);
         overview=svg('g',{transform:`translate(${x} ${y}) scale(.29)`,
-          class:'phase-fit-overview','data-group':groupOf(fit),'data-refit':Boolean(fit.sensitivity),
+          class:'phase-fit-overview','data-group':groupOf(fit),
           'data-fit-dot':fit.id,'aria-hidden':'true'});
-        overview.append(svg('title',{},aria),svg('circle',{r:7,class:'phase-fit-ring'}),makeFitSymbol(fit));
+        overview.append(svg('title',{},title),svg('circle',{r:7,class:'phase-fit-ring'}),makeFitSymbol(fit));
         overview.addEventListener('click',()=>selectFit(fit));fitLayer.append(overview);
       }
       fitEntries.set(fit.id,{button,overview});
     });
-    function refreshPicker() {
-      eligible = data.fits.filter(fit=>(showRefits.checked || !fit.sensitivity) &&
-        (showCorpus.checked || !fit.intervention));
-      if(!eligible.includes(selectedFit))selectedFit=data.fits[0];
-      picker.replaceChildren();
-      groups.forEach(group=>{
-        const items=eligible.filter(fit=>groupOf(fit)===group);
-        legend.querySelector(`[data-group="${group}"]`).hidden=!items.length;
-        if(!items.length)return;
-        const options=document.createElement('optgroup');
-        options.label=FIT_GROUPS[group][lang];
-        items.forEach(fit=>{
-          const option=document.createElement('option');
-          option.value=fit.id;option.textContent=labelOf(fit);
-          options.append(option);
-        });
-        picker.append(options);
-      });
-      for(const fit of data.fits){
-        const dot=fitEntries.get(fit.id).overview;
-        if(dot)dot.style.display=eligible.includes(fit)?'':'none';
-      }
-      picker.value=selectedFit.id;
-    }
     function fitDomain() {
-      const xs=eligible.map(f=>f.qF),ys=eligible.map(f=>f.qK);
+      const xs=data.fits.map(f=>f.qF),ys=data.fits.map(f=>f.qK);
       if(range==='near'){
-        const near=eligible.filter(f=>f.qK>=.8 && f.qK<=1.2).map(f=>f.qF);
+        const near=data.fits.filter(f=>f.qK>=.8 && f.qK<=1.2).map(f=>f.qF);
         if(!near.length)return [0,1,.8,1.2];
         const lo=Math.min(...near), hi=Math.max(...near), pad=Math.max(.04,(hi-lo)*.1);
         const minX=Math.floor((lo-pad)*20)/20;
@@ -286,23 +247,16 @@
         svg('text',{x:right,y:243,'text-anchor':'end',class:'phase-fit-axis'},'qF'));
       for(const fit of data.fits){
         const {button}=fitEntries.get(fit.id);
-        const visible=eligible.includes(fit)&&inWindow(fit,limits);
+        const visible=inWindow(fit,limits);
         button.style.display=visible?'':'none';
         if(visible)button.setAttribute('transform',`translate(${px(fit.qF)} ${py(fit.qK)})`);
       }
-    }
-    function rangeStatus() {
-      const domain=fitDomain();
-      const outside=eligible.filter(fit=>!inWindow(fit,domain)).length;
-      rangeNote.hidden=!outside;
-      rangeNote.textContent=outside?c.outside(outside)+(inWindow(selectedFit,domain)?'':` · ${c.selectedOutside}`):'';
     }
     function changeRange(next,animate=true) {
       range=next;cancelAnimationFrame(zoomFrame);zoomFrame=0;
       host.querySelectorAll('[data-fit-range]').forEach(button=>
         button.setAttribute('aria-pressed',String(button.dataset.fitRange===range)));
       const target=fitDomain(),start=limits.slice();
-      rangeStatus();
       if(!animate||reduced.matches||target.every((v,i)=>v===start[i])){
         limits.splice(0,4,...target);drawFits();return;
       }
@@ -322,24 +276,16 @@
     }
     host.querySelectorAll('[data-fit-range]').forEach(button=>
       button.addEventListener('click',()=>changeRange(button.dataset.fitRange)));
-    picker.addEventListener('change',()=>{
-      const fit=eligible.find(item=>item.id===picker.value);if(fit)selectFit(fit);
-    });
-    showRefits.parentElement.hidden=!data.fits.some(fit=>fit.sensitivity);
-    showCorpus.parentElement.hidden=!data.fits.some(fit=>fit.intervention);
-    [showRefits,showCorpus].forEach(control=>control.addEventListener('change',()=>{
-      refreshPicker();changeRange(range,false);updateView();
-    }));
     closeup.addEventListener('keydown',event=>{
       if(!['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
-      const visible=eligible.filter(fit=>inWindow(fit,fitDomain()));
+      const visible=data.fits.filter(fit=>inWindow(fit,fitDomain()));
       const at=visible.findIndex(fit=>fitEntries.get(fit.id).button===document.activeElement);
       if(at<0)return;
       const delta=['ArrowLeft','ArrowUp'].includes(event.key)?-1:1;
       const i=event.key==='Home'?0:event.key==='End'?visible.length-1:(at+delta+visible.length)%visible.length;
       event.preventDefault();fitEntries.get(visible[i].id).button.focus();selectFit(visible[i]);
     });
-    refreshPicker();changeRange('full',false);
+    changeRange('full',false);
     function updateMapMarker(item) {
       // FB is a categorical strip: its vertical position is not a qK value.
       const isBulk=item.qK==null;
@@ -377,10 +323,6 @@
       q('.phase-explorer__main').hidden = isFit;
       host.querySelectorAll('[data-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mode===mode)));
       if(isFit){
-        picker.value=selectedFit.id;
-        const note=q('[data-fit-note]');
-        note.textContent=[selectedFit.note?.[lang], onPaper(selectedFit)?'':c.beyondMap].filter(Boolean).join(' ');
-        note.hidden=!note.textContent;
         for(const [id,{button,overview}] of fitEntries){
           const active=id===selectedFit.id;
           button.setAttribute('aria-pressed',String(active));
@@ -390,7 +332,6 @@
         // Highlight the exact coordinate on top of coincident fits.
         if(overview)fitLayer.append(overview);
         if(document.activeElement!==button)layers.points.append(button);
-        rangeStatus();
       }
       phaseButtons.forEach(button => {
         const item = data.phases[button.dataset.phase];

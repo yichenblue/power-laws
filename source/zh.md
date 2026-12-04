@@ -48,7 +48,7 @@ reading_guide:
           id: two-implementations-of-the-same-ratio-path
         - title: "再改变路径，用冻结的参数预测 WSD"
           id: fit-one-schedule-and-predict-another
-    - title: "换语料、优化器和 checkpoint，对齐的位置还稳吗？"
+    - title: "换语料、学习率和 checkpoint，相图上的位置还稳吗？"
       id: why-does-the-memory-exponent-keep-landing-near-one
       subsections:
         - title: "在四个 checkpoint 重复同一种干预"
@@ -88,15 +88,15 @@ Yichen Wang · Fanghui Liu · Yudong Chen
 
 刚刚画出蓝色虚线的七个参数中，有两个也是简化模型相图的坐标。横轴 \\(q_{\mathcal F}\\) 衡量可学习的初始误差消退多快，纵轴 \\(q_{\mathcal K}\\) 衡量一次噪声注入的影响消退多快。那条 300M 训练轨迹给出 \\((q_{\mathcal F},q_{\mathcal K})=(0.291,0.989)\\)。[图](#phase-explorer)把这组数标在论文的 \\(3+3(+2)\\) 相图上。
 
-<figure class="phase-explorer research-interactive-figure" id="phase-explorer" data-phase-explorer data-map-source="./assets/images/phase-map-paper.svg" data-source="./assets/data/phase-explorer.json?v=20261203-fit-selection" data-lang="zh">
+<figure class="phase-explorer research-interactive-figure" id="phase-explorer" data-phase-explorer data-map-source="./assets/images/phase-map-paper.svg" data-source="./assets/data/phase-explorer.json?v=20261204-sgd-zero" data-lang="zh">
   <div class="phase-explorer__fallback">
-    <img src="./assets/images/phase-explorer-static.svg?v=20261203-fit-selection" width="780" height="376" alt="完整传播相图和语言模型的拟合点；纵轴从 0 到 2，横线标出 qK=1。" loading="lazy">
+    <img src="./assets/images/phase-explorer-static.svg?v=20261204-sgd-zero" width="780" height="376" alt="完整传播相图和语言模型的拟合点；纵轴从 0 到 2，横线标出 qK=1。" loading="lazy">
   </div>
   <div class="phase-explorer__interactive" hidden></div>
-  <figcaption><strong>不同训练设置下的响应指数。</strong>圆环标出<a href="#training-clock-animation">图</a>用来预测 WSD 的 300M 拟合。先看全部点与横线之间的距离，再放大到 1 附近。选择一个点可以查看它的两个指数、训练时钟和拟合设置。</figcaption>
+  <figcaption><strong>不同训练设置下的响应指数。</strong>圆环标出<a href="#training-clock-animation">图</a>用来预测 WSD 的 300M 拟合。先看全部点与横线之间的距离，再放大到 1 附近。点选拟合点可查看两个指数，悬停可查看训练时钟和拟合设置。</figcaption>
 </figure>
 
-这个点落在长期记忆区 LM₁ 一侧，紧贴它与可积记忆区 IM₁ 的分界线 \\(q_{\mathcal K}=1\\)。这条线之所以重要，是因为在简化模型中，如果过去的每一步都注入同等强度的噪声，留到今天的总权重在线上方趋向有限值，在线下方仍会增长。放眼图中的 20 个主要拟合，19 个的 \\(q_{\mathcal K}\\) 落在 0.8–1.2。位置来自训练记录，边界的含义来自理论。
+这个点落在长期记忆区 LM₁ 一侧，紧贴它与可积记忆区 IM₁ 的分界线 \\(q_{\mathcal K}=1\\)。这条线之所以重要，是因为在简化模型中，如果过去的每一步都注入同等强度的噪声，留到今天的总权重在线上方趋向有限值，在线下方仍会增长。图中 15 个普通 SGD 拟合的 \\(q_{\mathcal K}\\) 从 0.869 到 1.030（取三位小数）。位置来自训练记录，边界的含义来自理论。
 
 我们怎么知道该用这两个坐标？要回答这个问题，得回到简化模型，看一次随机更新究竟在 loss 里留下了什么。
 
@@ -600,24 +600,22 @@ $$
 保留刚才估计的两个指数、三个幅度、核的时间尺度和 loss floor，把积分中的 \\(r(T)\\) 换成 WSD 的路径。[图](#training-clock-animation)的蓝色虚线跟随实测 loss 在退火阶段下弯。WSD 的验证 loss 只在这最后一次比较时出现。论文另有固定 \\(q_{\mathcal K}=1\\) 的六参数对照；这里画出的曲线和相图里的 0.989 均来自指数自由拟合的版本。
 {: #prediction-takeaway}
 
-## 换语料、优化器和 checkpoint，对齐的位置还稳吗？
+## 换语料、学习率和 checkpoint，相图上的位置还稳吗？
 {: #why-does-the-memory-exponent-keep-landing-near-one}
 
-跨方案预测检验了一次 300M 拟合。另一个问题是，换一组训练记录重新估计，还会回到相图的同一带吗？[图](#phase-explorer)默认展示的 20 个自然文本拟合中，\\(q_{\mathcal K}\\) 的中位数为 0.953。把峰值学习率提高到 0.1，124M 和 300M 两个点分别为 0.948 和 0.960。Hybrid Muon 的 0.794 离边界更远。这些拟合有些共用训练前缀，各次运行也采用各自的训练时钟。
+跨方案预测检验了一次 300M 拟合。换一组训练记录重新估计，还会回到相图的同一带吗？[图](#phase-explorer)中的 15 个普通 SGD 拟合涵盖三种语料、两种模型规模、多个峰值学习率和四个分叉点，记忆指数的中位数为 0.960。把峰值学习率提高到 0.1，124M 和 300M 两个点的 \\(q_{\mathcal K}\\) 分别为 0.948 和 0.960。不同拟合采用的训练窗口有所差异，一些分支共用了训练前缀。
 
 <details markdown="1">
-<summary>20 个主要拟合的实验设置与四个基准点的坐标</summary>
+<summary>15 个 SGD 拟合的实验设置与四个基准点的坐标</summary>
 
 | 拟合设置 | \\(q_{\mathcal K}\\) |
 |---|---|
 | 四组基准 SGD（124M / 300M） | 0.952–1.017 |
 | 8-1-1，峰值 LR 提到 0.1（124M / 300M） | 0.948、0.960 |
-| 124M SGD，四个分叉点由早到晚 | 0.942、0.852、1.018、0.953 |
-| 124M Adam，同样四个分叉点 | 0.999、0.939、0.959、1.063 |
+| 124M SGD，四个分叉点由早到晚，固定 \\(A_0=0\\) | 0.962、1.030、0.963、0.922 |
 | 124M SGD，直接拟合五条 WSD（峰值 LR 0.0025–0.1） | 0.869–0.972 |
-| 300M Hybrid Muon，8-1-1 | 0.794 |
 
-SGD 和 Adam 的多 checkpoint 拟合均采用 \\(T=\sum_t\eta_t\\)。Hybrid Muon 根据短程校准采用归一化平方时钟 \\(T=\sum_t(\eta_t/\eta_{\rm base})^2\\)，相应的比值与 \\(B/\eta^2\\) 成正比。后者是该实验采用的经验坐标。下表列出四个基准拟合的两维坐标。
+对四条 SGD checkpoint 分支，我们取 \\(T=\sum_t\eta_t\\) 为内在时间，将噪声源的恒定幅度固定为 \\(A_0=0\\)，在相同的 \\(A_1\le 10^5\\) 约束下分别拟合其余六个参数。下表列出四个基准拟合的两维坐标。
 
 | 训练数据与模型 | tokens | \\(q_{\mathcal F}\\) | \\(q_{\mathcal K}\\) |
 |---|---:|---:|---:|
@@ -631,7 +629,7 @@ SGD 和 Adam 的多 checkpoint 拟合均采用 \\(T=\sum_t\eta_t\\)。Hybrid Muo
 ### 在四个 checkpoint 重复同一种干预
 {: #why-loss-drops-when-learning-rate-falls}
 
-不同训练阶段的对齐可以在同一条训练主线上检验。我们分别用 SGD 和 Adam 在 OpenWebText 上训练 124M nanoGPT，在 0.65B、1.30B、2.60B 和 5.20B tokens 处各启动一个 8-1-1 分支，与各自的恒定学习率主线对照。逐个分支自由拟合七个参数，SGD 的 \\(q_{\mathcal K}\\) 为 0.852–1.018，Adam 为 0.939–1.063。每个点都对应下面一条实测曲线。
+不同训练阶段的响应可以在同一条训练主线上比较。我们分别用 SGD 和 Adam 在 OpenWebText 上训练 124M nanoGPT，在 0.65B、1.30B、2.60B 和 5.20B tokens 处各启动一个 8-1-1 分支，与各自的恒定学习率主线对照。[图](#phase-explorer)中的四个 SGD checkpoint 点分别来自这四条 SGD 分支。下图展示两种优化器在各训练阶段降低学习率后的实测 loss。
 
 <figure class="checkpoint-decay research-interactive-figure" id="checkpoint-decay" data-checkpoint-decay data-source="./assets/data/checkpoint-decay.json?v=20261126" data-adam-source="./assets/data/checkpoint-decay-adam.json?v=20261201" data-lang="zh">
   <div class="checkpoint-decay__fallback"><img src="./assets/images/checkpoint-decay-static.svg" width="780" height="480" alt="SGD 在 OpenWebText 上训练 124M nanoGPT 时，四条 8-1-1 分支的 validation loss 和学习率。"></div>
@@ -680,7 +678,7 @@ OpenWebText、FineWeb 和 peS2o 的 8-1-1 尾部误差分别在 \\(q_{\mathcal K
 
 </details>
 
-三条曲线的低点都在 1 附近，但位置也会随拟合约束移动。以最早的 Adam 分支为例，自由拟合给出 0.999。固定 \\(A_0=0\\)，再把 \\(A_1\\) 的上限依次设为 \\(10^5,10^6,10^7\\)，便得到 2.557、0.990、0.887。[图](#phase-explorer)里可以打开 14 组同轨迹重拟合，逐点核对这种敏感性。另一个 300M WSD 对照中，仅放宽噪声幅度上限就使点估计从 20.473 移到 0.300。有限窗口支持的结论，是主要拟合集中在边界附近；要判定真实的渐近指数及其落在哪一侧，还需要独立的响应测量。
+三条曲线的低点都在 1 附近，但位置也会随拟合约束移动。以最早的 Adam 分支为例，自由拟合给出 0.999。固定 \\(A_0=0\\)，再把 \\(A_1\\) 的上限依次设为 \\(10^5,10^6,10^7\\)，便得到 2.557、0.990、0.887。另一个 300M WSD 对照中，仅放宽噪声幅度上限就使点估计从 20.473 移到 0.300。有限窗口支持的结论，是主要拟合集中在边界附近；要判定真实的渐近指数及其落在哪一侧，还需要独立的响应测量。
 
 用同一流程换一个任务，位置也确实会变。ImageNet-32 上的 ResNet-18 给出 \\((q_{\mathcal F},q_{\mathcal K})=(0.533,1.440)\\)（取三位小数），落在 IM₁ 内部。下方补充实验给出图像分类的拟合和谱，也列出了三组文本的 token 统计，可供追问哪些数据特征与相图位置有关。
 

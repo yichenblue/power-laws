@@ -216,8 +216,9 @@ def fitted_coordinates():
     for fit in points:
         assert all(math.isfinite(fit[key]) and fit[key] > 0 for key in ('qF','qK')),fit['id']
         assert set(fit['label']) == set(fit['note']) == {'en','zh'}
-        if fit.get('sensitivity'):
-            assert fit['parentId'] in ids and fit['fixedA0'] == 0
+        assert fit['optimizer'] == 'SGD'
+        if fit['group'] == 'sgd-checkpoints':
+            assert fit['fixedA0'] == 0
     return points
 
 
@@ -249,14 +250,11 @@ def render_poster(data):
     import base64
     from html import escape
 
-    fits = [fit for fit in data['fits']
-            if not fit.get('sensitivity', False) and not fit.get('intervention', False)]
+    fits = data['fits']
     styles = {
         'baseline': ('Baseline SGD', '#166a73', '<circle r="4"/>'),
         'high-lr': ('High LR', '#a75b12', '<rect x="-4" y="-4" width="8" height="8"/>'),
-        'muon': ('Muon', '#8954a3', '<path d="M0 -5 5 0 0 5 -5 0Z"/>'),
-        'sgd-checkpoints': ('SGD checkpoints', '#2c5fa6', '<path d="M0 -5 5 4 -5 4Z"/>'),
-        'adam-checkpoints': ('Adam checkpoints', '#b13b55', '<path d="M-1.8 -5 h3.6 v3.2 H5 v3.6 H1.8 V5 h-3.6 V1.8 H-5 v-3.6 h3.2Z"/>'),
+        'sgd-checkpoints': ('SGD checkpoints (A₀=0)', '#2c5fa6', '<path d="M0 -5 5 4 -5 4Z"/>'),
         'wsd': ('WSD fits', '#647b27', '<path d="M-5 -3 5 -3 0 5Z"/>'),
     }
     groups = [group for group in styles if any(fit.get('group', 'baseline') == group for fit in fits)]

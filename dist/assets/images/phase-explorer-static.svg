@@ -12,15 +12,10 @@
 <g transform="translate(38.74206 56.86235) scale(0.23)" fill="#166a73" stroke="white" stroke-width=".85"><title>124M · peS2o, qF=0.365, qK=0.995</title><circle r="4"/></g>
 <g transform="translate(39.02617 58.51950) scale(0.23)" fill="#a75b12" stroke="white" stroke-width=".85"><title>124M · LR 0.1, qF=0.370, qK=0.948</title><rect x="-4" y="-4" width="8" height="8"/></g>
 <g transform="translate(36.31216 58.07761) scale(0.23)" fill="#a75b12" stroke="white" stroke-width=".85"><title>300M · LR 0.1, qF=0.322, qK=0.960</title><rect x="-4" y="-4" width="8" height="8"/></g>
-<g transform="translate(28.81328 63.96665) scale(0.23)" fill="#8954a3" stroke="white" stroke-width=".85"><title>300M · Hybrid Muon, qF=0.190, qK=0.794</title><path d="M0 -5 5 0 0 5 -5 0Z"/></g>
-<g transform="translate(51.25188 58.74143) scale(0.23)" fill="#2c5fa6" stroke="white" stroke-width=".85"><title>SGD · fork 0.65B, qF=0.586, qK=0.942</title><path d="M0 -5 5 4 -5 4Z"/></g>
-<g transform="translate(44.92220 61.91366) scale(0.23)" fill="#2c5fa6" stroke="white" stroke-width=".85"><title>SGD · fork 1.3B, qF=0.474, qK=0.852</title><path d="M0 -5 5 4 -5 4Z"/></g>
-<g transform="translate(40.01551 56.02306) scale(0.23)" fill="#2c5fa6" stroke="white" stroke-width=".85"><title>SGD · fork 2.6B, qF=0.387, qK=1.018</title><path d="M0 -5 5 4 -5 4Z"/></g>
-<g transform="translate(35.41666 58.31973) scale(0.23)" fill="#2c5fa6" stroke="white" stroke-width=".85"><title>SGD · fork 5.2B, qF=0.306, qK=0.953</title><path d="M0 -5 5 4 -5 4Z"/></g>
-<g transform="translate(41.14879 56.71816) scale(0.23)" fill="#b13b55" stroke="white" stroke-width=".85"><title>Adam · fork 0.65B, qF=0.407, qK=0.999</title><path d="M-1.8 -5 h3.6 v3.2 H5 v3.6 H1.8 V5 h-3.6 V1.8 H-5 v-3.6 h3.2Z"/></g>
-<g transform="translate(36.70198 58.82069) scale(0.23)" fill="#b13b55" stroke="white" stroke-width=".85"><title>Adam · fork 1.3B, qF=0.329, qK=0.939</title><path d="M-1.8 -5 h3.6 v3.2 H5 v3.6 H1.8 V5 h-3.6 V1.8 H-5 v-3.6 h3.2Z"/></g>
-<g transform="translate(35.53804 58.13345) scale(0.23)" fill="#b13b55" stroke="white" stroke-width=".85"><title>Adam · fork 2.6B, qF=0.308, qK=0.959</title><path d="M-1.8 -5 h3.6 v3.2 H5 v3.6 H1.8 V5 h-3.6 V1.8 H-5 v-3.6 h3.2Z"/></g>
-<g transform="translate(39.03032 54.44283) scale(0.23)" fill="#b13b55" stroke="white" stroke-width=".85"><title>Adam · fork 5.2B, qF=0.370, qK=1.063</title><path d="M-1.8 -5 h3.6 v3.2 H5 v3.6 H1.8 V5 h-3.6 V1.8 H-5 v-3.6 h3.2Z"/></g>
+<g transform="translate(53.99643 58.03423) scale(0.23)" fill="#2c5fa6" stroke="white" stroke-width=".85"><title>SGD · fork 0.65B, qF=0.634, qK=0.962</title><path d="M0 -5 5 4 -5 4Z"/></g>
+<g transform="translate(47.31960 55.60806) scale(0.23)" fill="#2c5fa6" stroke="white" stroke-width=".85"><title>SGD · fork 1.3B, qF=0.516, qK=1.030</title><path d="M0 -5 5 4 -5 4Z"/></g>
+<g transform="translate(42.00280 57.99036) scale(0.23)" fill="#2c5fa6" stroke="white" stroke-width=".85"><title>SGD · fork 2.6B, qF=0.422, qK=0.963</title><path d="M0 -5 5 4 -5 4Z"/></g>
+<g transform="translate(37.39260 59.44984) scale(0.23)" fill="#2c5fa6" stroke="white" stroke-width=".85"><title>SGD · fork 5.2B, qF=0.341, qK=0.922</title><path d="M0 -5 5 4 -5 4Z"/></g>
 <g transform="translate(39.15651 58.86024) scale(0.23)" fill="#647b27" stroke="white" stroke-width=".85"><title>124M · WSD · LR 0.0025, qF=0.372, qK=0.938</title><path d="M-5 -3 5 -3 0 5Z"/></g>
 <g transform="translate(39.01508 58.36075) scale(0.23)" fill="#647b27" stroke="white" stroke-width=".85"><title>124M · WSD · LR 0.005, qF=0.370, qK=0.952</title><path d="M-5 -3 5 -3 0 5Z"/></g>
 <g transform="translate(38.15341 57.67338) scale(0.23)" fill="#647b27" stroke="white" stroke-width=".85"><title>124M · WSD · LR 0.01, qF=0.354, qK=0.972</title><path d="M-5 -3 5 -3 0 5Z"/></g>
@@ -55,15 +50,10 @@
 <g transform="translate(534.05437 161.08670) scale(0.95)" fill="#166a73" stroke="white" stroke-width=".85"><title>124M · peS2o, qF=0.365, qK=0.995</title><circle r="4"/></g>
 <g transform="translate(535.75821 166.16099) scale(0.95)" fill="#a75b12" stroke="white" stroke-width=".85"><title>124M · LR 0.1, qF=0.370, qK=0.948</title><rect x="-4" y="-4" width="8" height="8"/></g>
 <g transform="translate(519.48192 164.80792) scale(0.95)" fill="#a75b12" stroke="white" stroke-width=".85"><title>300M · LR 0.1, qF=0.322, qK=0.960</title><rect x="-4" y="-4" width="8" height="8"/></g>
-<g transform="translate(474.51005 182.84058) scale(0.95)" fill="#8954a3" stroke="white" stroke-width=".85"><title>300M · Hybrid Muon, qF=0.190, qK=0.794</title><path d="M0 -5 5 0 0 5 -5 0Z"/></g>
-<g transform="translate(609.07761 166.84058) scale(0.95)" fill="#2c5fa6" stroke="white" stroke-width=".85"><title>SGD · fork 0.65B, qF=0.586, qK=0.942</title><path d="M0 -5 5 4 -5 4Z"/></g>
-<g transform="translate(571.11758 176.55416) scale(0.95)" fill="#2c5fa6" stroke="white" stroke-width=".85"><title>SGD · fork 1.3B, qF=0.474, qK=0.852</title><path d="M0 -5 5 4 -5 4Z"/></g>
-<g transform="translate(541.69144 158.51674) scale(0.95)" fill="#2c5fa6" stroke="white" stroke-width=".85"><title>SGD · fork 2.6B, qF=0.387, qK=1.018</title><path d="M0 -5 5 4 -5 4Z"/></g>
-<g transform="translate(514.11144 165.54930) scale(0.95)" fill="#2c5fa6" stroke="white" stroke-width=".85"><title>SGD · fork 5.2B, qF=0.306, qK=0.953</title><path d="M0 -5 5 4 -5 4Z"/></g>
-<g transform="translate(548.48788 160.64517) scale(0.95)" fill="#b13b55" stroke="white" stroke-width=".85"><title>Adam · fork 0.65B, qF=0.407, qK=0.999</title><path d="M-1.8 -5 h3.6 v3.2 H5 v3.6 H1.8 V5 h-3.6 V1.8 H-5 v-3.6 h3.2Z"/></g>
-<g transform="translate(521.81971 167.08327) scale(0.95)" fill="#b13b55" stroke="white" stroke-width=".85"><title>Adam · fork 1.3B, qF=0.329, qK=0.939</title><path d="M-1.8 -5 h3.6 v3.2 H5 v3.6 H1.8 V5 h-3.6 V1.8 H-5 v-3.6 h3.2Z"/></g>
-<g transform="translate(514.83939 164.97889) scale(0.95)" fill="#b13b55" stroke="white" stroke-width=".85"><title>Adam · fork 2.6B, qF=0.308, qK=0.959</title><path d="M-1.8 -5 h3.6 v3.2 H5 v3.6 H1.8 V5 h-3.6 V1.8 H-5 v-3.6 h3.2Z"/></g>
-<g transform="translate(535.78309 153.67796) scale(0.95)" fill="#b13b55" stroke="white" stroke-width=".85"><title>Adam · fork 5.2B, qF=0.370, qK=1.063</title><path d="M-1.8 -5 h3.6 v3.2 H5 v3.6 H1.8 V5 h-3.6 V1.8 H-5 v-3.6 h3.2Z"/></g>
+<g transform="translate(625.53709 164.67506) scale(0.95)" fill="#2c5fa6" stroke="white" stroke-width=".85"><title>SGD · fork 0.65B, qF=0.634, qK=0.962</title><path d="M0 -5 5 4 -5 4Z"/></g>
+<g transform="translate(585.49515 157.24598) scale(0.95)" fill="#2c5fa6" stroke="white" stroke-width=".85"><title>SGD · fork 1.3B, qF=0.516, qK=1.030</title><path d="M0 -5 5 4 -5 4Z"/></g>
+<g transform="translate(553.60954 164.54074) scale(0.95)" fill="#2c5fa6" stroke="white" stroke-width=".85"><title>SGD · fork 2.6B, qF=0.422, qK=0.963</title><path d="M0 -5 5 4 -5 4Z"/></g>
+<g transform="translate(525.96150 169.00979) scale(0.95)" fill="#2c5fa6" stroke="white" stroke-width=".85"><title>SGD · fork 5.2B, qF=0.341, qK=0.922</title><path d="M0 -5 5 4 -5 4Z"/></g>
 <g transform="translate(536.53989 167.20439) scale(0.95)" fill="#647b27" stroke="white" stroke-width=".85"><title>124M · WSD · LR 0.0025, qF=0.372, qK=0.938</title><path d="M-5 -3 5 -3 0 5Z"/></g>
 <g transform="translate(535.69172 165.67491) scale(0.95)" fill="#647b27" stroke="white" stroke-width=".85"><title>124M · WSD · LR 0.005, qF=0.370, qK=0.952</title><path d="M-5 -3 5 -3 0 5Z"/></g>
 <g transform="translate(530.52415 163.57012) scale(0.95)" fill="#647b27" stroke="white" stroke-width=".85"><title>124M · WSD · LR 0.01, qF=0.354, qK=0.972</title><path d="M-5 -3 5 -3 0 5Z"/></g>
@@ -74,12 +64,8 @@
 <text x="35" y="337">Baseline SGD</text>
 <g transform="translate(213 332)" fill="#a75b12"><rect x="-4" y="-4" width="8" height="8"/></g>
 <text x="225" y="337">High LR</text>
-<g transform="translate(403 332)" fill="#8954a3"><path d="M0 -5 5 0 0 5 -5 0Z"/></g>
-<text x="415" y="337">Muon</text>
-<g transform="translate(593 332)" fill="#2c5fa6"><path d="M0 -5 5 4 -5 4Z"/></g>
-<text x="605" y="337">SGD checkpoints</text>
-<g transform="translate(23 357)" fill="#b13b55"><path d="M-1.8 -5 h3.6 v3.2 H5 v3.6 H1.8 V5 h-3.6 V1.8 H-5 v-3.6 h3.2Z"/></g>
-<text x="35" y="362">Adam checkpoints</text>
-<g transform="translate(213 357)" fill="#647b27"><path d="M-5 -3 5 -3 0 5Z"/></g>
-<text x="225" y="362">WSD fits</text>
+<g transform="translate(403 332)" fill="#2c5fa6"><path d="M0 -5 5 4 -5 4Z"/></g>
+<text x="415" y="337">SGD checkpoints (A₀=0)</text>
+<g transform="translate(593 332)" fill="#647b27"><path d="M-5 -3 5 -3 0 5Z"/></g>
+<text x="605" y="337">WSD fits</text>
 </svg>

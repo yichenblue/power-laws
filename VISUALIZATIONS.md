@@ -448,19 +448,18 @@ and print fallback. Reproduce data from the enclosing research repository:
 
 ## Phase explorer
 
-The default view shows 20 finite-window fits from natural-text LLM runs, with
-qK spanning 0 to 2 and a reference at one. The selected 300M OpenWebText
-point uses the same seven parameters as the opening WSD prediction. The
-near-one zoom spans 0.8 to 1.2 and reports how many points fall outside it.
-The selector shows the training clock, fitting conditions and coordinates.
+The empirical view shows 15 finite-window SGD fits from natural-text LLM runs.
+The four baseline fits include the 300M OpenWebText run used to predict WSD in
+Figure 1. The other points cover two large-learning-rate runs, four checkpoint
+branches with the constant noise amplitude fixed at A0=0, and five WSD runs.
+Their coordinates and fitting protocols are recorded in
+`source/data/phase-fits/experiments.json` and the four baseline sources read
+by `tools/generate_phase_explorer.py`.
 
-The opening data and the 124M fit summaries give the four baseline
-coordinates. The additional records, source hashes and protocol notes are in
-`source/data/phase-fits/experiments.json`. Separate controls reveal 14
-fixed-A0 fits on the same checkpoint trajectories and nine alternative
-fits from corpus interventions and other calibrations. The full empirical
-axis expands to include all enabled points. Only coordinates within the
-theoretical diagram’s displayed range appear on its overlay.
+The dashed line marks qK=1. The wide view spans at least 0 to 2 on the qK
+axis, and the near-one view spans 0.8 to 1.2. Selecting a marker displays
+its coordinates above the panels. The marker tooltip gives its training
+protocol. Only points within the paper diagram’s bounds appear on the overlay.
 
 Selecting a theoretical region shows an idealized positive Volterra response
 for representative coordinates. Its loss view displays the feedback solution
