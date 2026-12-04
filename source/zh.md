@@ -92,7 +92,7 @@ Yichen Wang · Fanghui Liu · Yudong Chen
   <figcaption><strong>不同训练设置下的响应指数。</strong>圆环标出<a href="#training-clock-animation">图</a>用来预测 WSD 的 300M 拟合。先看全部点与横线之间的距离，再放大到 1 附近。点选拟合点可查看两个指数，悬停可查看训练时钟和拟合设置。</figcaption>
 </figure>
 
-[图](#training-clock-animation)中的那次 300M nanoGPT 拟合给出了 \\((q_{\mathcal F},q_{\mathcal K})=(0.291,0.989)\\)，这就是[图](#phase-explorer)中圆环的位置。把其他设置下的 SGD 训练也放到这张图上，可以看到一个共同点：即使改变模型规模、更换语料、提高学习率，或从不同的 checkpoint 开始退火，拟合得到的 \\(q_{\mathcal K}\\) 仍然集中在 1 附近。这提示我们，一次随机更新对后续 loss 的影响在这些训练中可能遵循相近的衰减规律：按更新后累积的学习率计时，在幂律衰减的尾段，经过的时间每翻一倍，这次更新留下的影响就大约减半。
+[图](#training-clock-animation)中的那次 300M nanoGPT 拟合给出了 \\((q_{\mathcal F},q_{\mathcal K})=(0.291,0.989)\\)，这就是[图](#phase-explorer)中圆环的位置。把其他设置下的 SGD 训练也放到这张图上，可以看到一个共同点：即使改变模型规模、更换语料、提高学习率，或从不同的 checkpoint 开始退火，拟合得到的 \\(q_{\mathcal K}\\) 仍然集中在 1 附近。这些拟合点都靠近同一条理论相界，提示我们，大语言模型在学习内部表示时，仍可能遵循某些在固定表示的简化模型中就能推导出的动力学规律。
 
 在随机特征模型里，我们可以分别算出初始误差和每一步随机更新对后续 loss 的贡献。在 LLM 上，我们看到的是它们共同作用下的一条验证 loss 曲线。要把两种模型对齐，我们先从简化模型推导这两种响应的规律，再利用学习率和 batch size 的变化，在 LLM 的训练曲线中辨认它们。
 
