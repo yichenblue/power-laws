@@ -89,7 +89,9 @@ Using a random-feature model, we derived a \\(3+3(+2)\\) phase diagram that dist
   <figcaption><strong>Where language-model fits fall on the theoretical phase diagram.</strong> The ring marks the fit behind the WSD prediction in <a href="#training-clock-animation">Figure</a>. Each point is estimated from a training trajectory. Select a point to see its two exponents. Hover over it for the training clock and fitting protocol.</figcaption>
 </figure>
 
-The 300M point lies just inside the long-memory regime LM₁, near its boundary with IM₁ at \\(q_{\mathcal K}=1\\). Above that line, the combined surviving weight of equally strong noise injections stays bounded. Below it the weight keeps accumulating. For all 10 SGD fits, \\(q_{\mathcal K}\\) ranges from 0.922 to 1.030 (rounded). To see where those coordinates come from, follow a single noisy update in the model we can solve.
+The 300M fit we used to predict WSD validation loss gave \\((q_{\mathcal F},q_{\mathcal K})=(0.291,0.989)\\), the point circled in [Figure](#phase-explorer). When we plot the other SGD runs alongside it, a pattern emerges. Across changes in the training corpus, the peak learning rate, or the checkpoint at which annealing began, the fitted values of \\(q_{\mathcal K}\\) still cluster near one.
+
+In the random-feature model, we can calculate separately how much the initial error and each stochastic update contribute to later loss. In an LLM run, we observe their combined effect in a single validation loss curve. To align the two models, we first derive the laws governing both responses in the simple model, then use changes in learning rate and batch size to distinguish their contributions in LLM training curves.
 
 ## What can we derive about one update in the simple model?
 {: #why-sgd-has-memory}
