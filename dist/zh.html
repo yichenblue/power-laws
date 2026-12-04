@@ -145,7 +145,7 @@
 
 <p class="research-lead" id="introduction">一个只训练输出层的随机特征模型，怎样和一个会学习内部表示的大语言模型对齐？我们的切入点是训练中loss的一种宏观上的分解：初始误差消退得多快和一次随机更新的影响能持续多久。通过分析简化模型（随机特征模型），我们得到了这两种响应的变化规律。为了与大语言模型对齐，我们用得到的规律来预测大语言模型的行为，并且在简化模型给出的相图上找到了大语言模型的位置。</p>
 
-<p>从简化模型得到的响应规律可以预测大语言模型的loss，<a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li 等人（2025）的 functional scaling law（FSL）</a>中已经详细说明了这一点。我们用两个幂律指数\(q_{\mathcal F}\)和<em>\(q_{\mathcal K}\)分别</em>来建模：<em>初始误差的消退速度和一次随机更新的影响的消退速度，并据此重参数化了</em><a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li 等人（2025）的 functional scaling law（FSL）</a>。在此基础上，我们证实了简化模型中LR和batch size的对偶关系同样在LLM上适用，并且实现了对LLM loss的预测。</p>
+<p>从简化模型得到的响应规律可以预测大语言模型的loss，<a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li 等人（2025）的 functional scaling law（FSL）</a>中已经详细说明了这一点。我们用两个幂律指数\(q_{\mathcal F}\)和\(q_{\mathcal K}\)分别来建模：<em>初始误差的消退速度</em>和<em>一次随机更新的影响的消退速度</em>，并据此重参数化了<a href="https://arxiv.org/html/2509.19189v4#S6.SS2">Li 等人（2025）的 functional scaling law（FSL）</a>。在此基础上，我们证实了简化模型中LR和batch size的对偶关系同样在LLM上适用，并且实现了对LLM loss的预测。</p>
 
 <figure id="training-clock-animation" class="research-interactive-figure">
   <div data-training-clock="" data-clock-src="./assets/data/training-clock.json" data-lang="zh">
